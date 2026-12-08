@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111722">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Thien">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>Thien Trading · Live Chart</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#0d111b;--bar:#111722;--line:#202838;--text:#d9dee8;--muted:#7f8a9e;--blue:#326bff;--green:#18b694;--red:#e54861;--gold:#efa942;--chart-bg:#0e131d;--candle-up:#18ae8b;--candle-down:#e54861}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:12px Manrope,Inter,system-ui,sans-serif}button,select{font:inherit;color:inherit}button{cursor:pointer}
+.app{height:100dvh;min-height:500px;display:grid;grid-template-rows:44px auto minmax(0,1fr) 23px;background:#0d111b}
+.topbar{display:flex;align-items:center;gap:5px;background:#111722;border-bottom:1px solid #1e2635;padding:0 9px;white-space:nowrap;overflow:hidden;z-index:5}
+.brand{display:flex;align-items:center;gap:7px;margin-right:6px;padding-right:9px;border-right:1px solid #242d3c}
+.brandmark{width:25px;height:25px;border-radius:6px;background:#e99937;color:#151b24;font-weight:900;display:grid;place-items:center;font-size:13px;box-shadow:inset 0 0 0 1px #ffffff33}
+.brandtext{font-size:12px;font-weight:800;letter-spacing:-.04em;color:#f1f3f7}.brandtext span{color:#e6a542}
+select,.selectlike{height:28px;background:#161e2b;border:1px solid #283346;border-radius:5px;padding:0 8px;font-size:11px;outline:none;max-width:132px}
+select:focus{border-color:#557ce5}.symbol-select{font-weight:700;min-width:97px}
+.top-sep{height:23px;border-left:1px solid #2a3342;margin:0 5px}.top-spacer{flex:1}
+.icon-button,.top-button{height:28px;min-width:28px;border:0;border-radius:5px;background:transparent;color:#96a1b4;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;font-size:14px}
+.icon-button:hover,.top-button:hover{background:#202a3a;color:#edf1f7}.icon-button.active,.top-button.active{color:#d6e2ff;background:#202b40}.top-button{font-size:11px;font-weight:600;gap:6px}
+.timeframes{display:flex;align-items:center;gap:2px}.timeframe-bar{display:flex;flex-wrap:wrap;align-content:center;gap:2px 4px;padding:3px 8px;background:#101722;border-bottom:1px solid #202838;min-height:34px}.timeframe-bar .tf{flex:0 0 auto}.tf{height:27px;min-width:31px;border:0;border-radius:4px;background:none;color:#abb5c5;padding:0 7px;font-size:11px}.tf:hover{background:#202a3a}.tf.active{background:#18336e;color:#dfe8ff;font-weight:700}
+
+.fib-level-list{grid-column:1/-1;max-height:190px;overflow:auto}.fib-level-row{display:grid;grid-template-columns:20px 1fr 50px 42px 24px;gap:4px;align-items:center;margin:3px 0}.fib-level-row input[type=number]{min-width:0;width:100%}.fib-level-row input[type=color]{height:25px}.fib-level-row label{font-size:9px;display:flex;align-items:center;gap:2px}.fib-add{grid-column:1/-1;border:1px solid #35445b;background:#202b3b;color:#dce6ff;padding:5px;border-radius:4px}
+.drawing-toolbar{position:absolute;z-index:4;top:12px;left:50%;transform:translateX(-50%);height:44px;max-width:calc(100% - 20px);display:flex;align-items:center;gap:2px;padding:4px 7px;background:#101010f2;border:1px solid #242424;border-radius:9px;box-shadow:0 4px 16px #0009;overflow-x:auto;scrollbar-width:none}.drawing-toolbar::-webkit-scrollbar{display:none}.draw-grip{width:14px;min-width:14px;height:28px;display:grid;place-items:center;color:#666}.draw-grip svg{width:12px;height:20px;fill:currentColor}.draw-tool{width:34px;min-width:34px;height:34px;border:0;border-radius:4px;background:transparent;color:#a2a2a2;display:grid;place-items:center;padding:0}.draw-tool:hover{background:#292929;color:#e6e6e6}.draw-tool.active{background:#353535;color:#f1f1f1;box-shadow:inset 0 0 0 1px #484848}.draw-tool svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}.draw-sep{width:1px;height:23px;flex:0 0 1px;background:#333;margin:0 3px}
+.toolbar-icon{font-size:15px}.online{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block;box-shadow:0 0 8px #efaa4d88;margin-right:6px}.connection{display:flex;align-items:center;color:#9ba6b8;font-size:10px;padding:0 6px}
+.workspace{min-height:0;display:grid;grid-template-columns:49px minmax(0,1fr) 43px;position:relative}
+.left-tools,.right-tools{background:#111722;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:3px;z-index:3}.left-tools{border-right:1px solid #1e2635;overflow-y:auto;overflow-x:hidden}.right-tools{border-left:1px solid #1e2635}
+.tool{width:36px;height:36px;min-height:36px;flex:0 0 36px;border:0;border-radius:5px;background:transparent;color:#9da8b9;font-size:17px;display:grid;place-items:center;position:relative}.tool:hover{background:#202a3a;color:#fff}.tool.active{background:#1c315d;color:#91b0ff}.tool-sep{width:27px;border-top:1px solid #303949;margin:5px 0;flex:0 0 auto}
+.tool svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.grow{flex:1}.chart-stage{position:relative;min-width:0;min-height:0;background:var(--chart-bg);overflow:hidden}
+#chart{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.rsi-resize-handle{position:absolute;left:0;right:68px;height:8px;z-index:2;cursor:ns-resize;touch-action:none}.rsi-resize-handle:after{content:"";position:absolute;left:0;right:0;top:3px;border-top:2px solid #303b4c}.rsi-resize-handle:hover:after{border-color:#5b83dd}
+.chart-head{position:absolute;left:17px;top:12px;z-index:1;pointer-events:none}.chart-title{font-size:12px;font-weight:700;color:#dce2eb}.chart-title span{color:#8490a4;font-weight:500}.ohlc,.ema-legend{display:none!important}.ohlc{font:10px 'DM Mono',monospace;color:#9aa6b8;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}.ohlc b{font-weight:400}.up{color:#21bb95!important}.down{color:#ef5867!important}
+.ema-legend{font:10px 'DM Mono',monospace;color:#929db0;margin-top:6px;display:flex;gap:12px}.ema-legend .ema20{color:#9298a2}.ema-legend .ema50{color:#e7c84e}
+.watermark{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-size:clamp(42px,6vw,84px);font-weight:800;letter-spacing:.09em;color:#283344;opacity:.2;pointer-events:none}
+.axis-badge{position:absolute;right:7px;top:50%;transform:translateY(-50%);padding:5px 7px;border-radius:3px;background:#e54861;color:#fff;font:10px 'DM Mono',monospace;display:none;pointer-events:none}
+#crosshairPrice{background:#5b6678;z-index:2}#candleCountdown{z-index:2;transform:translateY(-50%);padding:3px 5px;background:#283447;color:#e6ebf3;font:9px 'DM Mono',monospace;border-radius:3px;display:none;pointer-events:none}#rsiAxis{z-index:2;background:#9298a2;color:#101722}#rsiCrosshairValue{z-index:3;background:#596579;color:#fff}.crosshair-time{position:absolute;bottom:2px;left:0;transform:translateX(-50%);display:none;padding:4px 6px;border-radius:3px;background:#596579;color:#fff;font:9px 'DM Mono',monospace;z-index:2;pointer-events:none}
+.chart-hint{position:absolute;left:17px;bottom:26px;color:#738097;font-size:9px;pointer-events:none}.chart-hint .source{color:#9da9bc}
+.panel{position:absolute;right:43px;top:0;bottom:0;width:270px;background:#121925;border-left:1px solid #293243;z-index:4;display:none;box-shadow:-12px 0 28px #0004}.panel.open{display:flex;flex-direction:column}.panel-head{height:43px;border-bottom:1px solid #263041;display:flex;align-items:center;padding:0 13px;font-weight:700;justify-content:space-between}.panel-head button{background:none;border:0;color:#8b97aa;font-size:18px}.panel-sub{padding:11px 13px;border-bottom:1px solid #202a39;color:#8793a7;font-size:10px}.panel-content{overflow:auto;padding:8px}
+.watch-row{display:grid;grid-template-columns:31px 1fr auto;align-items:center;gap:8px;padding:9px 6px;border-radius:5px;cursor:pointer}.watch-row:hover,.watch-row.selected{background:#1c2636}.market-icon{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#253450;color:#cfdbff}.market-icon.gold{background:#3a3022;color:#edbd68}.market-icon.index{background:#243346;color:#9fc6f1}
+.market-label{font-size:11px;font-weight:700}.market-sub{font-size:9px;color:#78869b;margin-top:3px}.market-price{text-align:right;font:10px 'DM Mono',monospace}.live-tag{font:9px Manrope,sans-serif;color:#21bb95;text-align:right;margin-top:4px}
+.footer{border-top:1px solid #202838;background:#111722;color:#768398;display:flex;align-items:center;padding:0 10px;gap:14px;font-size:9px;white-space:nowrap}.footer strong{font-weight:500;color:#aab4c4}.footer-right{margin-left:auto}.toast{position:absolute;bottom:43px;left:50%;transform:translateX(-50%);background:#253247;color:#e4eaf5;padding:8px 13px;border:1px solid #34445c;border-radius:6px;font-size:11px;z-index:7;opacity:0;pointer-events:none;transition:opacity .18s}.toast.show{opacity:1}
+.replay-bar{position:absolute;left:12px;right:78px;bottom:32px;z-index:2;display:none;align-items:center;gap:8px;padding:7px 10px;background:#141c29eF;border:1px solid #354257;border-radius:6px;font:10px 'DM Mono',monospace}.replay-bar.open{display:flex}.replay-bar input{flex:1;min-width:40px;accent-color:#4e7fff}.replay-bar button{background:#202b3b;border:0;border-radius:4px;padding:4px 8px}
+.panel-action{width:100%;padding:9px;margin:6px 0;background:#1c2c48;border:1px solid #30476f;border-radius:5px;color:#d9e4ff;text-align:left;font-size:11px}.panel-item{position:relative;padding:10px 30px 9px 7px;border-bottom:1px solid #252e3d;font-size:11px}.panel-item small{display:block;color:#8491a5;margin-top:4px}.panel-item button{position:absolute;right:5px;top:7px;background:none;border:0;color:#9ba8bb;font-size:16px}
+.panel-item button[data-edit-drawing]{right:29px}
+.settings-backdrop{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:#05080dbb}.settings-backdrop.open{display:flex}.settings-card{width:min(390px,calc(100vw - 32px));max-height:90%;overflow:auto;padding:16px;background:#151d2a;border:1px solid #344055;border-radius:9px;box-shadow:0 18px 70px #0009}.settings-title{font-size:14px;font-weight:800;margin-bottom:12px}.settings-grid{display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:center}.settings-grid>div[id]{display:contents}.settings-grid label{color:#aab5c6;font-size:11px}.settings-grid input[type=number]{width:100%;background:#0e1420;border:1px solid #334054;border-radius:4px;padding:6px;color:#e5eaf2}.settings-grid input[type=color]{width:100%;height:28px;background:#0e1420;border:1px solid #334054;border-radius:4px;padding:2px}.settings-section{grid-column:1/-1;color:#e8bb68;font-size:10px;font-weight:800;margin-top:8px}.settings-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.settings-actions button{border:1px solid #35445b;background:#202b3b;border-radius:5px;padding:7px 12px}.settings-actions .primary{background:#2854b9;border-color:#3d6fda}
+#rsiSettingsSection,#chartSettingsSection{display:contents}
+@media(max-width:920px){.brandtext{display:none}.topbar{gap:3px;padding:0 5px}.tf{min-width:27px;padding:0 5px}.top-actions-hide{display:none}.workspace{grid-template-columns:43px minmax(0,1fr) 39px}.left-tools,.right-tools{padding-top:5px}.tool{width:33px;height:33px}.panel{right:39px;width:min(270px,calc(100vw - 82px))}}
+@media(max-width:600px){.drawing-toolbar{top:7px;height:40px;padding:3px 5px;gap:1px}.draw-tool{width:31px;min-width:31px;height:32px}.draw-tool svg{width:20px;height:20px}.topbar{height:44px}.brand{padding-right:5px;margin-right:0}.brandmark{width:23px;height:23px}.exchange-select{display:none}.top-sep{margin:0 2px}.connection{display:none}.topbar .icon-button{padding:0 5px}.chart-head{left:9px;top:9px}.ohlc{gap:6px;font-size:9px}.ema-legend{font-size:9px}.workspace{grid-template-columns:39px minmax(0,1fr) 36px}.tool{width:31px;height:32px;font-size:15px}.panel{right:36px}.footer{gap:8px}.footer .hide-mobile{display:none}}
+
+/* Thien Trading · Exness-inspired charcoal and signal-yellow interface */
+:root{--bg:#0c0d0f;--bar:#151618;--line:#292a2c;--text:#f0f1f2;--muted:#96999e;--blue:#f1d11b;--gold:#f1d11b;--chart-bg:#0c0d0f}
+.app{background:#0c0d0f}
+.topbar,.footer,.left-tools,.right-tools{background:#151618}
+.topbar{border-bottom-color:#27282a}.brand{border-right-color:#303133}.brandmark{background:#ffdf00;color:#141414;border-radius:7px;box-shadow:0 0 14px #ffdf001c}.brandtext span{color:#f1d11b}
+select,.selectlike{background:#1a1b1d;border-color:#303134}select:focus{border-color:#e6c917;box-shadow:0 0 0 1px #e6c91733}
+.timeframe-bar{background:#121314;border-bottom-color:#292a2c}.tf:hover,.icon-button:hover,.top-button:hover,.tool:hover{background:#252628}.tf.active{background:#f1d11b;color:#111214;font-weight:800}
+.icon-button.active,.top-button.active{color:#f4d827;background:#302b12}.tool.active{background:#302b12;color:#f4d827;box-shadow:inset 0 0 0 1px #786813}
+.left-tools{border-right-color:#292a2c}.right-tools{border-left-color:#292a2c}.tool-sep{border-top-color:#333436}
+.draw-tool.active{background:#302b12;color:#f4d827;box-shadow:inset 0 0 0 1px #786813}.draw-tool:hover{background:#292a2c;color:#fff}
+.rsi-resize-handle:after{border-color:#37383a}.rsi-resize-handle:hover:after{border-color:#e3c91d}
+.panel{background:#151618;border-left-color:#303133}.panel-head,.panel-sub{border-bottom-color:#303133}.panel-head button,.panel-item button{color:#a7a9ad}.panel-item{border-bottom-color:#2b2c2e}.watch-row:hover,.watch-row.selected{background:#242527}
+.panel-action{background:#29250d;border-color:#746511;color:#f4d827}.panel-action:hover{background:#383111}
+.settings-backdrop{background:#050505c9}.settings-card{background:#171819;border-color:#37383a}.settings-grid input[type=number],.fib-level-row input{background:#101112;border-color:#3a3b3d}.settings-section{color:#f1d11b}.settings-actions button{background:#252628;border-color:#3a3b3d}.settings-actions .primary{background:#f1d11b;border-color:#f1d11b;color:#141414;font-weight:800}.fib-add{background:#29250d;border-color:#746511;color:#f4d827}
+.footer{border-top-color:#292a2c;color:#85888d}.footer strong{color:#c5c7ca}.chart-hint .source{color:#e5c919}.replay-bar{background:#151618f2;border-color:#3b3c3e}.replay-bar input{accent-color:#f1d11b}.replay-bar button{background:#292a2c}.toast{background:#242527;border-color:#47484a;color:#f1f2f3}
+button,select{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+/* Larger controls and labels for comfortable chart use */
+.brandtext{font-size:14px}.brandmark{font-size:15px}
+.topbar .icon-button{font-size:17px;min-width:32px;height:31px}.topbar .top-button{font-size:12px;height:31px}.tf{height:30px;min-width:35px;font-size:12px;padding:0 8px}.timeframe-bar{min-height:38px}
+.tool{font-size:20px}.tool svg{width:21px;height:21px}.draw-tool{width:39px;min-width:39px;height:39px}.draw-tool svg{width:25px;height:25px}.drawing-toolbar{height:51px;padding:5px 8px;gap:3px}.draw-grip{height:34px}
+.chart-title{font-size:14px}.panel-head{font-size:13px}.panel-sub,.panel-item,.panel-action,.market-label{font-size:12px}.panel-item small,.market-sub{font-size:10px}.panel-head button,.panel-item button{font-size:19px}.panel-content{padding:10px}.footer{font-size:10px}.chart-hint{font-size:10px}
+@media(max-width:600px){.drawing-toolbar{height:46px;padding:4px 6px;gap:2px}.draw-tool{width:35px;min-width:35px;height:36px}.draw-tool svg{width:23px;height:23px}.brandtext{display:none}.topbar .icon-button{font-size:16px}.tf{min-width:32px;padding:0 6px}.tool{font-size:19px}}
+/* Final polish: instrument badge, clearer status and smooth panels */
+.chart-title{display:inline-flex;align-items:center;gap:8px;padding:5px 9px 5px 6px;background:#151618;border:1px solid #37383a;border-radius:7px;box-shadow:0 3px 12px #0003}
+.chart-title:before{content:"Au";width:27px;height:27px;display:grid;place-items:center;border-radius:6px;background:#f1d11b;color:#171717;font-size:12px;font-weight:900;letter-spacing:0}
+.chart-title[data-symbol="BTCUSD"]:before{content:"₿"}
+#priceAxis{min-width:56px;height:16px;padding:5px 7px;border-radius:4px;text-align:center;font-size:11px;font-weight:500;line-height:16px;box-shadow:none;transform:none;margin-top:-13px;box-sizing:content-box;white-space:nowrap;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:geometricPrecision;backface-visibility:hidden}
+.connection{font-size:11px}.online{width:8px;height:8px}.top-sep{height:19px;border-left-color:#3a3b3d;margin:0 7px}.draw-sep{height:26px;background:#494a4c;margin:0 5px}.drawing-toolbar{box-shadow:0 7px 24px #0008;border-color:#333436}.draw-tool.active{outline:1px solid #8b7713;outline-offset:-2px}
+.panel{display:flex;visibility:hidden;opacity:0;transform:translateX(9px);pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s;will-change:opacity,transform}.panel.open{display:flex;visibility:visible;opacity:1;transform:translateX(0);pointer-events:auto}.panel-head{height:47px}.panel-content{scrollbar-color:#4b4c4e #171819;scrollbar-width:thin}.panel-item:hover{background:#202123}.panel-action,.settings-actions .primary{box-shadow:0 2px 8px #f1d11b1a}.panel-action:hover,.settings-actions .primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button:focus-visible,select:focus-visible{outline:2px solid #f1d11b;outline-offset:2px}.icon-button,.top-button,.tool,.draw-tool,.panel-action,.settings-actions button{transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .14s ease,filter .14s ease}
+.icon-button:not(:disabled):hover,.top-button:hover,.tool:hover,.draw-tool:hover{transform:translateY(-1px)}
+@media(prefers-reduced-motion:reduce){.panel,.panel-action,.settings-actions .primary,button,select{transition:none!important}.icon-button:not(:disabled):hover,.top-button:hover,.tool:hover,.draw-tool:hover,.panel-action:hover,.settings-actions .primary:hover{transform:none}}
+@media(max-width:600px){.chart-title{padding:4px 7px 4px 5px}.chart-title:before{width:24px;height:24px}}
+.alert-item small{display:flex;align-items:center;gap:9px}.alert-direction{font-weight:700}.alert-direction.above{color:#20c79b}.alert-direction.below{color:#f26470}.alert-state{padding:2px 6px;border-radius:9px;background:#262729;color:#c6c8ca}.alert-state.done{background:#302b12;color:#f1d11b}
+
+
+
+
+/* TradingView-style drawing tool icons (28px grid) */
+.draw-tool svg{stroke-width:1.3;shape-rendering:geometricPrecision}.draw-tool.active svg circle[fill="#101010"]{fill:#302b12}.draw-tool:hover svg circle[fill="#101010"]{fill:#292a2c}
+
+/* Mini toolbar for the selected drawing + softer chart backdrop */
+.watermark{display:none!important}
+.draw-mini{position:absolute;z-index:5;display:none;align-items:center;gap:2px;padding:4px 6px;background:#151618f5;border:1px solid #37383a;border-radius:9px;box-shadow:0 8px 24px #000a;user-select:none}
+.draw-mini button{width:30px;height:30px;border:0;border-radius:6px;background:transparent;color:#b4b7bc;display:grid;place-items:center;padding:0}
+.draw-mini button:hover{background:#292a2c;color:#fff}
+.draw-mini button.on{background:#302b12;color:#f4d827}
+.draw-mini button.danger:hover{background:#3a1820;color:#ff7285}
+.draw-mini svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.draw-mini svg circle{fill:#151618}
+.draw-mini .sep{width:1px;height:20px;background:#3a3b3d;margin:0 3px}
+.draw-mini input[type=color]{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:0 4px 0 2px;padding:0;border:2px solid #4a4b4e;border-radius:50%;background:none;cursor:pointer}
+.draw-mini input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.draw-mini input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.draw-mini input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+.draw-mini input[type=color]:hover{border-color:#f1d11b}
+
+/* Right-axis badges: higher contrast so prices stand out */
+#crosshairPrice,#rsiCrosshairValue,#rsiAxis{min-width:56px;padding:5px 7px;text-align:center;font-size:11px;font-weight:500;line-height:16px;border-radius:4px}
+#crosshairPrice,#rsiCrosshairValue{background:#eef1f6;color:#0b0f17;box-shadow:0 1px 6px #0007}
+#rsiAxis{background:#d3d8e0;color:#0b0f17}
+#candleCountdown{min-width:56px;padding:4px 7px;text-align:center;font-size:12px;font-weight:500;line-height:14px;border-radius:4px}
+
+.settings-grid select{width:100%;background:#101112;border:1px solid #3a3b3d;border-radius:4px;padding:6px;color:#e5eaf2;font:inherit;font-size:12px}
+
+/* Chart switch reveal */
+.reveal-mask{position:absolute;left:0;top:0;right:68px;bottom:24px;overflow:hidden;pointer-events:none;z-index:1;display:none}
+.reveal-mask.on{display:block}
+.reveal-curtain{position:absolute;inset:0;background:var(--chart-bg,#0e131d);transform-origin:100% 50%;will-change:transform}
+.reveal-curtain i{position:absolute;right:100%;top:0;bottom:0;width:90px;background:linear-gradient(270deg,var(--chart-bg,#0e131d),transparent)}
+.reveal-mask.loading::after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,transparent,#f1d11b,transparent);background-size:35% 100%;background-repeat:no-repeat;animation:loaderSweep 1.1s linear infinite}
+@keyframes loaderSweep{0%{background-position:-40% 0}100%{background-position:140% 0}}
+
+/* Replay controls */
+.replay-bar select{background:#101112;color:#dfe3ea;border:1px solid #3a3b3d;border-radius:4px;padding:3px 4px;font:10px 'DM Mono',monospace}
+.replay-bar #replayLabel{white-space:nowrap}
+
+/* SVG icons for toolbar / top bar */
+.icon-button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.tool svg{stroke-width:1.45}
+.tool .on-only{display:none}.tool.active .on-only{display:block}.tool.active .off-only{display:none}
+
+.top-button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;margin-right:5px;flex:none;pointer-events:none}
+.top-button svg:only-child{margin-right:0}
+
+/* ===== Settings dialogs · TradingView-style ===== */
+.settings-backdrop{background:#000000b0;backdrop-filter:blur(2px)}
+.settings-card.sd-card{width:min(470px,calc(100% - 24px));max-height:calc(100% - 28px);padding:0;overflow:hidden;display:flex;flex-direction:column;background:#1b1c1f;border:1px solid #3a3c40;border-radius:12px;box-shadow:0 24px 80px #000d}
+.settings-backdrop.open .sd-card{animation:sdIn .14s ease-out}
+@keyframes sdIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+.sd-head{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 10px 20px;flex:none}
+.sd-head .settings-title{margin:0;font-size:16px;font-weight:700;color:#f3f4f6}
+.sd-x{width:30px;height:30px;border:0;border-radius:7px;background:transparent;color:#9aa0aa;font-size:22px;line-height:1;padding:0}
+.sd-x:hover{background:#2b2c30;color:#fff}
+.sd-main{display:flex;flex-direction:column;min-height:0;flex:1}
+.sd-scope{display:flex;flex-direction:column;min-height:0;flex:1}
+.sd-tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid #2d2e32;flex:none}
+.sd-tabs button{position:relative;border:0;background:transparent;color:#9aa0aa;font:600 13px Manrope,sans-serif;padding:9px 12px 11px;border-radius:0}
+.sd-tabs button:hover{color:#e8eaee;background:transparent}
+.sd-tabs button.on{color:#fff}
+.sd-tabs button.on:after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;border-radius:2px;background:#f1d11b}
+.sd-body{flex:1;min-height:0;overflow:auto;padding:2px 20px 10px}
+.sd-pane{display:none}.sd-pane.on{display:block}
+.sd-sec{margin:18px 0 4px;color:#f1f2f4;font:800 11px Manrope,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+.sd-pane>.sd-sec:first-child,.sd-pane>div>.sd-sec:first-child{margin-top:14px}
+.sd-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:40px}
+.sd-label,.sd-check{flex:1;color:#cdd1d8;font-size:13px}
+.sd-ctrl{display:flex;align-items:center;gap:8px}
+.sd-cols{display:flex;justify-content:flex-end;gap:8px;margin:2px 0 0;color:#868c97;font-size:11px;text-align:center}
+.sd-num,.sd-text,.sd-select{height:32px;background:#121316;border:1px solid #3a3c41;border-radius:7px;color:#e9ecf1;font:13px 'DM Mono',monospace;outline:none;box-sizing:border-box}
+.sd-num{width:84px;padding:0 10px}
+.sd-text{width:230px;padding:0 10px;font-family:Manrope,sans-serif}
+.sd-text.sd-wide{width:100%}
+.sd-select{width:104px;padding:0 28px 0 10px;font-family:Manrope,sans-serif;font-size:12.5px;appearance:none;-webkit-appearance:none;background:#121316 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa0aa' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 9px center;cursor:pointer}
+.sd-num:hover,.sd-text:hover,.sd-select:hover{border-color:#52555c}
+.sd-num:focus,.sd-text:focus,.sd-select:focus{border-color:#f1d11b;box-shadow:0 0 0 3px #f1d11b22}
+input[type=color].sd-sw{-webkit-appearance:none;appearance:none;width:34px;height:26px;padding:0;margin:0;border:1px solid #4a4c51;border-radius:7px;background:none;cursor:pointer;flex:none}
+input[type=color].sd-sw::-webkit-color-swatch-wrapper{padding:2px}
+input[type=color].sd-sw::-webkit-color-swatch{border:0;border-radius:5px}
+input[type=color].sd-sw::-moz-color-swatch{border:0;border-radius:5px}
+input[type=color].sd-sw:hover{border-color:#f1d11b}
+.sd-card input[type=checkbox]{-webkit-appearance:none;appearance:none;width:17px;height:17px;margin:0;border:1px solid #5a5d63;border-radius:4px;background:#121316;display:inline-grid;place-content:center;flex:none;cursor:pointer}
+.sd-card input[type=checkbox]:hover{border-color:#f1d11b}
+.sd-card input[type=checkbox]:checked{background:#f1d11b;border-color:#f1d11b}
+.sd-card input[type=checkbox]:checked::after{content:"";width:9px;height:5px;border-left:2px solid #141414;border-bottom:2px solid #141414;transform:rotate(-45deg) translate(1px,-1px)}
+.sd-check{display:flex;align-items:center;gap:10px;cursor:pointer}
+.settings-actions{margin:0;padding:12px 20px 14px;border-top:1px solid #2d2e32;display:flex;justify-content:flex-end;gap:10px;flex:none}
+.settings-actions button{height:34px;padding:0 20px;border-radius:8px;font:600 13px Manrope,sans-serif;background:#26272b;border:1px solid #3a3c41;color:#dfe2e8}
+.settings-actions button:hover{background:#303136;color:#fff}
+.settings-actions .primary{background:#f1d11b;border-color:#f1d11b;color:#141414;font-weight:800}
+.settings-actions .primary:hover{background:#f5db43;color:#141414}
+.fib-head,.fib-level-row{display:grid;grid-template-columns:30px 1fr 40px 56px 30px;gap:8px;align-items:center}
+.fib-head{color:#868c97;font-size:11px;margin:4px 0 4px}.fib-head span:not(:nth-child(2)){text-align:center}
+.fib-level-list{max-height:250px;overflow:auto;padding-right:2px}
+.fib-level-row{margin:5px 0}
+.fib-level-row input[type=number]{width:100%;height:30px;background:#121316;border:1px solid #3a3c41;border-radius:7px;color:#e9ecf1;font:13px 'DM Mono',monospace;padding:0 8px;box-sizing:border-box;outline:none}
+.fib-level-row input[type=number]:focus{border-color:#f1d11b}
+.fib-level-row input[type=color]{-webkit-appearance:none;appearance:none;width:100%;height:26px;padding:0;border:1px solid #4a4c51;border-radius:7px;background:none;cursor:pointer}
+.fib-level-row input[type=color]::-webkit-color-swatch-wrapper{padding:2px}.fib-level-row input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
+.fib-level-row input[type=checkbox]{justify-self:center}
+.fib-level-row label{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;color:#aab0ba}
+.fib-level-row button{width:30px;height:28px;border:0;border-radius:7px;background:#26272b;color:#aab0ba;font-size:16px;padding:0}
+.fib-level-row button:hover{background:#4a1d27;color:#ff7f92}
+.fib-add{width:100%;height:34px;margin-top:8px;border:1px dashed #6e611a;background:#211f10;color:#f4d827;border-radius:8px;font:600 12.5px Manrope,sans-serif}
+.fib-add:hover{background:#2b2814}
+
+/* ===== Compact settings dialogs ===== */
+.settings-backdrop{background:#0000003d;backdrop-filter:none}
+.settings-card.sd-card{flex:none;width:min(340px,calc(100% - 16px));max-height:min(460px,calc(100% - 16px));border-radius:10px;box-shadow:0 12px 40px #000c}
+.sd-head{padding:9px 8px 5px 14px}
+.sd-head .settings-title{font-size:13px}
+.sd-x{width:24px;height:24px;font-size:18px;border-radius:6px}
+.sd-tabs{padding:0 8px}
+.sd-tabs button{font-size:12px;padding:6px 9px 8px}
+.sd-tabs button.on:after{left:6px;right:6px}
+.sd-body{padding:0 14px 6px}
+.sd-sec{margin:10px 0 2px;font-size:10px}
+.sd-pane>.sd-sec:first-child,.sd-pane>div>.sd-sec:first-child{margin-top:8px}
+.sd-row{min-height:30px;gap:8px}
+.sd-label,.sd-check{font-size:12px;min-width:0}
+.sd-check{gap:8px}
+.sd-ctrl{gap:5px}
+.sd-cols{gap:5px;font-size:10px;margin:0}
+.sd-num,.sd-text,.sd-select{height:26px;font-size:12px;border-radius:6px}
+.sd-num{width:64px;padding:0 7px}
+.sd-text{width:170px;padding:0 8px}
+.sd-select{width:88px;font-size:11.5px;padding:0 22px 0 8px;background-position:right 7px center}
+.sd-card input[type=checkbox]{width:15px;height:15px}
+.sd-card input[type=checkbox]:checked::after{width:8px;height:4px}
+.settings-actions{padding:8px 14px 10px;gap:8px}
+.settings-actions button{height:28px;padding:0 14px;font-size:12px;border-radius:7px}
+.fib-head,.fib-level-row{grid-template-columns:24px 1fr 38px 46px 24px;gap:5px}
+.fib-head{font-size:10px}
+.fib-level-list{max-height:200px}
+.fib-level-row{margin:4px 0}
+.fib-level-row input[type=number]{height:26px;font-size:12px;border-radius:6px}
+.fib-level-row button{width:24px;height:26px;border-radius:6px}
+.fib-add{height:28px;margin-top:6px;font-size:12px}
+/* ===== Color swatch + picker ===== */
+.cp-sw,.cp-grid,.cp-sv{--ck:linear-gradient(45deg,#8a8d94 25%,transparent 25%),linear-gradient(-45deg,#8a8d94 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#8a8d94 75%),linear-gradient(-45deg,transparent 75%,#8a8d94 75%)}
+.cp-sw{position:relative;width:30px;height:22px;padding:0;margin:0;border:1px solid #4a4c51;border-radius:6px;cursor:pointer;flex:none;overflow:hidden;background-color:#fff;background-image:var(--ck);background-size:8px 8px;background-position:0 0,0 4px,4px -4px,-4px 0}
+.cp-sw i{position:absolute;inset:0;display:block}
+.cp-sw:hover,.cp-sw.open{border-color:#f1d11b;box-shadow:0 0 0 2px #f1d11b33}
+.cp-sw.cp-block{width:100%;height:24px}
+.draw-mini .cp-sw{width:24px;height:24px;margin:0 4px 0 2px;border-radius:6px}
+.fib-level-row button.cp-sw{width:100%;height:24px;padding:0;border:1px solid #4a4c51;border-radius:6px;background-color:#fff;color:inherit}
+.fib-level-row button.cp-sw:hover,.fib-level-row button.cp-sw.open{background-color:#fff;border-color:#f1d11b}
+.cp-pop{position:fixed;z-index:300;left:0;top:0;width:232px;padding:10px;background:#1b1c1f;border:1px solid #3a3c40;border-radius:10px;box-shadow:0 14px 40px #000d;display:none;color:#cdd1d8;font:12px Manrope,sans-serif;user-select:none}
+.cp-pop.open{display:block;animation:sdIn .12s ease-out}
+.cp-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.cp-grid .cp-gap{grid-column:1/-1;height:4px;display:block}
+.cp-grid button,.cp-recent button{width:100%;aspect-ratio:1;padding:0;border:1px solid #ffffff1f;border-radius:4px;cursor:pointer}
+.cp-recent button{width:20px;height:20px;aspect-ratio:auto;flex:none}
+.cp-grid button:hover,.cp-recent button:hover{transform:scale(1.14)}
+.cp-grid button.sel,.cp-recent button.sel{box-shadow:0 0 0 2px #1b1c1f,0 0 0 3.5px #5b8cff}
+.cp-sep{height:1px;background:#33353a;margin:10px 0 8px}
+.cp-custom{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cp-recent{display:flex;gap:5px;flex-wrap:wrap}
+.cp-add{width:20px;height:20px;padding:0;border:1px solid #4a4c51;border-radius:4px;background:transparent;color:#cdd1d8;font-size:15px;line-height:1;cursor:pointer}
+.cp-add:hover{border-color:#f1d11b;color:#fff}
+.cp-hsv{display:none;margin-top:8px}.cp-pop.hsv .cp-hsv{display:block}
+.cp-sv{position:relative;height:96px;border-radius:6px;cursor:crosshair;touch-action:none}
+.cp-sv-dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0008;pointer-events:none}
+.cp-hex{width:100%;height:26px;margin-top:8px;box-sizing:border-box;padding:0 8px;background:#121316;border:1px solid #3a3c41;border-radius:6px;color:#e9ecf1;font:12px 'DM Mono',monospace;outline:none;text-transform:uppercase}
+.cp-hex:focus,.cp-opnum:focus{border-color:#f1d11b}
+.cp-hue{margin-top:8px}
+.cp-op{display:flex;align-items:center;gap:8px;margin-top:10px}
+.cp-op>span:first-child{flex:none;font-size:11px;color:#9aa0aa}
+.cp-pct{display:flex;align-items:center;gap:3px;flex:none;color:#9aa0aa}
+.cp-opnum{width:42px;height:22px;box-sizing:border-box;padding:0 4px;background:#121316;border:1px solid #3a3c41;border-radius:5px;color:#e9ecf1;font:11.5px 'DM Mono',monospace;text-align:right;outline:none;-moz-appearance:textfield}
+.cp-opnum::-webkit-outer-spin-button,.cp-opnum::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cp-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:10px;margin:0;border-radius:5px;outline:none;cursor:pointer}
+.cp-op .cp-range{flex:1;min-width:0}
+.cp-hue{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.cp-alpha{--c:#fff;background-image:linear-gradient(90deg,transparent,var(--c)),var(--ck,linear-gradient(#8a8d94,#8a8d94));background-color:#fff}
+.cp-alpha{background-image:linear-gradient(90deg,transparent,var(--c)),linear-gradient(45deg,#8a8d94 25%,transparent 25%),linear-gradient(-45deg,#8a8d94 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#8a8d94 75%),linear-gradient(-45deg,transparent 75%,#8a8d94 75%);background-size:100% 100%,6px 6px,6px 6px,6px 6px,6px 6px;background-position:0 0,0 0,0 3px,3px -3px,-3px 0}
+.cp-range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #5b8cff;box-shadow:0 1px 4px #0008}
+.cp-range::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #5b8cff}
+
+.ctx-menu{position:fixed;z-index:400;display:none;min-width:196px;padding:5px;background:#1b1c1f;border:1px solid #3a3c40;border-radius:9px;box-shadow:0 12px 36px #000d;font:12.5px Manrope,sans-serif}
+.ctx-menu.open{display:block;animation:sdIn .1s ease-out}
+.ctx-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:#dfe2e8;padding:7px 10px;border-radius:6px;font:inherit;cursor:pointer;white-space:nowrap}
+.ctx-menu button:hover:not(:disabled){background:#2b2c30;color:#fff}
+.ctx-menu button.danger:hover:not(:disabled){background:#3a1820;color:#ff7285}
+.ctx-menu button:disabled{color:#6b6f78;cursor:default}
+.ctx-sep{height:1px;margin:4px 2px;background:#33353a}
+
+.alert-tag{padding:2px 6px;border-radius:9px;background:#1d2a44;color:#8bacff;font-weight:700}
+.alert-note{color:#9aa0aa}
+.alert-log{display:block}.alert-log small{display:block;color:#9aa0aa;line-height:1.5;margin-top:4px}
+#newSmartAlert{margin-top:6px}
+.ad-wide{width:170px!important}.sd-num.ad-wide{width:170px}
+.ad-hint{color:#868c97;font-size:11px;line-height:1.45;margin:8px 0 4px}
+
+/* ===================== MOBILE / iPHONE LAYER ===================== */
+html{-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
+html,body{position:fixed;inset:0;-webkit-tap-highlight-color:transparent}
+body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+.app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.topbar::-webkit-scrollbar,.timeframe-bar::-webkit-scrollbar,.left-tools::-webkit-scrollbar{display:none}
+.chart-hint{transition:opacity .6s ease}.chart-hint.gone{opacity:0}
+
+@media(max-width:920px){
+  .app{min-height:0;grid-template-rows:calc(48px + env(safe-area-inset-top)) 44px minmax(0,1fr) calc(24px + env(safe-area-inset-bottom))}
+  .topbar{height:auto;padding-top:env(safe-area-inset-top);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:2px;padding-left:6px;padding-right:6px}
+  .topbar>*{flex:0 0 auto}
+  .topbar .top-spacer{flex:1 0 0;min-width:0}
+  .brand{display:none}
+  .exchange-select,.connection,.top-sep{display:none}
+  /* bring back the buttons the old layout hid on small screens */
+  .icon-button.top-actions-hide{display:inline-flex}
+  .top-button .top-actions-hide{display:none}
+  .icon-button,.top-button{height:40px;min-width:40px}
+  .icon-button svg,.top-button svg{width:22px;height:22px}
+  .symbol-select{height:36px;min-width:104px;max-width:none;font-size:16px}
+  .timeframe-bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;align-items:center;align-content:center;padding:4px 8px;gap:4px;min-height:0}
+  .tf{height:36px;min-width:44px;padding:0 10px;font-size:13px}
+  .workspace{grid-template-columns:42px minmax(0,1fr) 42px}
+  .left-tools,.right-tools{padding-top:6px;gap:4px}
+  .tool{width:38px;height:40px;min-height:40px;flex:0 0 40px}
+  .tool svg{width:21px;height:21px}
+  .footer{padding-bottom:env(safe-area-inset-bottom);font-size:10px;align-items:center}
+  .chart-head{top:56px;left:10px}
+  .chart-title{font-size:13px}
+  .drawing-toolbar{top:6px;height:46px;max-width:calc(100% - 12px);-webkit-overflow-scrolling:touch}
+  .draw-tool{width:40px;min-width:40px;height:38px}
+  .draw-tool svg{width:23px;height:23px}
+  .replay-bar{left:6px;right:6px;bottom:8px;gap:6px;padding:8px}
+  .replay-bar button{min-width:36px;height:34px}
+  .panel{right:42px;width:min(300px,calc(100vw - 96px))}
+  .panel-head{height:50px}
+  .panel-item{min-height:44px}
+  .toast{bottom:18px;max-width:calc(100% - 24px);white-space:normal;text-align:center}
+  .chart-hint{left:10px;right:10px;bottom:30px;font-size:10px}
+  .ctx-menu{min-width:230px;padding:6px;border-radius:12px}
+  .ctx-menu button{min-height:44px;font-size:15px}
+  .draw-mini{max-width:calc(100% - 12px);overflow-x:auto}
+  .draw-mini button{min-width:40px;height:40px}
+  .draw-mini input[type=color]{min-width:40px;height:40px}
+  .settings-card.sd-card{width:min(420px,calc(100% - 16px));max-height:calc(100% - 16px)}
+  .sd-body{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .sd-tabs button,.sd-x,.settings-actions button{min-height:42px}
+  .sd-row,.sd-check{min-height:40px}
+}
+/* stop iOS from zooming the page when a field is focused */
+@media(pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px}
+  .replay-bar select{font-size:14px!important}
+}
+/* iPhone landscape: very little height, so compact everything */
+@media(max-height:500px) and (max-width:1000px){
+  .app{grid-template-rows:calc(40px + env(safe-area-inset-top)) 38px minmax(0,1fr) 0}
+  .footer{display:none}
+  .icon-button,.top-button{height:34px}
+  .tf{height:30px}
+  .tool{height:32px;min-height:32px;flex-basis:32px}
+  .chart-hint{display:none}
+  .drawing-toolbar{height:40px}.draw-tool{height:32px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="brandmark">T</div><div class="brandtext">Thien <span>Trading</span></div></div>
+  <select class="exchange-select" aria-label="Broker"><option>Deriv</option></select>
+  <select class="symbol-select" id="symbolSelect" aria-label="Chọn mã">
+    <option value="XAUUSD">XAUUSD</option><option value="BTCUSD">BTCUSD</option>
+  </select>
+  <button class="icon-button active" id="candleType" title="Biểu đồ nến"><svg viewBox="0 0 24 24"><path d="M8 3.5V7M8 15v5M16 5.5V8M16 17v3.5"/><rect x="5.8" y="7" width="4.4" height="8" rx=".8"/><rect x="13.8" y="8" width="4.4" height="9" rx=".8"/></svg></button>
+  <button class="top-button" id="indicatorsBtn"><svg viewBox="0 0 24 24"><path d="M3 12c2 0 2-6.5 4.5-6.5S10 18.5 12.5 18.5 15 5.5 17.5 5.5 19 12 21 12"/></svg> <span class="top-actions-hide">Thien RSI</span></button>
+  <button class="icon-button" id="replayBtn" title="Bar Replay"><svg viewBox="0 0 24 24"><path d="M6 6v12"/><path d="M18 6.5v11L9.5 12z"/></svg></button>
+  <button class="icon-button" id="alertBtn" title="Cảnh báo"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+  <span class="top-sep"></span><button class="icon-button" id="undoBtn" title="Hoàn tác" disabled><svg viewBox="0 0 24 24"><path d="M9.5 8H15a4.5 4.5 0 0 1 0 9H8"/><path d="M12.5 4.8 9.3 8l3.2 3.2"/></svg></button><button class="icon-button" id="redoBtn" title="Làm lại" disabled><svg viewBox="0 0 24 24"><path d="M14.5 8H9a4.5 4.5 0 0 0 0 9h7"/><path d="M11.5 4.8 14.7 8l-3.2 3.2"/></svg></button>
+  <div class="top-spacer"></div>
+  <span class="connection"><i class="online" id="connectionDot"></i><span id="connectionLabel">Connecting…</span></span>
+  <button class="icon-button top-actions-hide" id="goLiveBtn" title="Về giá mới nhất"><svg viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M11 7l5 5-5 5"/><path d="M19.5 6v12"/></svg></button>
+  <button class="icon-button top-actions-hide" id="snapshotBtn" title="Chụp ảnh chart"><svg viewBox="0 0 24 24"><path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h2.4l1.3-2h6.6l1.3 2H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+  <button class="icon-button" id="fullBtn" title="Toàn màn hình"><svg viewBox="0 0 24 24"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4"/></svg></button>
+  <button class="icon-button top-actions-hide" id="themeBtn" title="Đổi giao diện"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button class="icon-button top-actions-hide" id="languageBtn" title="Ngôn ngữ">VI</button>
+</header>
+<nav class="timeframes timeframe-bar" id="timeframes" aria-label="Tất cả khung thời gian"></nav>
+<div class="workspace">
+  <aside class="left-tools" aria-label="Công cụ vẽ">
+    <span class="tool-sep"></span>
+    <button class="tool" id="zoomIn" title="Zoom in"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.6"/><path d="M14.6 14.6 20 20M8.2 10.5h4.6M10.5 8.2v4.6"/></svg></button>
+    <button class="tool" id="magnetBtn" title="Magnet mode"><svg viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M10 4v8a2 2 0 0 0 4 0V4"/><path d="M6 4h4M14 4h4M6 8h4M14 8h4"/></svg></button>
+    <button class="tool" id="lockBtn" title="Lock drawings"><svg viewBox="0 0 24 24" class="off-only"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.6-1.6"/></svg><svg viewBox="0 0 24 24" class="on-only"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></button>
+    <button class="tool" id="hideDrawings" title="Ẩn bản vẽ"><svg viewBox="0 0 24 24" class="off-only"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><svg viewBox="0 0 24 24" class="on-only"><path d="M9.6 6.1A9.6 9.6 0 0 1 12 5.8c6 0 9.5 6.2 9.5 6.2a15.6 15.6 0 0 1-2.6 3.3M6.3 7.9A15.4 15.4 0 0 0 2.5 12S6 18.2 12 18.2c1.6 0 3-.4 4.2-1M9.9 9.9a2.8 2.8 0 0 0 4 4"/><path d="M4 4l16 16"/></svg></button>
+    <div class="grow"></div>
+    <button class="tool" id="clearDrawings" title="Xóa tất cả bản vẽ" aria-label="Xóa tất cả bản vẽ"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg></button>
+  </aside>
+  <main class="chart-stage" id="chartStage">
+    <canvas id="chart"></canvas>
+    <div class="drawing-toolbar" role="toolbar" aria-label="Drawing tools">
+      <div class="draw-grip" aria-hidden="true"><svg viewBox="0 0 8 20"><circle cx="2" cy="3" r="1"/><circle cx="6" cy="3" r="1"/><circle cx="2" cy="10" r="1"/><circle cx="6" cy="10" r="1"/><circle cx="2" cy="17" r="1"/><circle cx="6" cy="17" r="1"/></svg></div>
+      <button class="draw-tool active" data-tool="crosshair" title="Crosshair · C" aria-label="Crosshair · C"><svg viewBox="0 0 28 28"><path d="M14 4.5v7.5M14 16v7.5M4.5 14H12M16 14h7.5"/><circle cx="14" cy="14" r=".9" fill="currentColor" stroke="none"/></svg></button>
+      <span class="draw-sep"></span>
+      <button class="draw-tool" data-tool="brush" title="Brush · B" aria-label="Brush · B"><svg viewBox="0 0 28 28"><path d="M19.6 5.4a2.2 2.2 0 0 1 3.1 3.1l-8.2 8.2-3.1-3.1z"/><path d="M11.4 13.6l3.1 3.1c-.3 2.7-1.9 4.6-4.5 5.1-1.7.3-3.5.2-5-.4 1.4-.9 1.9-1.9 2-3.2.2-2.2 1.4-3.7 3.2-4.4z"/></svg></button>
+      <button class="draw-tool" data-tool="trend" title="Trendline · T" aria-label="Trendline · T"><svg viewBox="0 0 28 28"><circle cx="6" cy="22" r="2"/><circle cx="22" cy="6" r="2"/><path d="M7.4 20.6 20.6 7.4"/></svg></button>
+      <button class="draw-tool" data-tool="horizontalRay" title="Horizontal ray · H" aria-label="Horizontal ray · H"><svg viewBox="0 0 28 28"><circle cx="6" cy="14" r="2"/><path d="M8 14h16"/></svg></button>
+      <button class="draw-tool" data-tool="rectangle" title="Rectangle · R" aria-label="Rectangle · R"><svg viewBox="0 0 28 28"><path d="M7.5 8.5h13v11h-13z"/><circle cx="7.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="20.5" cy="19.5" r="1.6" fill="currentColor"/></svg></button>
+      <button class="draw-tool" data-tool="fib" title="Fibonacci retracement · F" aria-label="Fibonacci retracement · F"><svg viewBox="0 0 28 28"><path d="M5 6h18M5 11h18M5 17h18M5 22h18" stroke-width=".9"/><circle cx="8" cy="22" r="1.8" fill="#101010"/><circle cx="20" cy="6" r="1.8" fill="#101010"/><path d="M9.3 20.7 18.7 7.3"/></svg></button>
+      <span class="draw-sep"></span>
+      <button class="draw-tool" data-tool="priceRange" title="Price range · P" aria-label="Price range · P"><svg viewBox="0 0 28 28"><path d="M6 6.5h16M6 21.5h16"/><path d="M14 7.5v13"/><path d="M11 10.5l3-3 3 3M11 17.5l3 3 3-3"/></svg></button>
+      <button class="draw-tool" data-tool="dateRange" title="Date range · D" aria-label="Date range · D"><svg viewBox="0 0 28 28"><path d="M6.5 6v16M21.5 6v16"/><path d="M7.5 14h13"/><path d="M10.5 11l-3 3 3 3M17.5 11l3 3-3 3"/></svg></button>
+      <button class="draw-tool" data-tool="text" title="Text" aria-label="Text · X"><svg viewBox="0 0 28 28"><path d="M8 8.5V7h12v1.5M14 7v14M11 21h6"/></svg></button>
+    </div>
+    <div class="reveal-mask" id="revealMask"><div class="reveal-curtain" id="revealCurtain"><i></i></div></div>
+    <div class="draw-mini" id="drawMiniBar" role="toolbar" aria-label="Tùy chỉnh đối tượng vẽ">
+      <input type="color" id="miniColor" title="Màu">
+      <button id="miniWidth" title="Độ dày"><svg viewBox="0 0 28 28"><path id="miniWidthLine" d="M5 14h18" stroke-width="2"/></svg></button>
+      <button id="miniStyle" title="Kiểu nét"><svg viewBox="0 0 28 28"><path id="miniStyleLine" d="M5 14h18" stroke-width="2"/></svg></button>
+      <span class="sep"></span>
+      <button id="miniLock" title="Khóa đối tượng"><svg viewBox="0 0 28 28"><rect x="8.5" y="13" width="11" height="8" rx="1.5"/><path d="M10.5 13v-2.5a3.5 3.5 0 0 1 7 0V13"/></svg></button>
+      <button id="miniClone" title="Nhân bản"><svg viewBox="0 0 28 28"><rect x="10.5" y="10.5" width="10" height="10" rx="1.5"/><path d="M7.5 17V9A1.5 1.5 0 0 1 9 7.5h8"/></svg></button>
+      <button id="miniSettings" title="Cài đặt chi tiết"><svg viewBox="0 0 28 28"><path d="M6 10h16M6 18h16"/><circle cx="11" cy="10" r="2.2"/><circle cx="17" cy="18" r="2.2"/></svg></button>
+      <span class="sep"></span>
+      <button id="miniDelete" class="danger" title="Xóa · Delete"><svg viewBox="0 0 28 28"><path d="M8 9.5h12M11.5 9.5V8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.5M9.5 9.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h4.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M12.5 13v5M15.5 13v5"/></svg></button>
+    </div>
+    <div class="chart-head"><div class="chart-title" id="chartTitle" data-symbol="XAUUSD">XAUUSD</div><div class="ohlc" id="ohlc">Đang chờ nến realtime…</div><div class="ema-legend"><span class="ema20" id="ema20Label">RSI —</span><span class="ema50" id="ema50Label">EMA —</span><span id="smaLabel" style="color:#4d89e8">WMA —</span></div></div>
+    <div class="rsi-resize-handle" id="rsiResizeHandle" title="Kéo để chỉnh chiều cao panel RSI"></div>
+    <div class="watermark" id="watermark">XAUUSD</div><div class="axis-badge" id="priceAxis"></div><div class="axis-badge" id="candleCountdown" aria-label="Thời gian còn lại của nến"></div><div class="axis-badge" id="crosshairPrice"></div><div class="axis-badge" id="rsiAxis"></div><div class="axis-badge" id="rsiCrosshairValue"></div><div class="crosshair-time" id="crosshairTime"></div>
+    <div class="replay-bar" id="replayBar"><button id="replayBack" title="Lùi 1 nến (←)">◀</button><button id="replayPlay" title="Chạy / dừng">▶</button><button id="replayFwd" title="Tiến 1 nến (→)">▶❘</button><select id="replaySpeed" title="Tốc độ"><option value="1200">0.5×</option><option value="700" selected>1×</option><option value="350">2×</option><option value="150">5×</option><option value="60">10×</option></select><span id="replayLabel">Replay</span><input id="replayRange" type="range" min="0" max="0" value="0"><button id="replayClose" title="Thoát replay">×</button></div>
+    <div class="chart-hint">◉ &nbsp;<span class="source">Deriv public feed</span> · kéo phải xem nến cũ · kéo trái vào vùng tương lai · kéo lên/xuống dịch chart · kéo trục giá co/giãn · chuột phải trên chart để tạo cảnh báo</div>
+    <div class="toast" id="toast"></div>
+    <div class="settings-backdrop" id="settingsBackdrop"><div class="settings-card sd-card"><div class="sd-head"><div class="settings-title" id="settingsTitle">Thien RSI · Cài đặt</div><button class="sd-x" id="settingsClose" title="Đóng (Esc)" type="button">×</button></div><div class="sd-main"><div id="rsiSettingsSection" class="sd-scope"><div class="sd-tabs"><button class="on" data-tab="rsi-inputs" type="button">Thông số</button><button data-tab="rsi-style" type="button">Kiểu dáng</button></div><div class="sd-body"><div class="sd-pane on" data-pane="rsi-inputs"><div class="sd-row"><label class="sd-check"><input id="thienEnabled" type="checkbox" checked><span>Hiện Thien RSI</span></label></div><div class="sd-sec">Độ dài</div><div class="sd-row"><span class="sd-label">RSI Length</span><div class="sd-ctrl"><input class="sd-num" id="rsiLength" type="number" min="2" max="200" value="14"></div></div><div class="sd-row"><span class="sd-label">EMA Length trên RSI</span><div class="sd-ctrl"><input class="sd-num" id="emaLen" type="number" min="1" max="200" value="9"></div></div><div class="sd-row"><span class="sd-label">WMA Length trên RSI</span><div class="sd-ctrl"><input class="sd-num" id="wmaLen" type="number" min="1" max="300" value="45"></div></div><div class="sd-sec">Các mức</div><div class="sd-row"><span class="sd-label">Overbought</span><div class="sd-ctrl"><input class="sd-num" id="overboughtLevel" type="number" min="1" max="99" value="70"></div></div><div class="sd-row"><span class="sd-label">Oversold</span><div class="sd-ctrl"><input class="sd-num" id="oversoldLevel" type="number" min="1" max="99" value="30"></div></div><div class="sd-row"><span class="sd-label">Extra Upper</span><div class="sd-ctrl"><input class="sd-num" id="extraUpperLevel" type="number" min="1" max="99" value="80"></div></div><div class="sd-row"><span class="sd-label">Extra Lower</span><div class="sd-ctrl"><input class="sd-num" id="extraLowerLevel" type="number" min="1" max="99" value="20"></div></div></div><div class="sd-pane" data-pane="rsi-style"><div class="sd-sec">Đường chỉ báo</div><div class="sd-cols"><span style="width:30px">Màu</span><span style="width:64px">Độ dày</span></div><div class="sd-row"><span class="sd-label">RSI</span><div class="sd-ctrl"><input class="sd-sw" id="rsiLineColor" type="color" value="#9298a2"><input class="sd-num" id="rsiWidth" type="number" min="0.5" max="6" step="0.5" value="1"></div></div><div class="sd-row"><span class="sd-label">EMA trên RSI</span><div class="sd-ctrl"><input class="sd-sw" id="emaLineColor" type="color" value="#e7c84e"><input class="sd-num" id="emaWidth" type="number" min="0.5" max="6" step="0.5" value="2"></div></div><div class="sd-row"><span class="sd-label">WMA trên RSI</span><div class="sd-ctrl"><input class="sd-sw" id="wmaLineColor" type="color" value="#4d89e8"><input class="sd-num" id="wmaWidth" type="number" min="0.5" max="6" step="0.5" value="2"></div></div><div class="sd-sec">Các mức</div><div class="sd-cols"><span style="width:30px">Trên</span><span style="width:30px">Dưới</span><span style="width:88px">Kiểu nét</span></div><div class="sd-row"><span class="sd-label">Overbought · Oversold</span><div class="sd-ctrl"><input class="sd-sw" id="overboughtColor" type="color" value="#e54861"><input class="sd-sw" id="oversoldColor" type="color" value="#18b694"><select class="sd-select" id="overStyle"><option value="solid">Nét liền</option><option value="dashed">Nét đứt</option><option value="dotted">Nét chấm</option></select></div></div><div class="sd-row"><span class="sd-label">Extra Upper · Lower</span><div class="sd-ctrl"><input class="sd-sw" id="extraUpperColor" type="color" value="#9a5360"><input class="sd-sw" id="extraLowerColor" type="color" value="#357566"><select class="sd-select" id="extraStyle"><option value="solid">Nét liền</option><option value="dashed">Nét đứt</option><option value="dotted">Nét chấm</option></select></div></div><div class="sd-sec">Nền panel</div><div class="sd-row"><span class="sd-label">Màu nền RSI</span><div class="sd-ctrl"><input class="sd-sw" id="rsiBgColor" type="color" value="#101724"></div></div><div class="sd-sec">Hiển thị</div><div class="sd-row"><label class="sd-check"><input id="rsiZones" type="checkbox" checked><span>Tô vùng quá mua / quá bán</span></label></div></div></div></div><div id="chartSettingsSection" class="sd-scope"><div class="sd-tabs"><button class="on" data-tab="chart-candles" type="button">Nến</button><button data-tab="chart-canvas" type="button">Canvas</button></div><div class="sd-body"><div class="sd-pane on" data-pane="chart-candles"><div class="sd-sec">Màu nến</div><div class="sd-cols"><span style="width:30px">Tăng</span><span style="width:30px">Giảm</span></div><div class="sd-row"><span class="sd-label">Thân nến</span><div class="sd-ctrl"><input class="sd-sw" id="candleUpColor" type="color" value="#18ae8b"><input class="sd-sw" id="candleDownColor" type="color" value="#e54861"></div></div><div class="sd-row"><span class="sd-label">Viền nến</span><div class="sd-ctrl"><input class="sd-sw" id="candleUpBorderColor" type="color" value="#18ae8b"><input class="sd-sw" id="candleDownBorderColor" type="color" value="#e54861"></div></div><div class="sd-row"><span class="sd-label">Râu nến</span><div class="sd-ctrl"><input class="sd-sw" id="candleUpWickColor" type="color" value="#18ae8b"><input class="sd-sw" id="candleDownWickColor" type="color" value="#e54861"></div></div></div><div class="sd-pane" data-pane="chart-canvas"><div class="sd-sec">Nền</div><div class="sd-row"><span class="sd-label">Màu nền chart</span><div class="sd-ctrl"><input class="sd-sw" id="chartBgColor" type="color" value="#0e131d"></div></div></div></div></div></div><div class="settings-actions"><button id="settingsCancel" type="button">Hủy</button><button class="primary" id="settingsSave" type="button">Lưu</button></div></div></div>
+    <div class="settings-backdrop" id="drawingSettingsBackdrop"><div class="settings-card sd-card sd-scope"><div class="sd-head"><div class="settings-title" id="drawingSettingsTitle">Cài đặt đối tượng vẽ</div><button class="sd-x" id="drawingSettingsClose" title="Đóng (Esc)" type="button">×</button></div><div class="sd-tabs"><button class="on" data-tab="d-style" type="button">Kiểu dáng</button><button data-tab="d-text" id="tabText" type="button" style="display:none">Văn bản</button><button data-tab="d-fib" id="tabFib" type="button" style="display:none">Fibonacci</button></div><div class="sd-body"><div class="sd-pane on" data-pane="d-style"><div class="sd-sec">Kiểu dáng</div><div class="sd-row"><span class="sd-label">Tên đối tượng</span><div class="sd-ctrl"><input class="sd-text" id="drawingName" type="text" maxlength="50"></div></div><div class="sd-row"><span class="sd-label">Màu</span><div class="sd-ctrl"><input class="sd-sw" id="drawingColor" type="color" value="#8bacff"></div></div><div class="sd-row" data-not="text"><span class="sd-label">Độ dày</span><div class="sd-ctrl"><input class="sd-num" id="drawingWidth" type="number" min="1" max="8" value="1.5"></div></div><div class="sd-row" data-not="text"><span class="sd-label">Kiểu nét</span><div class="sd-ctrl"><select class="sd-select" id="drawingLineStyle"><option value="solid">Nét liền</option><option value="dashed">Nét đứt</option><option value="dotted">Nét chấm</option></select></div></div><div class="sd-row" data-for="rectangle priceRange dateRange fib"><span class="sd-label">Độ trong vùng tô (%)</span><div class="sd-ctrl"><input class="sd-num" id="drawingOpacity" type="number" min="5" max="90" value="18"></div></div></div><div class="sd-pane" data-pane="d-text"><div class="sd-sec">Văn bản</div><div class="sd-row"><input class="sd-text sd-wide" id="drawingText" type="text" maxlength="120" placeholder="Nhập nội dung ghi chú…"></div></div><div class="sd-pane" data-pane="d-fib"><div id="fibSettingsSection"><div class="sd-sec">Mức Fibonacci (%)</div><div class="fib-head"><span>Hiện</span><span>Mức</span><span>Màu</span><span>Nhãn</span><span></span></div><div id="fibLevelRows" class="fib-level-list"></div><button type="button" class="fib-add" id="addFibLevel">＋ Thêm mức</button><div class="sd-sec">Tùy chọn</div><div class="sd-row"><label class="sd-check"><input id="fibExtendLeft" type="checkbox"><span>Kéo dài sang trái</span></label></div><div class="sd-row"><label class="sd-check"><input id="fibExtendRight" type="checkbox"><span>Kéo dài sang phải</span></label></div><div class="sd-row"><label class="sd-check"><input id="fibReverse" type="checkbox"><span>Đảo hướng các mức</span></label></div><div class="sd-row"><label class="sd-check"><input id="fibShowPrices" type="checkbox" checked><span>Hiện giá trên mỗi mức</span></label></div></div></div></div><div class="settings-actions"><button id="drawingSettingsCancel" type="button">Hủy</button><button class="primary" id="drawingSettingsSave" type="button">Lưu</button></div></div></div>
+  </main>
+  <aside class="right-tools" aria-label="Bảng chức năng">
+    <button class="tool" data-panel="alerts" title="Cảnh báo"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+    
+    <div class="grow"></div><button class="tool" data-panel="help" title="Trợ giúp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7"/><path d="M12 16.9v.1"/></svg></button>
+  </aside>
+  <section class="panel" id="sidePanel"><div class="panel-head"><span id="panelTitle">Cảnh báo</span><button id="closePanel">×</button></div><div class="panel-sub" id="panelSubtitle">DERIV · PUBLIC MARKET DATA</div><div class="panel-content" id="panelContent"></div></section>
+</div>
+<footer class="footer"><span>◉ <strong id="footerStatus">Connecting</strong></span><span class="hide-mobile">Provider <strong>Deriv</strong></span><span id="footerTime">Waiting for first update</span><span class="footer-right" id="timezoneLabel">Local time</span></footer>
+</div>
+<script>
+const timeframeDefs=[
+ {name:"1m",seconds:60,source:60},{name:"5m",seconds:300,source:300},{name:"10m",seconds:600,source:600},{name:"15m",seconds:900,source:900},{name:"30m",seconds:1800,source:1800},{name:"45m",seconds:2700,source:900},{name:"1h",seconds:3600,source:3600},{name:"90m",seconds:5400,source:1800},{name:"2h",seconds:7200,source:7200},{name:"3h",seconds:10800,source:3600},{name:"4h",seconds:14400,source:14400},{name:"5h",seconds:18000,source:3600},{name:"6h",seconds:21600,source:3600},{name:"7h",seconds:25200,source:3600},{name:"8h",seconds:28800,source:28800},{name:"9h",seconds:32400,source:3600},{name:"10h",seconds:36000,source:3600},{name:"11h",seconds:39600,source:3600},{name:"12h",seconds:43200,source:14400},{name:"16h",seconds:57600,source:14400},{name:"D",seconds:86400,source:86400},{name:"2d",seconds:172800,source:86400},{name:"3d",seconds:259200,source:86400},{name:"4d",seconds:345600,source:86400},{name:"5d",seconds:432000,source:86400},{name:"6d",seconds:518400,source:86400},{name:"w",seconds:604800,source:86400,calendar:"weeks",multiplier:1},{name:"2w",seconds:1209600,source:86400,calendar:"weeks",multiplier:2},{name:"3w",seconds:1814400,source:86400,calendar:"weeks",multiplier:3},{name:"1M",seconds:2592000,source:86400,calendar:"month",multiplier:1}
+];
+const assets=[
+ {id:"XAUUSD",title:"XAUUSD",description:"Gold / US Dollar",icon:"Au",match:x=>/frxXAUUSD/i.test(x.symbol)||/gold.*(usd|dollar)|xau.*usd/i.test(x.name)},
+ {id:"BTCUSD",title:"BTCUSD",description:"Bitcoin / US Dollar",icon:"₿",match:x=>/cryBTCUSD/i.test(x.symbol)||/bitcoin.*(usd|dollar)/i.test(x.name)},
+];
+let current=assets[0],frameSeconds=900,frameName="15m",sourceSeconds=900,activeFrame=timeframeDefs.find(f=>f.name==="15m"),socket,reconnectTimer,reconnectDelay=1000,requestId=0,candleSubscription=null,candleRequestId=null,olderRequestId=null,olderLoading=false,historyExhausted=false,marketsReady=false,candles=[],hoverIndex=-1,hoverX=0,hoverY=0,drawQueued=false,visibleBars=160,viewOffset=0,priceScaleFactor=1,chartPanY=0,currentTool="crosshair",drawings=[],drawingDefaults={},drawingStart=null,dragMode=null,dragX=0,dragY=0,dragLastX=0,dragLastY=0,dragOffset=0,dragPanY=0,scaleStartY=0,scaleStartFactor=1,drawingsHidden=false,showPanel=false,selectedDrawing=-1,drawingDrag=null,thienCacheKey="",thienCache=null;
+const thien={enabled:true,rsiLength:14,emaLen:9,wmaLen:45,overboughtLevel:70,oversoldLevel:30,extraUpperLevel:80,extraLowerLevel:20,overStyle:"solid",extraStyle:"dashed",zones:true,rsiWidth:1,emaWidth:2,wmaWidth:2};let rsiColors={bg:"#101724",rsi:"#9298a2",ema:"#e7c84e",wma:"#4d89e8",overbought:"#e54861",oversold:"#18b694",extraUpper:"#9a5360",extraLower:"#357566"};let colors={bg:"#0e131d",up:"#18ae8b",down:"#e54861",upBorder:"#18ae8b",downBorder:"#e54861",upWick:"#18ae8b",downWick:"#e54861"};let rsiPaneHeight=130,rsiScaleFactor=1,rsiScalePan=0,resizeRsiStartY=0,resizeRsiStartHeight=130,settingsMode="rsi",editingDrawing=-1,rsiScaleStartPan=0;let alertHover=null,axisHover=null,alertDrag=null,audioCtx=null;let replayPlayMs=700;const RSI_GAP=12;let alerts=JSON.parse(localStorage.getItem("northstar.alerts")||"[]"),replayCutoff=0,replayTimer=null,undoStack=[],redoStack=[],lastSignalKey="";
+const HISTORY_BATCH_SIZE=1000;
+let currentHistoryCount=HISTORY_BATCH_SIZE;
+const quotes=new Map(),canvas=document.getElementById("chart"),ctx=canvas.getContext("2d"),frameNames=Object.fromEntries(timeframeDefs.map(f=>[f.seconds,f.name]));
+function persist(){try{localStorage.setItem("northstar.state",JSON.stringify({symbol:current.id,frameSeconds,visibleBars,drawings,drawingDefaults,drawingsHidden,priceScaleFactor,chartPanY,thien,colors,rsiColors,rsiPaneHeight,rsiScaleFactor,rsiScalePan}))}catch{}}
+function setFrameDefinition(def){activeFrame=def;frameSeconds=def.seconds;frameName=def.name;sourceSeconds=def.source}
+function frameBucket(epoch){if(activeFrame.calendar==="month"){const d=new Date(epoch*1000);d.setUTCDate(1);d.setUTCHours(0,0,0,0);return d.getTime()/1000}if(activeFrame.calendar==="weeks"){const d=new Date(epoch*1000);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));const weekStart=d.getTime()/1000,anchor=345600;return anchor+Math.floor((weekStart-anchor)/frameSeconds)*frameSeconds}return Math.floor(epoch/frameSeconds)*frameSeconds}
+function nextFrameEpoch(epoch,count=1){if(activeFrame.calendar==="month"){const d=new Date(epoch*1000);d.setUTCDate(1);d.setUTCHours(0,0,0,0);d.setUTCMonth(d.getUTCMonth()+count);return d.getTime()/1000}return epoch+frameSeconds*count}
+function formatCountdown(seconds){seconds=Math.max(0,Math.floor(seconds));const days=Math.floor(seconds/86400),hours=Math.floor(seconds%86400/3600),minutes=Math.floor(seconds%3600/60),secs=seconds%60,pad=n=>String(n).padStart(2,"0");if(days)return days+"d "+pad(hours)+":"+pad(minutes)+":"+pad(secs);if(hours)return pad(hours)+":"+pad(minutes)+":"+pad(secs);return pad(minutes)+":"+pad(secs)}
+function updateCandleCountdown(){const el=document.getElementById("candleCountdown"),price=document.getElementById("priceAxis");if(!candles.length||replayCutoff||viewOffset>0||price.style.display!=="block"){el.style.display="none";return}const last=candles[candles.length-1],closeAt=nextFrameEpoch(last.t,1),remaining=Math.max(0,closeAt-Math.floor(Date.now()/1000)),axisY=parseFloat(price.style.top)||0;el.textContent=formatCountdown(remaining);el.title=frameName+" candle closes in "+el.textContent;el.style.top=Math.min(canvas.clientHeight-12,axisY+24)+"px";el.style.background=price.style.background;el.style.color=price.style.color;el.style.display="block";el.style.minWidth=price.offsetWidth+"px";el.style.boxSizing="border-box"}
+
+function requestedHistoryCount(){if(frameSeconds>=86400)return 5000;const targetSeconds=frameSeconds;return Math.min(5000,Math.max(HISTORY_BATCH_SIZE,Math.ceil(HISTORY_BATCH_SIZE*targetSeconds/sourceSeconds)))}
+function applyColors(){const r=document.documentElement;r.style.setProperty("--chart-bg",colors.bg);r.style.setProperty("--candle-up",colors.up);r.style.setProperty("--candle-down",colors.down)}
+function openSettings(mode="rsi"){settingsMode=mode;settingsSnap=JSON.stringify({thien,rsiColors,colors});settingsKeep=false;document.getElementById("settingsTitle").textContent=mode==="rsi"?"Thien RSI · Cài đặt":"Chart · Cài đặt màu";document.getElementById("rsiSettingsSection").style.display=mode==="rsi"?"contents":"none";document.getElementById("chartSettingsSection").style.display=mode==="chart"?"contents":"none";for(const k of Object.keys(thien)){const e=document.getElementById(k==="enabled"?"thienEnabled":k);if(e)e.type==="checkbox"?e.checked=thien[k]:e.value=thien[k]}for(const [id,key] of [["chartBgColor","bg"],["candleUpColor","up"],["candleDownColor","down"],["candleUpBorderColor","upBorder"],["candleDownBorderColor","downBorder"],["candleUpWickColor","upWick"],["candleDownWickColor","downWick"]])document.getElementById(id).value=colors[key];for(const k of ["rsi","ema","wma"])document.getElementById(k+"LineColor").value=rsiColors[k];document.getElementById("rsiBgColor").value=rsiColors.bg||"#101724";for(const [id,key] of [["overboughtColor","overbought"],["oversoldColor","oversold"],["extraUpperColor","extraUpper"],["extraLowerColor","extraLower"]])document.getElementById(id).value=rsiColors[key];document.getElementById("overStyle").value=thien.overStyle||"solid";document.getElementById("extraStyle").value=thien.extraStyle||"dashed";document.getElementById("rsiZones").checked=thien.zones!==false;document.getElementById("settingsBackdrop").classList.add("open")}
+function closeSettings(){if(!settingsKeep)revertSettings();settingsKeep=false;settingsSnap="";document.getElementById("settingsBackdrop").classList.remove("open")}
+function defaultFibLevels(color="#8bacff"){return [0,23.6,38.2,50,61.8,78.6,100].map(value=>({value,color,visible:true,label:true}))}
+function previewStyle(type){const s=drawingPreset(type),o={};if(s.color)o.color=s.color;if(s.width)o.width=s.width;if(s.opacity)o.opacity=s.opacity;if(s.lineStyle)o.lineStyle=s.lineStyle;if(type==="fib"){if(s.levels)o.levels=s.levels;o.extendLeft=!!s.extendLeft;o.extendRight=!!s.extendRight;o.reverse=!!s.reverse;o.showPrices=s.showPrices!==false}return o}
+function drawingPreset(type){const saved=drawingDefaults[type]||{};return {...saved,levels:saved.levels?JSON.parse(JSON.stringify(saved.levels)):undefined}}
+function rememberDrawingSettings(d){if(!d?.type)return;const preset={color:d.color||"#8bacff",width:Number(d.width)||1.5,opacity:Number(d.opacity)||18,lineStyle:d.lineStyle||"solid"};if(d.type==="fib")Object.assign(preset,{levels:JSON.parse(JSON.stringify(d.levels||defaultFibLevels(d.color))),extendLeft:!!d.extendLeft,extendRight:!!d.extendRight,reverse:!!d.reverse,showPrices:d.showPrices!==false});drawingDefaults[d.type]=preset}
+function addFibLevelRow(level={value:0,color:"#8bacff",visible:true,label:true}){const row=document.createElement("div");row.className="fib-level-row";row.innerHTML='<input class="fib-visible" type="checkbox" title="Hiện mức"><input class="fib-value" type="number" step="0.1" min="-1000" max="1000"><input class="fib-color" type="hidden"><label title="Hiện nhãn"><input class="fib-label" type="checkbox">% </label><button type="button" title="Xóa mức">×</button>';upgradeColorInput(row.querySelector(".fib-color"));row.querySelector(".fib-visible").checked=level.visible!==false;row.querySelector(".fib-value").value=level.value;row.querySelector(".fib-color").value=level.color||"#8bacff";row.querySelector(".fib-label").checked=level.label!==false;row.querySelector("button[title=\"Xóa mức\"]").onclick=()=>row.remove();document.getElementById("fibLevelRows").appendChild(row)}
+function openDrawingSettings(index){const d=drawings[index];if(!d)return;editingDrawing=index;drawSnap=JSON.stringify(d);drawKeep=false;document.getElementById("drawingName").value=d.name||d.type;document.getElementById("drawingColor").value=d.color||"#8bacff";document.getElementById("drawingWidth").value=d.width||1.5;document.getElementById("drawingOpacity").value=d.opacity||18;document.getElementById("drawingLineStyle").value=d.lineStyle||"solid";document.getElementById("drawingText").value=d.text||"";const fib=d.type==="fib";document.getElementById("fibSettingsSection").style.display=fib?"contents":"none";if(fib){const rows=document.getElementById("fibLevelRows");rows.innerHTML="";(d.levels||defaultFibLevels(d.color)).forEach(addFibLevelRow);document.getElementById("fibExtendLeft").checked=!!d.extendLeft;document.getElementById("fibExtendRight").checked=!!d.extendRight;document.getElementById("fibReverse").checked=!!d.reverse;document.getElementById("fibShowPrices").checked=d.showPrices!==false}document.getElementById("drawingSettingsBackdrop").classList.add("open")}
+function closeDrawingSettings(){if(!drawKeep)revertDrawingPreview();drawKeep=false;drawSnap="";document.getElementById("drawingSettingsBackdrop").classList.remove("open");editingDrawing=-1;scheduleDraw()}
+function saveDrawingStep(){undoStack.push(JSON.stringify(drawings.filter(d=>!d.preview)));if(undoStack.length>50)undoStack.shift();redoStack=[];document.getElementById("undoBtn").disabled=false;document.getElementById("redoBtn").disabled=true}
+function restore(){try{const s=JSON.parse(localStorage.getItem("northstar.state")||"null");if(!s)return;current=assets.find(a=>a.id===s.symbol)||assets[0];const def=timeframeDefs.find(f=>f.seconds===s.frameSeconds);if(def)setFrameDefinition(def);visibleBars=Math.max(22,Math.min(400,Number(s.visibleBars)||160));Object.assign(thien,s.thien||{});Object.assign(colors,s.colors||{});Object.assign(rsiColors,s.rsiColors||{});rsiPaneHeight=Math.max(70,Math.min(320,Number(s.rsiPaneHeight)||130));rsiScaleFactor=Math.max(.2,Math.min(10,Number(s.rsiScaleFactor)||1));rsiScalePan=Number(s.rsiScalePan)||0;drawings=Array.isArray(s.drawings)?s.drawings:[];drawingDefaults=s.drawingDefaults&&typeof s.drawingDefaults==="object"?s.drawingDefaults:{};drawings=drawings.filter(d=>!(["longPosition","shortPosition"].includes(d.type)));drawings.forEach(d=>{delete d.hidden;delete d.locked;if(d.type==="path")d.type="brush"});drawingsHidden=!!s.drawingsHidden;priceScaleFactor=Math.max(.12,Math.min(12,Number(s.priceScaleFactor)||1));chartPanY=Number(s.chartPanY)||0;applyColors();document.getElementById("indicatorsBtn").classList.toggle("active",thien.enabled);document.getElementById("symbolSelect").value=current.id;document.querySelectorAll("#timeframes .tf").forEach(b=>b.classList.toggle("active",b.dataset.frame===frameName));document.getElementById("chartTitle").innerHTML=current.title;document.getElementById("chartTitle").dataset.symbol=current.id;document.getElementById("watermark").textContent=current.title}catch{}}
+function send(payload){if(socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify(Object.assign({req_id:++requestId},payload)))}
+function setStatus(label,color,footer){document.getElementById("connectionLabel").textContent=label;document.getElementById("connectionDot").style.background=color;document.getElementById("footerStatus").textContent=footer||label}
+function connect(){clearTimeout(reconnectTimer);setStatus("Connecting…","var(--gold)","Connecting");socket=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
+ socket.onopen=()=>{setStatus("Loading markets…","var(--gold)","Connected");send({active_symbols:"brief"})};
+ socket.onmessage=event=>{let m;try{m=JSON.parse(event.data)}catch{return}
+  if(m.error){const reason=m.error.message||"Market data request failed";if(m.req_id===olderRequestId){olderLoading=false;historyExhausted=true;toast("Không tải thêm được lịch sử: "+reason)}else if(m.req_id===candleRequestId){endChartSwitch(true);document.getElementById("ohlc").textContent=reason;setStatus("History unavailable","var(--red)","History error")}else if(m.echo_req&&m.echo_req.active_symbols){setStatus("Feed unavailable","var(--red)","Unavailable");document.getElementById("ohlc").textContent=reason}return}
+  if(m.msg_type==="active_symbols"&&Array.isArray(m.active_symbols)){reconnectDelay=1000;resolveMarkets(m.active_symbols);return}
+  if(m.msg_type==="tick"&&m.tick){updateQuote(m.tick,m.echo_req);return}
+  if((m.msg_type==="history"||m.msg_type==="candles")&&(m.candles||m.history)){
+   if(m.req_id===olderRequestId){mergeOlderCandles(m.candles||ticksToCandles(m.history||{}));return}
+   if(m.req_id!==candleRequestId)return;
+   let sourceRows=(m.candles||[]).map(normalizeCandle).filter(Boolean);if(!sourceRows.length&&m.history)sourceRows=ticksToCandles(m.history);candles=aggregateCandles(sourceRows);
+   if(candles.length){if(m.subscription&&m.subscription.id)candleSubscription=m.subscription.id;historyExhausted=sourceRows.length<currentHistoryCount;renderOHLC(candles[candles.length-1]);scheduleDraw();endChartSwitch()}else{historyExhausted=true;endChartSwitch(true);document.getElementById("ohlc").textContent="Không có nến cho mã và timeframe này.";scheduleDraw()}return
+  }
+  if(m.msg_type==="ohlc"&&m.ohlc){const source=normalizeCandle(m.ohlc);if(!source||(m.ohlc.symbol&&m.ohlc.symbol!==current.providerSymbol)||(m.subscription&&candleSubscription&&m.subscription.id!==candleSubscription))return;const c=aggregateCandles([source])[0];upsertCandle(c);checkThienSignal();checkSmartAlerts("candle");renderOHLC(candles[candles.length-1]);scheduleDraw()}
+ };
+ socket.onerror=()=>setStatus("Connection issue","var(--red)","Retrying");
+ socket.onclose=()=>{marketsReady=false;candleSubscription=null;candleRequestId=null;for(const a of assets)a.subscribedOn=null;setStatus("Reconnecting…","var(--gold)","Reconnecting");reconnectTimer=setTimeout(connect,reconnectDelay);reconnectDelay=Math.min(reconnectDelay*2,30000)}
+}
+function resolveMarkets(list){const normalized=list.map(x=>({symbol:x.underlying_symbol||"",name:x.underlying_symbol_name||"",pip:Number(x.pip_size),open:x.exchange_is_open===undefined?null:Number(x.exchange_is_open)===1&&Number(x.is_trading_suspended)!==1})),missing=[];
+ const wasReady=marketsReady;let currentSymbolChanged=false;
+ for(const a of assets){const previous=a.providerSymbol,m=normalized.find(a.match);if(m){a.providerSymbol=m.symbol;a.pipSize=Number.isFinite(m.pip)?m.pip:2;a.marketOpen=m.open}else{a.providerSymbol=null;a.marketOpen=null;missing.push(a.id)}if(previous!==a.providerSymbol)a.subscribedOn=null;if(a===current&&previous!==a.providerSymbol)currentSymbolChanged=true}
+ const closed=current.marketOpen===false,hasQuote=quotes.has(current.id);setStatus(missing.length?"Partial feed":closed?"Market closed":hasQuote?"Live · Deriv":"Waiting for quote",missing.length||closed||!hasQuote?"var(--gold)":"var(--green)",missing.length?"Partial":closed?"Closed":hasQuote?"Live":"Waiting");marketsReady=true;
+ for(const a of assets)if(a.providerSymbol&&a.subscribedOn!==socket){send({ticks:a.providerSymbol,subscribe:1});a.subscribedOn=socket}renderPanel();if(!wasReady||currentSymbolChanged)requestCandles();
+}
+function requestCandles(){beginChartSwitch();if(candleSubscription)send({forget:candleSubscription});candles=[];viewOffset=0;hoverIndex=-1;priceScaleFactor=1;chartPanY=0;olderLoading=false;olderRequestId=null;historyExhausted=false;currentHistoryCount=requestedHistoryCount();candleSubscription=null;candleRequestId=null;document.getElementById("priceAxis").style.display="none";document.getElementById("candleCountdown").style.display="none";document.getElementById("ohlc").textContent=marketsReady?"Đang tải lịch sử nến…":"Đang kết nối dữ liệu…";scheduleDraw();if(!marketsReady||!current.providerSymbol){if(marketsReady)document.getElementById("ohlc").textContent="Mã này chưa có trong feed Deriv.";return}candleRequestId=++requestId;send({ticks_history:current.providerSymbol,count:currentHistoryCount,end:"latest",style:"candles",granularity:sourceSeconds,subscribe:1,req_id:candleRequestId})}
+function normalizeCandle(x){if(!x)return null;const epoch=Number(x.epoch),t=Math.floor(epoch/sourceSeconds)*sourceSeconds,c={t,o:Number(x.open),h:Number(x.high),l:Number(x.low),c:Number(x.close)};return Number.isFinite(c.t)&&Number.isFinite(c.o)&&Number.isFinite(c.h)&&Number.isFinite(c.l)&&Number.isFinite(c.c)?c:null}
+function aggregateCandles(source){const map=new Map();(source||[]).forEach(s=>{const t=frameBucket(s.t),c=map.get(t);if(!c)map.set(t,{t,o:s.o,h:s.h,l:s.l,c:s.c});else{c.h=Math.max(c.h,s.h);c.l=Math.min(c.l,s.l);c.c=s.c}});return [...map.values()].sort((a,b)=>a.t-b.t)}
+function ticksToCandles(h){const map=new Map();(h.times||[]).forEach((time,i)=>{const p=Number((h.prices||[])[i]),t=Math.floor(Number(time)/sourceSeconds)*sourceSeconds;let c=map.get(t);if(!c){c={t,o:p,h:p,l:p,c:p};map.set(t,c)}c.h=Math.max(c.h,p);c.l=Math.min(c.l,p);c.c=p});return [...map.values()]}
+function mergeOlderCandles(raw){olderLoading=false;const oldFirst=candles.length?candles[0].t:Infinity,sourceRows=(raw||[]).map(x=>x.t===undefined?normalizeCandle(x):x).filter(Boolean),older=aggregateCandles(sourceRows),map=new Map(candles.map(c=>[c.t,c]));older.forEach(c=>{if(!map.has(c.t))map.set(c.t,c)});const merged=[...map.values()].sort((a,b)=>a.t-b.t),added=merged.length-candles.length,earliest=merged.length?merged[0].t:oldFirst;if(!added||earliest>=oldFirst||sourceRows.length<currentHistoryCount)historyExhausted=true;if(added){candles=merged;viewOffset+=added;scheduleDraw()}}
+function loadOlderHistory(){if(!marketsReady||!current.providerSymbol||olderLoading||historyExhausted||!candles.length)return;const end=candles[0].t-1;if(end<=0){historyExhausted=true;return}olderLoading=true;olderRequestId=++requestId;toast("Đang tải thêm lịch sử…");send({ticks_history:current.providerSymbol,count:currentHistoryCount,end:String(end),style:"candles",granularity:sourceSeconds,req_id:olderRequestId})}
+function upsertCandle(c){const i=candles.findIndex(x=>x.t===c.t);if(i>=0){const p=candles[i];candles[i]={t:c.t,o:p.o,h:Math.max(p.h,c.h),l:Math.min(p.l,c.l),c:c.c}}else{candles.push(c);candles.sort((a,b)=>a.t-b.t);if(candles.length>5000)candles.shift()}}
+function precision(a){return Math.max(0,Math.min(8,Math.round(a.pipSize??2)))}
+function fmt(value,a=current){return Number(value).toLocaleString("en-US",{minimumFractionDigits:precision(a),maximumFractionDigits:precision(a)})}
+function updateQuote(tick,echo={}){const symbol=tick.symbol||echo.ticks,a=assets.find(x=>x.providerSymbol===symbol),price=Number(tick.quote);if(!a||!Number.isFinite(price))return;const time=Number(tick.epoch)||Date.now()/1000;quotes.set(a.id,{price,time});if(alerts.length){let changed=false,snd="bell";alerts.forEach(x=>{if(!x.done&&!(alertDrag&&alerts[alertDrag.index]===x)&&x.symbol===a.id&&((x.direction==="above"&&price>=x.price)||(x.direction==="below"&&price<=x.price))){x.done=true;changed=true;x.firedAt=Date.now();snd=x.sound||"bell";logAlert(x,"Giá "+(x.direction==="above"?"vượt lên ":"xuống dưới ")+fmt(x.price,a)+(x.note?" · "+x.note:""));toast("Cảnh báo "+a.title+": giá "+x.direction+" "+fmt(x.price,a));if("Notification"in window&&Notification.permission==="granted")new Notification("Thien Trading · "+a.title,{body:"Giá đã "+(x.direction==="above"?"vượt ":"xuống dưới ")+fmt(x.price,a)});}});if(changed){localStorage.setItem("northstar.alerts",JSON.stringify(alerts));playAlertSound(snd);if(showPanel&&panelMode==="alerts")renderPanel()}checkSmartAlerts("quote",a,price)}if(a===current){setStatus(a.marketOpen===false?"Market closed":"Live · Deriv",a.marketOpen===false?"var(--gold)":"var(--green)",a.marketOpen===false?"Closed":"Live");document.getElementById("priceAxis").textContent=fmt(price,a);document.getElementById("footerTime").textContent="Updated "+new Date(time*1000).toLocaleTimeString("en-GB")+" local";scheduleDraw()}}
+setInterval(updateCandleCountdown,1000);
+setInterval(()=>{if(!marketsReady)return;if(current.marketOpen===false){setStatus("Market closed","var(--gold)","Closed");return}const q=quotes.get(current.id);if(!q){setStatus("Waiting for quote","var(--gold)","Waiting");return}if(Date.now()/1000-q.time>15)setStatus("Feed delayed","var(--red)","Stale");else setStatus("Live · Deriv","var(--green)","Live")},2000);
+function chooseAsset(a){current=a;document.getElementById("symbolSelect").value=a.id;document.getElementById("chartTitle").innerHTML=a.title;document.getElementById("chartTitle").dataset.symbol=a.id;document.getElementById("watermark").textContent=a.title;persist();renderPanel();requestCandles()}
+function renderOHLC(c){if(!c)return;const delta=c.c-c.o,p=delta/c.o*100,cls=delta>=0?"up":"down";document.getElementById("ohlc").innerHTML='<span>O <b>'+fmt(c.o)+'</b></span><span>H <b class="up">'+fmt(c.h)+'</b></span><span>L <b class="down">'+fmt(c.l)+'</b></span><span>C <b class="'+cls+'">'+fmt(c.c)+'</b></span><span class="'+cls+'">'+(delta>=0?"+":"")+fmt(delta)+' ('+(p>=0?"+":"")+p.toFixed(2)+'%)</span>';const quote=quotes.get(current.id);if(quote)document.getElementById("priceAxis").textContent=fmt(quote.price)}
+function renderPanel(){const content=document.getElementById("panelContent"),title=document.getElementById("panelTitle"),subtitle=document.getElementById("panelSubtitle");if(!content)return;title.textContent=panelMode==="alerts"?"Cảnh báo":"Trợ giúp";subtitle.textContent="DERIV · PUBLIC MARKET DATA";if(panelMode==="alerts"){content.innerHTML='<button class="panel-action" id="newAlert">＋ Tạo cảnh báo giá cho '+current.id+'</button><button class="panel-action" id="newSmartAlert">✦ Tạo alert nâng cao…</button>'+alerts.map((a,i)=>alertItemHTML(a,i)).join("")+alertLogHTML();document.getElementById("newAlert").onclick=createAlert;document.getElementById("newSmartAlert").onclick=()=>openAlertDialog();const clr=document.getElementById("clearAlertLog");if(clr)clr.onclick=()=>{alertLog=[];try{localStorage.setItem("northstar.alertLog","[]")}catch{}renderPanel()};content.querySelectorAll("[data-delete-alert]").forEach(b=>b.onclick=()=>{alerts.splice(Number(b.dataset.deleteAlert),1);localStorage.setItem("northstar.alerts",JSON.stringify(alerts));renderPanel();scheduleDraw()})}else content.innerHTML='<div class="market-sub" style="padding:8px;line-height:1.7">Feed giá Deriv · Khung: '+frameName+'<br>Mã: '+current.title+'<br>Trạng thái: '+(marketsReady?"Connected":"Connecting")+'</div>'}
+function createAlert(){const quote=quotes.get(current.id),raw=prompt("Nhập mức giá cảnh báo cho "+current.id+(quote?" (giá hiện tại "+fmt(quote.price)+")":""),quote?String(quote.price):"");if(raw===null)return;const price=Number(raw.replace(",","."));if(!Number.isFinite(price)){toast("Mức giá không hợp lệ");return}const direction=alertDirection(price);unlockAudio();alerts.push({symbol:current.id,price,direction,done:false});localStorage.setItem("northstar.alerts",JSON.stringify(alerts));renderPanel();scheduleDraw();toast("Đã tạo cảnh báo "+direction+" "+fmt(price))}
+let panelMode="alerts";
+function togglePanel(mode){const panel=document.getElementById("sidePanel"),wasOpen=panel.classList.contains("open"),sameMode=panelMode===mode;panelMode=mode;showPanel=!(wasOpen&&sameMode);panel.classList.toggle("open",showPanel);document.querySelectorAll(".right-tools [data-panel]").forEach(b=>b.classList.toggle("active",showPanel&&b.dataset.panel===mode));renderPanel()}
+function translateDrawingObjects(dx,dy){if(!dx&&!dy)return;for(const d of drawings){for(const key of ["x1","x2"])if(Number.isFinite(d[key]))d[key]+=dx;for(const key of ["y1","y2"])if(Number.isFinite(d[key]))d[key]+=dy;if(Array.isArray(d.points))d.points=d.points.map(p=>({x:p.x+dx,y:p.y+dy}))}}
+function scheduleDraw(){if(drawQueued)return;drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;draw()})}
+function resize(){const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+function viewWindow(){const n=candles.length,end=Math.max(1,Math.min(n-replayCutoff,n-viewOffset)),futureBars=viewOffset<0?Math.min(-viewOffset,Math.max(0,visibleBars-10)):0,start=Math.max(0,end-visibleBars);return{start,end,futureBars,offset:-futureBars,visible:candles.slice(start,end)}}
+function drawingXState(){const {start,offset}=viewWindow();return{start,offset,bars:visibleBars,left:8,step:(canvas.clientWidth-76)/visibleBars}}
+function remapDrawingX(from,to){if(!from||!to||!from.step||!to.step)return;const map=x=>{const bar=(x-from.left)/from.step-from.offset-.5,index=from.start+bar;return to.left+(index-to.start+to.offset+.5)*to.step};for(const d of drawings){for(const key of ["x1","x2"])if(Number.isFinite(d[key]))d[key]=map(d[key]);if(Array.isArray(d.points))d.points=d.points.map(p=>({x:map(p.x),y:p.y}))}}
+function priceDomain(){if(!candles.length)return null;const w=canvas.clientWidth,h=canvas.clientHeight,top=78,bottom=24,rsiH=Math.min(rsiPaneHeight,Math.max(70,(h-top-bottom)*.65)),plotB=h-bottom-(thien.enabled?rsiH:0),plotH=plotB-top;if(plotH<=0)return null;const {visible}=viewWindow();if(!visible.length)return null;const values=visible.flatMap(c=>[c.h,c.l]);if(viewOffset<=0&&!replayCutoff&&quotes.has(current.id))values.push(quotes.get(current.id).price);let max=Math.max(...values),min=Math.min(...values),pad=(max-min)*.08||Math.abs(max)*.001;max+=pad;min-=pad;const center=(max+min)/2,half=(max-min)*priceScaleFactor/2;max=center+half;min=center-half;const pan=chartPanY/plotH*(max-min);max+=pan;min+=pan;return{top,height:plotH,min,max}}
+function remapDrawingY(from,to){if(!from||!to||!from.height||!to.height||from.max===from.min||to.max===to.min)return;const map=y=>{const price=from.max-(y-from.top)/from.height*(from.max-from.min);return to.top+(to.max-price)/(to.max-to.min)*to.height};for(const d of drawings){for(const key of ["y1","y2"])if(Number.isFinite(d[key]))d[key]=map(d[key]);if(Array.isArray(d.points))d.points=d.points.map(p=>({x:p.x,y:map(p.y)}))}}
+function timeAtBarPosition(position){if(!candles.length)return 0;const n=candles.length,last=n-1;if(position<0){const prev=nextFrameEpoch(candles[0].t,-1),span=candles[0].t-prev;return candles[0].t+position*span}if(position>=last){const whole=Math.floor(position-last),fraction=position-last-whole,a=nextFrameEpoch(candles[last].t,whole),b=nextFrameEpoch(candles[last].t,whole+1);return a+(b-a)*fraction}const i=Math.floor(position),fraction=position-i;return candles[i].t+(candles[i+1].t-candles[i].t)*fraction}
+function barPositionAtTime(time){if(!candles.length)return 0;let lo=0,hi=candles.length;while(lo<hi){const mid=(lo+hi)>>1;if(candles[mid].t<time)lo=mid+1;else hi=mid}if(lo===0){const span=candles.length>1?candles[1].t-candles[0].t:candles[0].t-nextFrameEpoch(candles[0].t,-1);return (time-candles[0].t)/(span||frameSeconds)}if(lo>=candles.length){const last=candles[candles.length-1],span=nextFrameEpoch(last.t,1)-last.t;return candles.length-1+(time-last.t)/(span||frameSeconds)}const a=candles[lo-1],b=candles[lo],span=b.t-a.t;return lo-1+(time-a.t)/(span||frameSeconds)}
+function chartAnchorAt(x,y){const domain=priceDomain();if(!domain||!candles.length)return{t:0,price:0};const {start,offset}=viewWindow(),step=(canvas.clientWidth-76)/visibleBars,index=start+(x-8)/step-offset-.5;return{t:timeAtBarPosition(index),price:domain.max-(y-domain.top)/domain.height*(domain.max-domain.min)}}
+function anchorToCanvas(anchor){const domain=priceDomain(),{start,offset}=viewWindow(),step=(canvas.clientWidth-76)/visibleBars;if(!domain)return{x:0,y:0};const index=barPositionAtTime(anchor.t);return{x:8+(index-start+offset+.5)*step,y:domain.top+(domain.max-anchor.price)/(domain.max-domain.min)*domain.height}}
+function drawingHandles(d){if(d?.type==="trend")return(d.anchorPoints||[]).slice(0,2).map((a,index)=>({...anchorToCanvas(a),kind:"point",index,cursor:"crosshair"}));if(d?.type!=="rectangle"||d.anchorPoints?.length<2)return[];const a=anchorToCanvas(d.anchorPoints[0]),b=anchorToCanvas(d.anchorPoints[1]),left=Math.min(a.x,b.x),right=Math.max(a.x,b.x),top=Math.min(a.y,b.y),bottom=Math.max(a.y,b.y),leftIndex=a.x<=b.x?0:1,rightIndex=1-leftIndex,topIndex=a.y<=b.y?0:1,bottomIndex=1-topIndex;return[{x:left,y:top,xIndex:leftIndex,yIndex:topIndex,cursor:"nwse-resize"},{x:right,y:top,xIndex:rightIndex,yIndex:topIndex,cursor:"nesw-resize"},{x:right,y:bottom,xIndex:rightIndex,yIndex:bottomIndex,cursor:"nwse-resize"},{x:left,y:bottom,xIndex:leftIndex,yIndex:bottomIndex,cursor:"nesw-resize"},{x:(left+right)/2,y:top,xIndex:null,yIndex:topIndex,cursor:"ns-resize"},{x:(left+right)/2,y:bottom,xIndex:null,yIndex:bottomIndex,cursor:"ns-resize"},{x:left,y:(top+bottom)/2,xIndex:leftIndex,yIndex:null,cursor:"ew-resize"},{x:right,y:(top+bottom)/2,xIndex:rightIndex,yIndex:null,cursor:"ew-resize"}].map(p=>({...p,kind:"components"}))}
+function drawingHandleAt(index,x,y){const d=drawings[index];let best=11,handle=null;for(const point of drawingHandles(d)){const distance=Math.hypot(x-point.x,y-point.y);if(distance<best){best=distance;handle=point}}return handle}
+function ensureDrawingAnchors(){for(const d of drawings){if(d.anchorPoints&&d.anchorPoints.length)continue;d.symbol=d.symbol||current.id;const convert=p=>chartAnchorAt(p.x,p.y);d.anchorPoints=d.type==="brush"&&Array.isArray(d.points)&&d.points.length?d.points.map(convert):[convert({x:d.x1,y:d.y1}),convert({x:d.x2,y:d.y2})]}}
+function resolvedDrawings(){ensureDrawingAnchors();return drawings.map((d,index)=>{if(d.hidden||d.symbol&&d.symbol!==current.id)return null;const points=d.anchorPoints.map(anchorToCanvas);return Object.assign({},d,{_index:index,x1:points[0]?.x??d.x1,y1:points[0]?.y??d.y1,x2:points[points.length-1]?.x??d.x2,y2:points[points.length-1]?.y??d.y2,points:d.type==="brush"?points:d.points})}).filter(Boolean)}
+function drawingSegmentDistance(x,y,a,b){const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy,t=len?Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/len)):0;return Math.hypot(x-a.x-t*dx,y-a.y-t*dy)}
+function hitDrawingIndex(x,y){if(drawingsHidden)return -1;const list=resolvedDrawings();let best=9,index=-1;for(const d of list){const candidates=[];if(d.type==="horizontalRay")candidates.push(drawingSegmentDistance(x,y,{x:d.x1,y:d.y1},{x:canvas.clientWidth-68,y:d.y1}));else if(d.type==="fib"){for(const level of (d.levels||defaultFibLevels(d.color)).filter(a=>a.visible!==false)){const v=d.reverse?100-Number(level.value):Number(level.value),yy=d.y2+(d.y1-d.y2)*(v/100);candidates.push(drawingSegmentDistance(x,y,{x:d.extendLeft?8:Math.min(d.x1,d.x2),y:yy},{x:d.extendRight?canvas.clientWidth-68:Math.max(d.x1,d.x2),y:yy}))}}else if(d.type==="rectangle"){const a={x:Math.min(d.x1,d.x2),y:Math.min(d.y1,d.y2)},b={x:Math.max(d.x1,d.x2),y:Math.max(d.y1,d.y2)};candidates.push(drawingSegmentDistance(x,y,a,{x:b.x,y:a.y}),drawingSegmentDistance(x,y,{x:b.x,y:a.y},b),drawingSegmentDistance(x,y,b,{x:a.x,y:b.y}),drawingSegmentDistance(x,y,{x:a.x,y:b.y},a))}else if(d.type==="dateRange")candidates.push(Math.abs(x-d.x1),Math.abs(x-d.x2));else if(d.type==="brush"&&d.points?.length>1){for(let i=1;i<d.points.length;i++)candidates.push(drawingSegmentDistance(x,y,d.points[i-1],d.points[i]))}else if(d.type==="text")candidates.push(Math.hypot(x-d.x1,y-d.y1));else candidates.push(drawingSegmentDistance(x,y,{x:d.x1,y:d.y1},{x:d.x2,y:d.y2}));const distance=Math.min(...candidates);if(distance<best){best=distance;index=d._index}}return index}
+function drawSelectionHandles(){if(selectedDrawing<0)return;const d=resolvedDrawings().find(a=>a._index===selectedDrawing);if(!d)return;const pts=d.type==="brush"&&d.points?.length?[d.points[0],d.points[d.points.length-1]]:["trend","rectangle"].includes(d.type)?drawingHandles(d):d.anchorPoints.map(anchorToCanvas);ctx.save();ctx.setLineDash([]);pts.filter((p,i)=>!i||Math.hypot(p.x-pts[0].x,p.y-pts[0].y)>2).forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle="#111722";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#dce6ff";ctx.stroke()});ctx.restore()}
+function translateAnchoredDrawing(base,dt,dp){return Object.assign({},base,{anchorPoints:base.anchorPoints.map(p=>({t:p.t+dt,price:p.price+dp}))})}
+function setVisibleBars(value){const fromX=drawingXState(),fromY=priceDomain();visibleBars=Math.max(22,Math.min(400,value));remapDrawingX(fromX,drawingXState());remapDrawingY(fromY,priceDomain());persist();scheduleDraw()}
+
+function ema(values,period){const out=Array(values.length).fill(null),k=2/(period+1);let prev=null;values.forEach((v,i)=>{if(v==null||!Number.isFinite(v))return;prev=prev===null?v:v*k+prev*(1-k);out[i]=prev});return out}
+function wma(values,period){const out=Array(values.length).fill(null),den=period*(period+1)/2;let sum=0,weighted=0,valid=0;for(let i=0;i<values.length;i++){const v=values[i];if(v==null||!Number.isFinite(v)){sum=0;weighted=0;valid=0;continue}if(valid<period){weighted+=(valid+1)*v;sum+=v;valid++;if(valid===period)out[i]=weighted/den;continue}const old=values[i-period];weighted=weighted-sum+period*v;sum=sum+v-old;out[i]=weighted/den}return out}
+// Thien RSI formula adapted from the supplied Pine Script © hoangthientran1109, MPL 2.0.
+function contrastText(color){let r,g,b;const str=String(color||"#000000").trim(),rgb=str.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i);if(rgb){r=+rgb[1];g=+rgb[2];b=+rgb[3]}else{let h=str.replace("#","");if(/^[0-9a-f]{3}$/i.test(h))h=h.split("").map(c=>c+c).join("");if(/^[0-9a-f]{8}$/i.test(h))h=h.slice(0,6);if(!/^[0-9a-f]{6}$/i.test(h))return"#ffffff";const n=parseInt(h,16);r=n>>16&255;g=n>>8&255;b=n&255}return(.299*r+.587*g+.114*b)>150?"#0b0f17":"#ffffff"}
+function rsi(values,period=14){const out=Array(values.length).fill(null);if(values.length<=period)return out;let gain=0,loss=0;for(let i=1;i<=period;i++){const d=values[i]-values[i-1];gain+=Math.max(0,d);loss+=Math.max(0,-d)}gain/=period;loss/=period;out[period]=loss===0?100:100-100/(1+gain/loss);for(let i=period+1;i<values.length;i++){const d=values[i]-values[i-1];gain=(gain*(period-1)+Math.max(0,d))/period;loss=(loss*(period-1)+Math.max(0,-d))/period;out[i]=loss===0?100:100-100/(1+gain/loss)}return out}
+function drawObjectList(list,env){const {w,right,left,plotT,plotB,step,offset,start,priceAtY}=env;list.forEach(d=>{ctx.save();ctx.lineWidth=Number(d.width)||1.5;ctx.strokeStyle=d.color||"#8bacff";ctx.fillStyle=d.color||"#8bacff";ctx.setLineDash(d.lineStyle==="dotted"?[2,3]:d.lineStyle==="dashed"?[6,4]:[]);const x1=d.x1,x2=d.x2,y1=d.y1,y2=d.y2,alpha=Math.max(.05,Math.min(.9,(Number(d.opacity)||18)/100));
+ if(d.type==="horizontalRay"){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(w-right,y1);ctx.stroke()}
+ else if(d.type==="fib"){const levels=d.levels&&d.levels.length?d.levels:defaultFibLevels(d.color),sx=d.extendLeft?left:Math.min(x1,x2),ex=d.extendRight?w-right:Math.max(x1,x2);levels.filter(a=>a.visible!==false).forEach(level=>{const value=d.reverse?100-Number(level.value):Number(level.value),yy=y2+(y1-y2)*(value/100);ctx.strokeStyle=level.color||d.color||"#8bacff";ctx.globalAlpha=1;ctx.beginPath();ctx.moveTo(sx,yy);ctx.lineTo(ex,yy);ctx.stroke();if(level.label!==false||d.showPrices){const label=(level.label!==false?value.toFixed(1)+"%":"")+(d.showPrices?"  "+fmt(priceAtY(yy)):"");ctx.fillStyle=level.color||d.color||"#8bacff";ctx.font="9px 'DM Mono',monospace";ctx.textAlign="left";ctx.fillText(label,ex+10,yy)}})}
+ else if(d.type==="rectangle"){ctx.globalAlpha=alpha;ctx.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));ctx.globalAlpha=1;ctx.strokeRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1))}
+ else if(d.type==="priceRange"){ctx.globalAlpha=alpha;ctx.fillStyle=d.color||"#18b694";ctx.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.max(1,Math.abs(x2-x1)),Math.max(1,Math.abs(y2-y1)));ctx.globalAlpha=1;ctx.strokeStyle=d.color||"#18b694";ctx.strokeRect(x1,y1,x2-x1,y2-y1);const a=priceAtY(y1),b=priceAtY(y2),delta=b-a,pct=a?delta/a*100:0;ctx.fillStyle=d.color||"#e4eaf5";ctx.font="10px 'DM Mono',monospace";ctx.fillText((delta>=0?"+":"")+fmt(delta)+" ("+(pct>=0?"+":"")+pct.toFixed(2)+"%)",Math.max(x1,x2)+5,(y1+y2)/2)}
+ else if(d.type==="dateRange"){ctx.globalAlpha=alpha;ctx.fillStyle=d.color||"#6d85b5";ctx.fillRect(Math.min(x1,x2),plotT,Math.abs(x2-x1),plotB-plotT);ctx.globalAlpha=1;ctx.strokeStyle=d.color||"#8295bc";[x1,x2].forEach(xx=>{ctx.beginPath();ctx.moveTo(xx,plotT);ctx.lineTo(xx,plotB);ctx.stroke()});const labelFor=xx=>{const ix=Math.round(start+(xx-left)/step-offset),c=candles[Math.max(0,Math.min(candles.length-1,ix))];return c?new Date(c.t*1000).toLocaleDateString("en-GB"):""},from=d.anchorPoints?.[0]?.t,to=d.anchorPoints?.[1]?.t,bars=Number.isFinite(from)&&Number.isFinite(to)?Math.max(1,Math.abs(Math.round(barPositionAtTime(to)-barPositionAtTime(from)))+1):Math.max(1,Math.round(Math.abs(x2-x1)/step)+1);ctx.fillStyle=d.color||"#dce6ff";ctx.font="9px 'DM Mono',monospace";ctx.fillText(bars+" bars · "+labelFor(x1)+" → "+labelFor(x2),Math.min(x1,x2)+3,plotT+11)}
+ else if(d.type==="brush"){const pts=d.points&&d.points.length?d.points:[{x:x1,y:y1},{x:x2,y:y2}];ctx.lineWidth=Number(d.width)||(d.type==="brush"?2.5:1.5);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke()}
+ else {ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();if(d.type==="text"&&d.text){ctx.font="12px Manrope";ctx.fillStyle=d.color||"#dce6ff";ctx.fillText(d.text,x1,y1-5)}}ctx.restore()})}
+function thienSeries(){const last=candles[candles.length-1],key=[current.id,frameSeconds,candles.length,last?.t,last?.c,thien.rsiLength,thien.emaLen,thien.wmaLen].join(":");if(key!==thienCacheKey){const rs=rsi(candles.map(c=>c.c),thien.rsiLength);thienCache={rs,ema:ema(rs,thien.emaLen),wma:wma(rs,thien.wmaLen)};thienCacheKey=key}return thienCache}
+function checkThienSignal(){if(!thien.enabled||candles.length<3)return;const {ema:e,wma:w}=thienSeries(),i=candles.length-1;if([e[i-1],e[i],w[i-1],w[i]].some(v=>v==null))return;const type=e[i-1]<=w[i-1]&&e[i]>w[i]?"bull":e[i-1]>=w[i-1]&&e[i]<w[i]?"bear":"";if(!type)return;const key=current.id+":"+candles[i].t+":"+type;if(lastSignalKey===key)return;lastSignalKey=key;const label=type==="bull"?"Bullish RSI Cross":"Bearish RSI Cross";toast(label+" · EMA "+(type==="bull"?"cắt lên":"cắt xuống")+" WMA");if("Notification"in window&&Notification.permission==="granted")new Notification(label,{body:current.id+" · "+frameName})}
+function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;ctx.clearRect(0,0,w,h);const left=8,right=68,top=78,bottom=24,plotT=top,activeRsiHeight=Math.min(rsiPaneHeight,Math.max(70,(h-top-bottom)*.65)),plotB=h-bottom-(thien.enabled?activeRsiHeight:0),plotH=plotB-plotT,plotW=w-left-right,resizeHandle=document.getElementById("rsiResizeHandle");resizeHandle.style.display=thien.enabled?"block":"none";resizeHandle.style.top=(plotB+RSI_GAP/2-4)+"px";
+ if(!candles.length){document.getElementById("priceAxis").style.display="none";document.getElementById("crosshairTime").style.display="none";document.getElementById("crosshairPrice").style.display="none";document.getElementById("rsiAxis").style.display="none";document.getElementById("rsiCrosshairValue").style.display="none";document.getElementById("candleCountdown").style.display="none";ctx.font="12px Manrope";ctx.fillStyle="#768399";ctx.textAlign="center";ctx.fillText("Đang chờ dữ liệu nến…",w/2,h/2);return}
+ const {start,end,visible,offset}=viewWindow(),values=visible.flatMap(c=>[c.h,c.l]);if(!visible.length)return;if(viewOffset<=0&&!replayCutoff&&quotes.has(current.id))values.push(quotes.get(current.id).price);let max=Math.max(...values),min=Math.min(...values),pad=(max-min)*.08||Math.abs(max)*.001;max+=pad;min-=pad;const center=(max+min)/2,halfRange=(max-min)*priceScaleFactor/2;max=center+halfRange;min=center-halfRange;const panPrice=chartPanY/plotH*(max-min);max+=panPrice;min+=panPrice;const y=v=>plotT+(max-v)/(max-min)*plotH,step=plotW/visibleBars,cw=Math.max(1.2,step*.58);
+ ctx.font="10px 'DM Mono',monospace";ctx.textBaseline="middle";drawChartBackdrop(w,h,left,right,plotT,plotB,plotW,plotH);
+ for(let i=0;i<=8;i++){const yy=plotT+plotH*i/8,p=max-(max-min)*i/8;ctx.fillStyle="#8d98aa";ctx.textAlign="left";ctx.fillText(fmt(p),w-right+7,yy)}
+ for(let i=0;i<=8;i++){const xx=left+plotW*i/8;const slot=Math.min(visibleBars-1,Math.floor(visibleBars*i/8)),dataIndex=start+slot-offset,base=dataIndex<0?candles[0].t:dataIndex>=candles.length?candles[candles.length-1].t:candles[dataIndex].t,time=dataIndex<0?nextFrameEpoch(candles[0].t,dataIndex):dataIndex>=candles.length?nextFrameEpoch(candles[candles.length-1].t,dataIndex-candles.length+1):base,d=new Date(time*1000),label=frameSeconds>=86400?d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"}):d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});ctx.fillStyle="#78859a";ctx.textAlign="center";ctx.fillText(label,xx,h-10)}
+ visible.forEach((c,i)=>{const x=left+(i+offset+.5)*step,up=c.c>=c.o,body=up?colors.up:colors.down,border=up?colors.upBorder:colors.downBorder,wick=up?colors.upWick:colors.downWick,bodyTop=y(Math.max(c.o,c.c)),bodyBottom=y(Math.min(c.o,c.c)),bodyHeight=Math.max(1,bodyBottom-bodyTop);ctx.strokeStyle=wick;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y(c.h));ctx.lineTo(x,y(c.l));ctx.stroke();ctx.fillStyle=body;ctx.fillRect(x-cw/2,bodyTop,cw,bodyHeight);ctx.strokeStyle=border;ctx.lineWidth=1;ctx.strokeRect(x-cw/2,bodyTop,cw,bodyHeight)});
+ drawAlerts(y,plotT,plotB,left,w,right);drawAxisAdd(w,right,left);
+ const {rs,ema:er,wma:wr}=thienSeries();document.querySelector(".ema-legend").style.display=thien.enabled?"flex":"none";const rsiLegend=document.getElementById("ema20Label"),emaLegend=document.getElementById("ema50Label"),wmaLegend=document.getElementById("smaLabel");rsiLegend.textContent="RSI "+(rs[end-1]?.toFixed(2)??"—");emaLegend.textContent="EMA "+(er[end-1]?.toFixed(2)??"—");wmaLegend.textContent="WMA "+(wr[end-1]?.toFixed(2)??"—");rsiLegend.style.color=rsiColors.rsi;emaLegend.style.color=rsiColors.ema;wmaLegend.style.color=rsiColors.wma;if(thien.enabled){ctx.save();const rBottom=h-bottom-24,rPaneTop=plotB+RSI_GAP;alertRR(left,rPaneTop,w-left-right,rBottom-rPaneTop,6);ctx.clip();const rTop=rPaneTop+8,rH=rBottom-rTop,rMin=50-50/rsiScaleFactor+rsiScalePan,rMax=50+50/rsiScaleFactor+rsiScalePan,ry=v=>rBottom-(v-rMin)/(rMax-rMin)*rH;ctx.fillStyle=rsiColors.bg||"#101724";ctx.fillRect(left,rPaneTop,plotW,rBottom-rPaneTop);const levels=[[thien.overboughtLevel,rsiColors.overbought],[thien.oversoldLevel,rsiColors.oversold],[thien.extraUpperLevel,rsiColors.extraUpper],[thien.extraLowerLevel,rsiColors.extraLower],[50,"#677184"]];levels.forEach(([v,c],i)=>{ctx.strokeStyle=c;ctx.setLineDash(i<2?rsiDash(thien.overStyle||"solid"):i<4?rsiDash(thien.extraStyle||"dashed"):[3,4]);ctx.beginPath();ctx.moveTo(left,ry(v));ctx.lineTo(w-right,ry(v));ctx.stroke();ctx.fillStyle=c;ctx.font="9px 'DM Mono',monospace";ctx.textAlign="left"});ctx.setLineDash([]);drawRsiZones(rs,start,visible.length,left,step,offset,ry,rTop,rBottom,w-right);[[rs,rsiColors.rsi,Math.max(.5,Math.min(6,Number(thien.rsiWidth)||1))],[er,rsiColors.ema,Math.max(.5,Math.min(6,Number(thien.emaWidth)||2))],[wr,rsiColors.wma,Math.max(.5,Math.min(6,Number(thien.wmaWidth)||2))]].forEach(([series,color,width])=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();let begun=false;for(let i=0;i<visible.length;i++){const v=series[start+i];if(v==null){begun=false;continue}const xx=left+(i+offset+.5)*step,yy=ry(v);if(!begun){ctx.moveTo(xx,yy);begun=true}else ctx.lineTo(xx,yy)}ctx.stroke()});ctx.restore();alertRR(left+.5,rPaneTop+.5,w-left-right-1,rBottom-rPaneTop-1,6);ctx.strokeStyle="rgba(255,255,255,.08)";ctx.lineWidth=1;ctx.stroke();ctx.fillStyle="#8d98aa";ctx.font="9px 'DM Mono',monospace";ctx.textAlign="left";for(let i=0;i<=5;i++){const v=rMax-(rMax-rMin)*i/5;ctx.fillText(v.toFixed(0),w-right+7,rTop+rH*i/5)}levels.slice(0,4).forEach(([v,color])=>{const yy=ry(v);if(yy<rTop+7||yy>rBottom-7)return;ctx.fillStyle=color;ctx.fillRect(w-right+1,yy-7,right-1,14);ctx.fillStyle=contrastText(color);ctx.textAlign="left";ctx.fillText(String(v),w-right+7,yy)});const rsiAxis=document.getElementById("rsiAxis"),currentRsi=rs[end-1];if(Number.isFinite(currentRsi)){rsiAxis.textContent=currentRsi.toFixed(2);rsiAxis.style.top=Math.max(rTop,Math.min(rBottom,ry(currentRsi)))+"px";rsiAxis.style.background=rsiColors.rsi;rsiAxis.style.display="block"}else rsiAxis.style.display="none"}else{document.getElementById("rsiAxis").style.display="none";document.getElementById("rsiCrosshairValue").style.display="none"}
+ const last=visible[visible.length-1],latest=candles[Math.max(0,end-1)],livePrice=quotes.get(current.id)?.price||latest.c,liveX=left+(end-1-start+offset+.5)*step,ly=y(livePrice),badge=document.getElementById("priceAxis");if(!replayCutoff&&viewOffset<=0&&liveX<w-right){const badgeBg=priceBadgeColor(latest.c>=latest.o);ctx.setLineDash([3,4]);ctx.strokeStyle=/^#[0-9a-f]{6}$/i.test(badgeBg)?badgeBg+"aa":"#d8617299";ctx.beginPath();ctx.moveTo(viewOffset<0?Math.max(left,liveX):left,ly);ctx.lineTo(w-right,ly);ctx.stroke();ctx.setLineDash([]);badge.textContent=fmt(livePrice);badge.style.top=Math.round(ly)+"px";badge.style.background=badgeBg;badge.style.color=contrastText(badgeBg);badge.style.display="block"}else badge.style.display="none";updateCandleCountdown();
+  if(!drawingsHidden){drawObjectList(resolvedDrawings(),{w,right,left,plotT,plotB,step,offset,start,priceAtY:v=>max-(v-plotT)/plotH*(max-min)});drawSelectionHandles()}updateMiniBar();
+ if(hoverIndex>=0&&hoverIndex<visibleBars){const dataIndex=start+hoverIndex-offset,c=dataIndex>=0&&dataIndex<candles.length?candles[dataIndex]:null,base=candles[candles.length-1].t,crossTime=dataIndex>=candles.length?nextFrameEpoch(base,dataIndex-candles.length+1):dataIndex<0?nextFrameEpoch(candles[0].t,dataIndex):c.t,x=Math.max(left,Math.min(w-right,hoverX)),inRsi=thien.enabled&&hoverY>plotB+RSI_GAP/2,rTop=plotB+RSI_GAP+8,rBottom=h-bottom-24,rsiMin=50-50/rsiScaleFactor+rsiScalePan,rsiMax=50+50/rsiScaleFactor+rsiScalePan,cy=inRsi?Math.max(rTop,Math.min(rBottom,hoverY)):Math.max(plotT,Math.min(plotB,hoverY)),crossPrice=max-(Math.max(plotT,Math.min(plotB,hoverY))-plotT)/plotH*(max-min),timeTag=document.getElementById("crosshairTime"),priceTag=document.getElementById("crosshairPrice");ctx.strokeStyle="#8190a388";ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,plotT);ctx.lineTo(x,thien.enabled?rBottom:plotB);ctx.moveTo(left,cy);ctx.lineTo(w-right,cy);ctx.stroke();ctx.setLineDash([]);const rsiCross=document.getElementById("rsiCrosshairValue");if(inRsi){const rv=rsiMax-(cy-rTop)/(rBottom-rTop)*(rsiMax-rsiMin);rsiCross.textContent=rv.toFixed(2);rsiCross.style.top=cy+"px";rsiCross.style.display="block"}else rsiCross.style.display="none";timeTag.textContent=new Date(crossTime*1000).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});timeTag.style.left=x+"px";timeTag.style.display="block";priceTag.textContent=fmt(crossPrice);priceTag.style.top=cy+"px";priceTag.style.display=inRsi?"none":"block";if(c)renderOHLC(c)}
+ else{document.getElementById("crosshairTime").style.display="none";document.getElementById("crosshairPrice").style.display="none";document.getElementById("rsiCrosshairValue").style.display="none";renderOHLC(last)}
+}
+document.getElementById("symbolSelect").onchange=e=>chooseAsset(assets.find(a=>a.id===e.target.value));
+function chooseTimeframe(def){setFrameDefinition(def);document.querySelectorAll("#timeframes .tf").forEach(b=>b.classList.toggle("active",b.dataset.frame===frameName));document.getElementById("chartTitle").innerHTML=current.title;replayCutoff=0;persist();requestCandles()}
+function renderTimeframeMenu(){const menu=document.getElementById("timeframes");menu.innerHTML=timeframeDefs.map(f=>'<button type="button" class="tf" data-frame="'+f.name+'">'+f.name+'</button>').join("");menu.querySelectorAll("button").forEach(b=>{b.onclick=()=>chooseTimeframe(timeframeDefs.find(f=>f.name===b.dataset.frame));b.classList.toggle("active",b.dataset.frame===frameName)})}
+
+document.querySelectorAll(".drawing-toolbar [data-tool]").forEach(b=>b.onclick=()=>{if(drawingStart){drawingStart=null;drawings=drawings.filter(d=>!d.preview);scheduleDraw()}selectedDrawing=-1;document.querySelector(".drawing-toolbar .draw-tool.active")?.classList.remove("active");b.classList.add("active");currentTool=b.dataset.tool});window.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawingStart){drawingStart=null;drawings=drawings.filter(d=>!d.preview);currentTool="crosshair";document.querySelectorAll(".drawing-toolbar [data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool==="crosshair"));scheduleDraw();return}const target=e.target,editing=target instanceof HTMLElement&&(target.isContentEditable||target.closest("input,textarea,select,[contenteditable=true]"));if(editing)return;const modalOpen=document.getElementById("drawingSettingsBackdrop").classList.contains("open"),settingsOpen=document.getElementById("settingsBackdrop").classList.contains("open");if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="z"&&!modalOpen&&!settingsOpen){e.preventDefault();document.getElementById(e.shiftKey?"redoBtn":"undoBtn").click();return}if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="y"&&!modalOpen&&!settingsOpen){e.preventDefault();document.getElementById("redoBtn").click();return}if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!modalOpen&&!settingsOpen){const tool={c:"crosshair",b:"brush",t:"trend",h:"horizontalRay",r:"rectangle",f:"fib",p:"priceRange",d:"dateRange",x:"text"}[e.key.toLowerCase()];if(tool){e.preventDefault();document.querySelector('.drawing-toolbar [data-tool="'+tool+'"]')?.click();return}}if((e.key==="Delete"||e.key==="Backspace")&&!modalOpen&&!settingsOpen&&selectedDrawing>=0){e.preventDefault();if(!drawings[selectedDrawing]){selectedDrawing=-1;return}saveDrawingStep();drawings.splice(selectedDrawing,1);selectedDrawing=-1;persist();scheduleDraw()}});
+document.querySelectorAll(".right-tools [data-panel]").forEach(b=>b.onclick=()=>togglePanel(b.dataset.panel));
+document.getElementById("closePanel").onclick=()=>{document.getElementById("sidePanel").classList.remove("open");document.querySelectorAll(".right-tools .tool").forEach(b=>b.classList.remove("active"));showPanel=false};
+document.getElementById("indicatorsBtn").onclick=()=>openSettings("rsi");
+document.getElementById("fullBtn").onclick=()=>{const el=document.getElementById("chartStage");if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()};
+document.getElementById("themeBtn").title="Cài đặt màu chart";document.getElementById("themeBtn").onclick=()=>openSettings("chart");
+document.getElementById("settingsCancel").onclick=closeSettings;document.getElementById("settingsBackdrop").onclick=e=>{if(e.target.id==="settingsBackdrop")closeSettings()};document.getElementById("settingsSave").onclick=()=>{if(settingsMode==="rsi"){const nums=["rsiLength","emaLen","wmaLen","overboughtLevel","oversoldLevel","extraUpperLevel","extraLowerLevel"];for(const k of ["rsiWidth","emaWidth","wmaWidth"]){const width=Number(document.getElementById(k).value);if(!Number.isFinite(width)||width<.5||width>6){toast("Độ dày mỗi đường RSI/MA phải từ 0.5 đến 6");return}thien[k]=width}for(const k of nums){const v=Number(document.getElementById(k).value),isLevel=k.includes("Level"),max=isLevel?100:300;if(!Number.isFinite(v)||v<=0||v>max){toast("Giá trị Thien RSI không hợp lệ");return}thien[k]=v}thien.enabled=document.getElementById("thienEnabled").checked;for(const k of ["rsi","ema","wma"])rsiColors[k]=document.getElementById(k+"LineColor").value;rsiColors.bg=document.getElementById("rsiBgColor").value;for(const [id,key] of [["overboughtColor","overbought"],["oversoldColor","oversold"],["extraUpperColor","extraUpper"],["extraLowerColor","extraLower"]])rsiColors[key]=document.getElementById(id).value;thien.overStyle=document.getElementById("overStyle").value;thien.extraStyle=document.getElementById("extraStyle").value;thien.zones=document.getElementById("rsiZones").checked;document.getElementById("indicatorsBtn").classList.toggle("active",thien.enabled)}else{colors={bg:document.getElementById("chartBgColor").value,up:document.getElementById("candleUpColor").value,down:document.getElementById("candleDownColor").value,upBorder:document.getElementById("candleUpBorderColor").value,downBorder:document.getElementById("candleDownBorderColor").value,upWick:document.getElementById("candleUpWickColor").value,downWick:document.getElementById("candleDownWickColor").value};applyColors()}settingsKeep=true;persist();closeSettings();scheduleDraw()};
+document.getElementById("addFibLevel").onclick=()=>addFibLevelRow({value:0,color:document.getElementById("drawingColor").value,visible:true,label:true});document.getElementById("drawingSettingsCancel").onclick=closeDrawingSettings;document.getElementById("drawingSettingsBackdrop").onclick=e=>{if(e.target.id==="drawingSettingsBackdrop")closeDrawingSettings()};document.getElementById("drawingSettingsSave").onclick=()=>{revertDrawingPreview();const d=drawings[editingDrawing];if(!d)return closeDrawingSettings();const width=Number(document.getElementById("drawingWidth").value),opacity=Number(document.getElementById("drawingOpacity").value);if(!Number.isFinite(width)||width<1||width>8||!Number.isFinite(opacity)||opacity<5||opacity>90){toast("Thông số đối tượng vẽ không hợp lệ");return}saveDrawingStep();d.name=document.getElementById("drawingName").value.trim()||d.type;d.color=document.getElementById("drawingColor").value;d.width=width;d.opacity=opacity;d.lineStyle=document.getElementById("drawingLineStyle").value;if(d.type==="text")d.text=document.getElementById("drawingText").value;if(d.type==="fib"){const rows=[...document.querySelectorAll(".fib-level-row")];const levels=rows.map(row=>({value:Number(row.querySelector(".fib-value").value),color:row.querySelector(".fib-color").value,visible:row.querySelector(".fib-visible").checked,label:row.querySelector(".fib-label").checked}));if(levels.some(x=>!Number.isFinite(x.value)||Math.abs(x.value)>1000)){toast("Giá trị mức Fibonacci không hợp lệ");return}d.levels=levels;d.extendLeft=document.getElementById("fibExtendLeft").checked;d.extendRight=document.getElementById("fibExtendRight").checked;d.reverse=document.getElementById("fibReverse").checked;d.showPrices=document.getElementById("fibShowPrices").checked}rememberDrawingSettings(d);drawKeep=true;persist();closeDrawingSettings();renderPanel();scheduleDraw()};
+document.getElementById("languageBtn").onclick=()=>toast("Tiếng Việt");
+document.getElementById("alertBtn").onclick=()=>togglePanel("alerts");
+document.getElementById("replayBtn").onclick=()=>{if(!candles.length){toast("Đang chờ dữ liệu nến");return}const bar=document.getElementById("replayBar"),range=document.getElementById("replayRange");bar.classList.toggle("open");range.max=Math.max(0,candles.length-1);range.value=replayCutoff;document.getElementById("replayLabel").textContent=replayCutoff?"Replay · "+new Date(candles[candles.length-1-replayCutoff].t*1000).toLocaleString():"Replay · LIVE";scheduleDraw()};
+document.getElementById("replayRange").oninput=e=>{replayCutoff=Number(e.target.value);document.getElementById("replayLabel").textContent=replayCutoff?"Replay · "+new Date(candles[Math.max(0,candles.length-1-replayCutoff)].t*1000).toLocaleString():"Replay · LIVE";scheduleDraw()};document.getElementById("replayClose").onclick=()=>{replayCutoff=0;clearInterval(replayTimer);document.getElementById("replayBar").classList.remove("open");scheduleDraw()};document.getElementById("replayPlay").onclick=()=>{if(replayTimer){clearInterval(replayTimer);replayTimer=null;document.getElementById("replayPlay").textContent="▶"}else{document.getElementById("replayPlay").textContent="❚❚";replayTimer=setInterval(()=>{const el=document.getElementById("replayRange");if(Number(el.value)<=0){clearInterval(replayTimer);replayTimer=null;document.getElementById("replayPlay").textContent="▶";return}el.value=Number(el.value)-1;el.dispatchEvent(new Event("input"))},700)}};
+document.getElementById("goLiveBtn").onclick=()=>{const oldX=drawingXState(),oldY=priceDomain();viewOffset=0;visibleBars=160;priceScaleFactor=1;chartPanY=0;remapDrawingX(oldX,drawingXState());remapDrawingY(oldY,priceDomain());hoverIndex=-1;replayCutoff=0;document.getElementById("replayBar").classList.remove("open");persist();scheduleDraw()};
+document.getElementById("snapshotBtn").onclick=()=>{const a=document.createElement("a");a.download=current.id+"-chart.png";a.href=canvas.toDataURL("image/png");a.click()};
+document.getElementById("zoomIn").onclick=()=>setVisibleBars(visibleBars-12);
+document.getElementById("magnetBtn").onclick=e=>e.currentTarget.classList.toggle("active");
+document.getElementById("lockBtn").onclick=e=>{e.currentTarget.classList.toggle("active");toast(e.currentTarget.classList.contains("active")?"Đã khóa đối tượng vẽ":"Đã mở khóa đối tượng vẽ")};
+document.getElementById("hideDrawings").onclick=()=>{drawingsHidden=!drawingsHidden;persist();scheduleDraw()};
+document.getElementById("clearDrawings").onclick=()=>{if(!drawings.length)return;saveDrawingStep();drawings=[];selectedDrawing=-1;persist();scheduleDraw();toast("Đã xóa tất cả đối tượng vẽ")};
+document.getElementById("undoBtn").onclick=()=>{if(!undoStack.length)return;selectedDrawing=-1;redoStack.push(JSON.stringify(drawings));drawings=JSON.parse(undoStack.pop());document.getElementById("undoBtn").disabled=!undoStack.length;document.getElementById("redoBtn").disabled=false;persist();scheduleDraw()};document.getElementById("redoBtn").onclick=()=>{if(!redoStack.length)return;selectedDrawing=-1;undoStack.push(JSON.stringify(drawings));drawings=JSON.parse(redoStack.pop());document.getElementById("undoBtn").disabled=false;document.getElementById("redoBtn").disabled=!redoStack.length;persist();scheduleDraw()};
+document.getElementById("candleType").onclick=()=>toast("Biểu đồ nến đang được chọn");
+function saveAlerts(){try{localStorage.setItem("northstar.alerts",JSON.stringify(alerts))}catch{}}
+function priceToY(price,dom){return dom.top+(dom.max-price)/(dom.max-dom.min)*dom.height}
+function priceAtCanvasY(y,dom){return dom.max-(y-dom.top)/dom.height*(dom.max-dom.min)}
+function refPrice(){const q=quotes.get(current.id);return q?q.price:(candles.length?candles[candles.length-1].c:null)}
+function alertDirection(price){const ref=refPrice();return ref===null||price>=ref?"above":"below"}
+function unlockAudio(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume()}catch{}}
+function playAlertSound(kind="bell"){if(kind==="off")return;try{unlockAudio();if(!audioCtx)return;const t=audioCtx.currentTime;(kind==="beep"?[1000,1000,1000]:kind==="low"?[330,262,196]:[880,1175]).forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),st=t+i*.16;o.type=kind==="beep"?"square":"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(.18,st+.02);g.gain.exponentialRampToValueAtTime(.0001,st+.22);o.connect(g);g.connect(audioCtx.destination);o.start(st);o.stop(st+.25)})}catch{}}
+function refreshAlertPanel(){if(showPanel&&panelMode==="alerts")renderPanel()}
+function addAlertAt(rawPrice){const dom=priceDomain();if(!dom||!Number.isFinite(rawPrice))return;const price=Number(rawPrice.toFixed(precision(current))),tol=(dom.max-dom.min)/dom.height*2;if(alerts.some(a=>!a.done&&a.symbol===current.id&&Math.abs(a.price-price)<=tol))return;const direction=alertDirection(price);alerts.push({symbol:current.id,price,direction,done:false});saveAlerts();unlockAudio();refreshAlertPanel();scheduleDraw();toast("Đã tạo cảnh báo "+fmt(price)+(direction==="above"?" · báo khi giá lên trên":" · báo khi giá xuống dưới")+" · kéo đường để đổi giá")}
+function removeAlert(i){const a=alerts[i];if(!a)return;alerts.splice(i,1);alertHover=null;saveAlerts();refreshAlertPanel();scheduleDraw();toast("Đã xóa cảnh báo "+fmt(a.price))}
+function hitAlert(x,y){const dom=priceDomain();if(!dom||!candles.length)return null;const plotR=canvas.clientWidth-68;if(x<8||x>plotR)return null;let best=null,bd=7;for(let i=0;i<alerts.length;i++){const a=alerts[i];if(a.symbol!==current.id)continue;const ay=priceToY(Number(a.price),dom);if(!Number.isFinite(ay)||ay<dom.top||ay>dom.top+dom.height)continue;const d=Math.abs(y-ay);if(d<=9&&x>=plotR-62&&x<=plotR-6)return{index:i,part:"close"};if(d<bd){bd=d;best={index:i,part:"line"}}}return best}
+function finishAlertDrag(){const d=alertDrag;alertDrag=null;if(!d)return;const a=alerts[d.index];if(!a||!d.moved)return;saveAlerts();unlockAudio();refreshAlertPanel();toast("Đã dời cảnh báo → "+fmt(a.price)+(a.direction==="above"?" · báo khi giá lên trên":" · báo khi giá xuống dưới"))}
+function alertRR(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawAlerts(y,plotT,plotB,left,w,right){const ref=refPrice();alerts.forEach((a,i)=>{if(a.symbol!==current.id)return;const ay=y(Number(a.price));if(!Number.isFinite(ay)||ay<plotT||ay>plotB)return;const active=(alertDrag&&alertDrag.index===i)||(!dragMode&&alertHover&&alertHover.index===i),color=a.done?"#7f899a":a.direction==="above"?"#18b694":"#e54861";ctx.save();ctx.globalAlpha=a.done?.7:1;ctx.strokeStyle=color;ctx.lineWidth=active?2:1;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(left,ay);ctx.lineTo(w-right,ay);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.fillRect(w-right+1,ay-7,right-1,14);ctx.fillStyle=contrastText(color);ctx.font="9px 'DM Mono',monospace";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText((a.done?"✓ ":a.direction==="above"?"↑ ":"↓ ")+fmt(a.price),w-right+5,ay);if(active){const pw=56,ph=18,px=w-right-pw-6,py=ay-ph/2,onClose=!alertDrag&&alertHover&&alertHover.part==="close";alertRR(px,py,pw,ph,4);ctx.fillStyle=onClose?"#e54861":"#171819";ctx.fill();ctx.strokeStyle=onClose?"#e54861":color;ctx.lineWidth=1;ctx.stroke();ctx.fillStyle="#f1f2f3";ctx.font="700 9px Manrope,sans-serif";ctx.textAlign="center";ctx.fillText("✕ Xóa",px+pw/2,ay+.5);if(ref){const pct=(Number(a.price)-ref)/ref*100;ctx.fillStyle=color;ctx.font="9px 'DM Mono',monospace";ctx.textAlign="left";ctx.fillText((pct>=0?"+":"")+pct.toFixed(2)+"% so với giá hiện tại",left+8,ay-9)}}ctx.restore()})}
+function drawAxisAdd(w,right,left){if(!axisHover||dragMode||drawingStart)return;const dom=priceDomain();if(!dom)return;const ay=axisHover.y,price=priceAtCanvasY(ay,dom),x0=w-right+1,ww=right-1,h=18;ctx.save();ctx.strokeStyle="#f1d11b66";ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(left,ay);ctx.lineTo(w-right,ay);ctx.stroke();ctx.setLineDash([]);alertRR(x0,ay-h/2,ww,h,3);ctx.fillStyle="#2a2610";ctx.fill();ctx.strokeStyle="#f1d11b";ctx.stroke();ctx.fillStyle="#f1d11b";ctx.beginPath();ctx.arc(x0+9,ay,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#171717";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0+6,ay);ctx.lineTo(x0+12,ay);ctx.moveTo(x0+9,ay-3);ctx.lineTo(x0+9,ay+3);ctx.stroke();ctx.beginPath();ctx.rect(x0+16,ay-h/2,ww-17,h);ctx.clip();ctx.fillStyle="#f4d827";ctx.font="8.5px 'DM Mono',monospace";ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(fmt(price),x0+ww-3,ay+.5);ctx.restore()}
+function drawingBounds(d){let xs=[d.x1,d.x2],ys=[d.y1,d.y2];if(d.type==="brush"&&d.points&&d.points.length){xs=d.points.map(p=>p.x);ys=d.points.map(p=>p.y)}if(d.type==="horizontalRay")xs=[d.x1,canvas.clientWidth-68];return{minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)}}
+function updateMiniBar(){const bar=document.getElementById("drawMiniBar");if(!bar)return;const hide=()=>{bar.style.display="none"};if(selectedDrawing<0||drawingsHidden||drawingStart||dragMode==="pan"||dragMode==="moveDrawing"){hide();return}const d0=drawings[selectedDrawing];if(!d0){hide();return}const d=resolvedDrawings().find(a=>a._index===selectedDrawing);if(!d){hide();return}
+ const color=d0.color||"#8bacff",colorInput=document.getElementById("miniColor");if(/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(color)&&colorInput.value.toLowerCase()!==color.toLowerCase())colorInput.value=color;
+ const isText=d0.type==="text";document.getElementById("miniWidth").style.display=isText?"none":"grid";document.getElementById("miniStyle").style.display=isText?"none":"grid";
+ const width=Number(d0.width)||(d0.type==="brush"?2.5:1.5);document.getElementById("miniWidthLine").setAttribute("stroke-width",String(Math.max(1,Math.min(5,width*1.3))));document.getElementById("miniWidth").title="Độ dày: "+width;
+ const ls=d0.lineStyle||"solid";document.getElementById("miniStyleLine").setAttribute("stroke-dasharray",ls==="dashed"?"5 3.5":ls==="dotted"?"0.1 3.6":"none");document.getElementById("miniStyle").title="Kiểu nét: "+(ls==="dashed"?"nét đứt":ls==="dotted"?"chấm":"liền");
+ const lock=document.getElementById("miniLock");lock.classList.toggle("on",!!d0.locked);lock.title=d0.locked?"Mở khóa":"Khóa đối tượng";
+ bar.style.display="flex";const bw=bar.offsetWidth,bh=bar.offsetHeight,b=drawingBounds(d),stageW=canvas.clientWidth,stageH=canvas.clientHeight;let x=(b.minX+b.maxX)/2-bw/2,y=b.minY-bh-12;if(y<58)y=b.maxY+12;x=Math.max(8,Math.min(stageW-68-bw-4,x));y=Math.max(58,Math.min(stageH-24-bh-8,y));bar.style.left=Math.round(x)+"px";bar.style.top=Math.round(y)+"px"}
+function miniEdit(fn,remember=true){const d=drawings[selectedDrawing];if(!d)return;saveDrawingStep();fn(d);if(remember&&d.type)rememberDrawingSettings(d);persist();scheduleDraw()}
+function initMiniBar(){const colorInput=document.getElementById("miniColor");if(!colorInput)return;let colorSaved=false;
+ colorInput.addEventListener("input",()=>{const d=drawings[selectedDrawing];if(!d)return;if(!colorSaved){saveDrawingStep();colorSaved=true}d.color=colorInput.value;scheduleDraw()});
+ colorInput.addEventListener("change",()=>{colorSaved=false;const d=drawings[selectedDrawing];if(d){rememberDrawingSettings(d);persist()}colorInput.blur()});
+ document.getElementById("miniWidth").onclick=()=>miniEdit(d=>{const list=[1,1.5,2,3,4],cur=Number(d.width)||(d.type==="brush"?2.5:1.5),next=list.find(v=>v>cur+.01);d.width=next||list[0]});
+ document.getElementById("miniStyle").onclick=()=>miniEdit(d=>{const list=["solid","dashed","dotted"],i=list.indexOf(d.lineStyle||"solid");d.lineStyle=list[(i+1)%list.length]});
+ document.getElementById("miniLock").onclick=()=>miniEdit(d=>{d.locked=!d.locked;toast(d.locked?"Đã khóa đối tượng này":"Đã mở khóa đối tượng")},false);
+ document.getElementById("miniSettings").onclick=()=>{if(selectedDrawing>=0)openDrawingSettings(selectedDrawing)};
+ document.getElementById("miniClone").onclick=()=>{const d=drawings[selectedDrawing];if(!d)return;ensureDrawingAnchors();const dom=priceDomain(),copy=JSON.parse(JSON.stringify(d));delete copy.preview;delete copy.id;const dt=frameSeconds*5,dp=dom?-(dom.max-dom.min)*.04:0;copy.anchorPoints=copy.anchorPoints.map(a=>({t:a.t+dt,price:a.price+dp}));copy.locked=false;saveDrawingStep();drawings.push(copy);selectedDrawing=drawings.length-1;persist();scheduleDraw();toast("Đã nhân bản đối tượng")};
+ document.getElementById("miniDelete").onclick=()=>{if(selectedDrawing<0||!drawings[selectedDrawing])return;saveDrawingStep();drawings.splice(selectedDrawing,1);selectedDrawing=-1;persist();scheduleDraw()}}
+function drawChartBackdrop(w,h,left,right,plotT,plotB,plotW,plotH){const dark=contrastText(colors.bg)==="#ffffff";ctx.save();
+ const cx=left+plotW/2,cy=plotT+plotH/2,rad=Math.hypot(w,h)/2,g=ctx.createRadialGradient(cx,cy,rad*.38,cx,cy,rad*.98);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,dark?"rgba(0,0,0,.36)":"rgba(0,0,0,.07)");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle=dark?"rgba(175,195,225,.30)":"rgba(0,0,0,.26)";ctx.lineWidth=1;ctx.setLineDash([1.5,5.5]);ctx.beginPath();for(let i=0;i<=8;i++){const yy=Math.round(plotT+plotH*i/8)+.5,xx=Math.round(left+plotW*i/8)+.5;ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.moveTo(xx,plotT);ctx.lineTo(xx,plotB)}ctx.stroke();ctx.setLineDash([]);
+ ctx.textAlign="left";ctx.textBaseline="alphabetic";ctx.fillStyle=dark?"rgba(205,218,240,.11)":"rgba(0,0,0,.10)";ctx.font="800 26px Manrope,sans-serif";ctx.fillText(current.title||current.id,left+16,plotB-34);ctx.fillStyle=dark?"rgba(205,218,240,.09)":"rgba(0,0,0,.08)";ctx.font="600 12px Manrope,sans-serif";ctx.fillText(frameName+" · Deriv",left+17,plotB-16);ctx.restore()}
+function priceBadgeColor(isUp){const cands=isUp?[colors.up,colors.upBorder,colors.upWick]:[colors.down,colors.downBorder,colors.downWick],lum=c=>{const m=String(c||"").match(/^#?([0-9a-f]{6})(?:[0-9a-f]{2})?$/i);if(!m)return null;const n=parseInt(m[1],16);return .299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255)},bg=lum(colors.bg);if(bg===null)return cands[0];let best=cands[0],bd=lum(cands[0])===null?-1:Math.abs(lum(cands[0])-bg);for(const c of cands.slice(1)){const l=lum(c);if(l===null)continue;const d=Math.abs(l-bg);if(d>bd+10){bd=d;best=c}}return String(best).replace(/^(#[0-9a-f]{6})[0-9a-f]{2}$/i,"$1")}
+function rsiDash(style){return style==="dashed"?[5,4]:style==="dotted"?[1.5,3.5]:[]}
+function hexA(hex,a){const m=String(hex||"").match(/^#?([0-9a-f]{6})([0-9a-f]{2})?$/i);if(!m)return"rgba(255,255,255,"+a+")";const n=parseInt(m[1],16),k=m[2]?parseInt(m[2],16)/255:1;return"rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+(+(a*k).toFixed(3))+")"}
+function drawRsiZones(series,start,count,left,step,offset,ry,rTop,rBottom,xRight){if(thien.zones===false)return;const ob=Number(thien.overboughtLevel),os=Number(thien.oversoldLevel),yOb=ry(ob),yOs=ry(os);ctx.save();ctx.fillStyle="rgba(140,170,220,.035)";ctx.fillRect(left,Math.min(yOb,yOs),xRight-left,Math.abs(yOs-yOb));
+ const segs=[];let cur=null;for(let i=0;i<count;i++){const v=series[start+i];if(v==null){cur=null;continue}if(!cur){cur=[];segs.push(cur)}cur.push([left+(i+offset+.5)*step,ry(v)])}
+ const fillZone=(levelY,clipTop,clipH,color,gy0,gy1)=>{if(clipH<=0)return;ctx.save();ctx.beginPath();ctx.rect(left,clipTop,xRight-left,clipH);ctx.clip();const g=ctx.createLinearGradient(0,gy0,0,gy1===gy0?gy0+1:gy1);g.addColorStop(0,hexA(color,.10));g.addColorStop(1,hexA(color,.46));ctx.fillStyle=g;segs.forEach(seg=>{if(seg.length<2)return;ctx.beginPath();ctx.moveTo(seg[0][0],levelY);seg.forEach(pt=>ctx.lineTo(pt[0],pt[1]));ctx.lineTo(seg[seg.length-1][0],levelY);ctx.closePath();ctx.fill()});ctx.restore()};
+ fillZone(yOb,rTop-60,yOb-(rTop-60),rsiColors.overbought,yOb,ry(Math.min(100,ob+22)));fillZone(yOs,yOs,rBottom+60-yOs,rsiColors.oversold,yOs,ry(Math.max(0,os-22)));ctx.restore()}
+function stageBgColor(){let el=canvas;while(el){const bg=getComputedStyle(el).backgroundColor;if(bg&&bg!=="transparent"&&!/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(bg))return bg;el=el.parentElement}return colors.bg}
+let chartSwitchTimer=0;
+function beginChartSwitch(){const m=document.getElementById("revealMask"),c=document.getElementById("revealCurtain");if(!m||!c)return;if(c._anim){c._anim.cancel();c._anim=null}m.style.setProperty("--chart-bg",stageBgColor());c.style.transform="scaleX(1)";m.classList.add("on","loading");clearTimeout(chartSwitchTimer);chartSwitchTimer=setTimeout(()=>endChartSwitch(true),12000)}
+function endChartSwitch(skipAnim){const m=document.getElementById("revealMask"),c=document.getElementById("revealCurtain");if(!m||!c)return;clearTimeout(chartSwitchTimer);m.classList.remove("loading");if(skipAnim||!m.classList.contains("on")||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){m.classList.remove("on");return}m.style.setProperty("--chart-bg",stageBgColor());c._anim=c.animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}],{duration:560,easing:"cubic-bezier(.22,.7,.2,1)",fill:"forwards"});c._anim.onfinish=()=>{m.classList.remove("on");c._anim=null};try{canvas.animate([{filter:"blur(2.5px)",opacity:.55},{filter:"blur(0px)",opacity:1}],{duration:460,easing:"ease-out"})}catch{}}
+function replayOpen(){const b=document.getElementById("replayBar");return !!b&&b.classList.contains("open")}
+function replayStop(){clearInterval(replayTimer);replayTimer=null;const b=document.getElementById("replayPlay");if(b)b.textContent="▶"}
+function replayStart(){if(replayTimer)return;if(replayCutoff<=0){toast("Đang ở cuối dữ liệu — lùi replay về quá khứ rồi bấm chạy");return}document.getElementById("replayPlay").textContent="❚❚";replayTimer=setInterval(()=>setReplayCutoff(replayCutoff-1),replayPlayMs)}
+function setReplayCutoff(v){const max=Math.max(0,candles.length-1),nv=Math.max(0,Math.min(max,Math.round(v))),prev=replayCutoff;replayCutoff=nv;const range=document.getElementById("replayRange");range.max=max;range.value=nv;document.getElementById("replayLabel").textContent=nv?"Replay · "+new Date(candles[Math.max(0,candles.length-1-nv)].t*1000).toLocaleString():"Replay · LIVE";if(prev>0&&nv===0)replayStop();scheduleDraw()}
+function initReplay(){const $=id=>document.getElementById(id);try{localStorage.removeItem("northstar.sim")}catch{}
+ $("replayBtn").onclick=()=>{if(!candles.length){toast("Đang chờ dữ liệu nến");return}const bar=$("replayBar");if(bar.classList.contains("open")){$("replayClose").onclick();return}bar.classList.add("open");if(replayCutoff===0&&candles.length>60){setReplayCutoff(Math.min(100,Math.floor(candles.length*.4)));toast("Replay: đã lùi "+replayCutoff+" nến · bấm ▶ hoặc phím ← → để bước")}else setReplayCutoff(replayCutoff);scheduleDraw()};
+ $("replayRange").oninput=e=>{replayStop();setReplayCutoff(Number(e.target.value))};
+ $("replayClose").onclick=()=>{replayStop();replayCutoff=0;$("replayBar").classList.remove("open");scheduleDraw()};
+ $("replayPlay").onclick=()=>{if(replayTimer)replayStop();else replayStart()};
+ $("replayBack").onclick=()=>{replayStop();setReplayCutoff(replayCutoff+1)};
+ $("replayFwd").onclick=()=>{replayStop();setReplayCutoff(replayCutoff-1)};
+ $("replaySpeed").onchange=e=>{replayPlayMs=Number(e.target.value)||700;if(replayTimer){replayStop();replayStart()}e.target.blur()};
+ $("goLiveBtn").addEventListener("click",()=>replayStop());
+ window.addEventListener("keydown",e=>{if(!replayOpen())return;const t=e.target;if(t instanceof HTMLElement&&t.closest("input,textarea,select,[contenteditable=true]"))return;if($("settingsBackdrop").classList.contains("open")||$("drawingSettingsBackdrop").classList.contains("open"))return;if(e.key==="ArrowLeft"){e.preventDefault();replayStop();setReplayCutoff(replayCutoff+1)}else if(e.key==="ArrowRight"){e.preventDefault();replayStop();setReplayCutoff(replayCutoff-1)}})}
+function initToolIcons(){const hb=document.getElementById("hideDrawings");if(!hb)return;const sync=()=>{hb.classList.toggle("active",!!drawingsHidden);hb.title=drawingsHidden?"Hiện bản vẽ":"Ẩn bản vẽ"};hb.addEventListener("click",sync);sync()}
+function sdActivate(scope,tab){if(!scope)return;scope.querySelectorAll(".sd-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));scope.querySelectorAll(".sd-pane").forEach(p=>p.classList.toggle("on",p.dataset.pane===tab))}
+
+/* ===== Color picker (grid + opacity) ===== */
+const CP_PALETTE=[
+ ["#ffffff","#d1d4dc","#b2b5be","#9598a1","#787b86","#5d606b","#434651","#2a2e39","#131722","#000000"],
+ ["#f23645","#ff9800","#ffeb3b","#4caf50","#089981","#00bcd4","#2962ff","#673ab7","#9c27b0","#e91e63"],
+ ["#fccbcd","#ffe0b2","#fff9c4","#c8e6c9","#ace5dc","#b2ebf2","#bbd9fb","#d1c4e9","#e1bee7","#f8bbd0"],
+ ["#faa1a4","#ffcc80","#fff59d","#a5d6a7","#7fcdbf","#80deea","#90bfff","#b39ddb","#ce93d8","#f48fb1"],
+ ["#f77c80","#ffb74d","#fff176","#81c784","#56bca8","#4dd0e1","#5b9cf6","#9575cd","#ba68c8","#f06292"],
+ ["#f7525f","#ffa726","#ffee58","#66bb6a","#22ab94","#26c6da","#3d84f4","#7e57c2","#ab47bc","#ec407a"],
+ ["#b22833","#f57c00","#fbc02d","#388e3c","#056656","#0097a7","#1848cc","#512da8","#7b1fa2","#c2185b"],
+ ["#801922","#e65100","#f57f17","#1b5e20","#00332a","#006064","#0c3299","#311b92","#4a148c","#880e4f"]
+];
+const cpNativeValue=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+const cpClamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const cpHex2=n=>Math.round(cpClamp(n,0,255)).toString(16).padStart(2,"0");
+function cpParse(str){let s=String(str||"").trim().toLowerCase(),m;if(m=s.match(/^#?([0-9a-f]{3})$/))s=m[1].split("").map(c=>c+c).join("");else if(m=s.match(/^#?([0-9a-f]{6}|[0-9a-f]{8})$/))s=m[1];else if(m=s.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\s*\)$/))return{r:cpClamp(+m[1],0,255),g:cpClamp(+m[2],0,255),b:cpClamp(+m[3],0,255),a:m[4]==null?1:cpClamp(+m[4],0,1)};else return null;return{r:parseInt(s.slice(0,2),16),g:parseInt(s.slice(2,4),16),b:parseInt(s.slice(4,6),16),a:s.length===8?parseInt(s.slice(6,8),16)/255:1}}
+function cpToHex(c){return"#"+cpHex2(c.r)+cpHex2(c.g)+cpHex2(c.b)+(c.a<.995?cpHex2(c.a*255):"")}
+function cpRgb2Hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return{h,s:mx?d/mx:0,v:mx}}
+function cpHsv2Rgb(h,s,v){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g=0,b=0;if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];return{r:(r+m)*255,g:(g+m)*255,b:(b+m)*255}}
+let cpPop=null,cpCur=null,cpRaf=0;
+function cpRecent(){try{return JSON.parse(localStorage.getItem("northstar.customColors")||"[]").filter(x=>/^#[0-9a-f]{6}$/i.test(x)).slice(0,10)}catch{return[]}}
+function cpRememberRecent(hex6){try{const list=[hex6,...cpRecent().filter(x=>x.toLowerCase()!==hex6.toLowerCase())].slice(0,10);localStorage.setItem("northstar.customColors",JSON.stringify(list))}catch{}}
+function cpBuild(){
+ const p=document.createElement("div");p.className="cp-pop";p.setAttribute("role","dialog");
+ p.innerHTML='<div class="cp-grid"></div><div class="cp-sep"></div><div class="cp-custom"><button type="button" class="cp-add" title="Màu tùy chỉnh">+</button><span class="cp-recent"></span></div>'
+ +'<div class="cp-hsv"><div class="cp-sv"><i class="cp-sv-dot"></i></div><input class="cp-range cp-hue" type="range" min="0" max="360" step="1"><input class="cp-hex" type="text" maxlength="9" spellcheck="false" aria-label="Mã màu"></div>'
+ +'<div class="cp-op"><span>Độ trong suốt</span><input class="cp-range cp-alpha" type="range" min="0" max="100" step="1"><span class="cp-pct"><input class="cp-opnum" type="number" min="0" max="100" step="1">%</span></div>';
+ const grid=p.querySelector(".cp-grid");
+ CP_PALETTE.forEach((row,i)=>{if(i===2){const g=document.createElement("i");g.className="cp-gap";grid.appendChild(g)}row.forEach(hex=>{const b=document.createElement("button");b.type="button";b.dataset.hex=hex;b.title=hex.toUpperCase();b.style.background=hex;grid.appendChild(b)})});
+ document.body.appendChild(p);
+ const q=s=>p.querySelector(s),sv=q(".cp-sv"),hue=q(".cp-hue"),alpha=q(".cp-alpha"),num=q(".cp-opnum"),hexIn=q(".cp-hex");
+ const st={r:0,g:0,b:0,a:1,h:0,s:0,v:0};
+ const fire=(type)=>{if(cpCur)cpCur.inp.dispatchEvent(new Event(type,{bubbles:true}))};
+ const setValue=(commit)=>{if(!cpCur)return;const inp=cpCur.inp;cpNativeValue.set.call(inp,cpToHex(st));inp._cpSync();ui();fire("input");if(commit)fire("change")};
+ const fromHsv=()=>{const c=cpHsv2Rgb(st.h,st.s,st.v);st.r=c.r;st.g=c.g;st.b=c.b};
+ const ui=()=>{
+  const hex6="#"+cpHex2(st.r)+cpHex2(st.g)+cpHex2(st.b);
+  p.querySelectorAll(".cp-grid button").forEach(b=>b.classList.toggle("sel",b.dataset.hex===hex6));
+  p.querySelectorAll(".cp-recent button").forEach(b=>b.classList.toggle("sel",b.dataset.hex.toLowerCase()===hex6));
+  sv.style.background="linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl("+Math.round(st.h)+",100%,50%))";
+  const dot=q(".cp-sv-dot");dot.style.left=(st.s*100)+"%";dot.style.top=((1-st.v)*100)+"%";dot.style.background=hex6;
+  if(document.activeElement!==hue)hue.value=Math.round(st.h);
+  if(document.activeElement!==hexIn)hexIn.value=cpToHex(st).toUpperCase();
+  const pct=Math.round(st.a*100);if(document.activeElement!==alpha)alpha.value=pct;if(document.activeElement!==num)num.value=pct;
+  alpha.style.setProperty("--c",hex6);
+ };
+ const load=(hex)=>{const c=cpParse(hex)||{r:0,g:0,b:0,a:1},h=cpRgb2Hsv(c.r,c.g,c.b);Object.assign(st,c);st.s=h.s;st.v=h.v;st.h=h.s>0&&h.v>0?h.h:st.h;ui()};
+ const renderRecent=()=>{const box=q(".cp-recent");box.innerHTML="";cpRecent().forEach(hex=>{const b=document.createElement("button");b.type="button";b.dataset.hex=hex;b.title=hex.toUpperCase();b.style.background=hex;box.appendChild(b)})};
+ const commit=()=>{cpRememberRecent("#"+cpHex2(st.r)+cpHex2(st.g)+cpHex2(st.b));renderRecent();ui()};
+ p.addEventListener("click",e=>{const b=e.target.closest("button[data-hex]");if(b){const c=cpParse(b.dataset.hex);Object.assign(st,c,{a:st.a});const h=cpRgb2Hsv(st.r,st.g,st.b);st.s=h.s;st.v=h.v;if(h.s>0&&h.v>0)st.h=h.h;setValue(true);return}if(e.target.closest(".cp-add"))p.classList.toggle("hsv")});
+ const svPick=e=>{const r=sv.getBoundingClientRect();st.s=cpClamp((e.clientX-r.left)/r.width,0,1);st.v=1-cpClamp((e.clientY-r.top)/r.height,0,1);fromHsv();setValue(false)};
+ sv.addEventListener("pointerdown",e=>{e.preventDefault();sv.setPointerCapture(e.pointerId);svPick(e)});
+ sv.addEventListener("pointermove",e=>{if(sv.hasPointerCapture(e.pointerId))svPick(e)});
+ sv.addEventListener("pointerup",e=>{if(sv.hasPointerCapture(e.pointerId)){sv.releasePointerCapture(e.pointerId);fire("change");commit()}});
+ hue.addEventListener("input",()=>{st.h=+hue.value;fromHsv();setValue(false)});hue.addEventListener("change",()=>{fire("change");commit()});
+ alpha.addEventListener("input",()=>{st.a=+alpha.value/100;setValue(false)});alpha.addEventListener("change",()=>fire("change"));
+ num.addEventListener("input",()=>{if(num.value==="")return;st.a=cpClamp(+num.value,0,100)/100;setValue(false)});num.addEventListener("change",()=>{st.a=cpClamp(+num.value||0,0,100)/100;setValue(true)});
+ hexIn.addEventListener("change",()=>{const c=cpParse(hexIn.value);if(!c){ui();return}Object.assign(st,c);const h=cpRgb2Hsv(st.r,st.g,st.b);st.s=h.s;st.v=h.v;if(h.s>0&&h.v>0)st.h=h.h;setValue(true);commit()});
+ hexIn.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();hexIn.blur()}});
+ p._open=(inp,btn)=>{cpCur={inp,btn};btn.classList.add("open");load(inp.value);renderRecent();ui();p.classList.add("open");p.classList.remove("hsv");cpPlace()};
+ return p}
+function cpPlace(){if(!cpCur||!cpPop)return;const r=cpCur.btn.getBoundingClientRect();if(!r.width&&!r.height){cpClose();return}const pw=cpPop.offsetWidth,ph=cpPop.offsetHeight,vw=innerWidth,vh=innerHeight;let x=r.left,y=r.bottom+6;if(x+pw>vw-8)x=vw-pw-8;if(x<8)x=8;if(y+ph>vh-8)y=r.top-ph-6;if(y<8)y=Math.max(8,vh-ph-8);cpPop.style.left=Math.round(x)+"px";cpPop.style.top=Math.round(y)+"px"}
+function cpTrack(){if(!cpCur)return;cpPlace();cpRaf=requestAnimationFrame(cpTrack)}
+function cpClose(){if(!cpPop)return;cpPop.classList.remove("open");if(cpCur)cpCur.btn.classList.remove("open");cpCur=null;cancelAnimationFrame(cpRaf)}
+function cpOpen(inp,btn){if(!cpPop)cpPop=cpBuild();if(cpCur&&cpCur.inp===inp){cpClose();return}cpClose();cpPop._open(inp,btn);cancelAnimationFrame(cpRaf);cpRaf=requestAnimationFrame(cpTrack)}
+function upgradeColorInput(inp){
+ if(!inp||inp._cp)return;inp._cp=true;
+ const initial=inp.value||"#000000";
+ inp.type="hidden";
+ const btn=document.createElement("button");btn.type="button";btn.className="cp-sw"+(inp.classList.contains("fib-color")?" cp-block":"");btn.title=inp.title||"Chọn màu";btn.setAttribute("aria-label",btn.title);btn.innerHTML="<i></i>";
+ inp.parentNode.insertBefore(btn,inp);
+ inp._cpSync=()=>{const v=cpNativeValue.get.call(inp);btn.firstChild.style.background=cpParse(v)?v:"#000"};
+ Object.defineProperty(inp,"value",{configurable:true,get(){return cpNativeValue.get.call(inp)},set(v){cpNativeValue.set.call(inp,v);inp._cpSync()}});
+ cpNativeValue.set.call(inp,initial);inp._cpSync();
+ btn.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();cpOpen(inp,btn)});
+}
+function initColorPickers(){
+ document.querySelectorAll("input[type=color]").forEach(upgradeColorInput);
+ document.addEventListener("pointerdown",e=>{if(cpCur&&!cpPop.contains(e.target)&&!cpCur.btn.contains(e.target))cpClose()},true);
+ window.addEventListener("keydown",e=>{if(cpCur&&e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();cpClose()}},true);
+ window.addEventListener("resize",cpClose);
+ document.addEventListener("scroll",e=>{if(cpCur&&cpPop&&!cpPop.contains(e.target))cpPlace()},true);
+ document.getElementById("settingsClose")?.addEventListener("click",cpClose);
+}
+
+/* ===== Chart context menu (right click) ===== */
+let ctxMenuEl=null;
+function closeChartMenu(){if(ctxMenuEl)ctxMenuEl.classList.remove("open")}
+function openChartMenu(clientX,clientY){
+ const r=canvas.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top,dom=priceDomain();
+ const inPlot=!!dom&&candles.length&&x>=8&&x<=r.width-68&&y>=dom.top&&y<=dom.top+dom.height;
+ const price=inPlot?priceAtCanvasY(y,dom):null;
+ const hitD=hitDrawingIndex(x,y),hitA=hitAlert(x,y);
+ if(hitD>=0){selectedDrawing=hitD;scheduleDraw()}
+ const items=[];
+ if(hitA)items.push({label:"Xóa alert "+fmt(Number(alerts[hitA.index].price)),danger:true,fn:()=>removeAlert(hitA.index)});
+ else if(inPlot)items.push({label:"Đặt alert tại "+fmt(price),fn:()=>addAlertAt(price)});
+ items.push({label:"Tạo alert nâng cao…",fn:()=>openAlertDialog({price:inPlot?price:null})});
+ if(hitD>=0&&["trend","horizontalRay"].includes(drawings[hitD]?.type))items.push({label:"Alert khi giá chạm đối tượng này",fn:()=>openAlertDialog({type:"drawing",drawIndex:hitD})});
+ items.push({label:"Reset chart view",fn:()=>{rsiScaleFactor=1;rsiScalePan=0;document.getElementById("goLiveBtn").click()}});
+ items.push({sep:true});
+ if(hitD>=0)items.push({label:"Xóa đối tượng này",danger:true,fn:()=>{if(!drawings[hitD])return;saveDrawingStep();drawings.splice(hitD,1);selectedDrawing=-1;persist();scheduleDraw()}});
+ items.push({label:"Xóa tất cả drawing",danger:true,disabled:!drawings.some(d=>!d.preview),fn:()=>document.getElementById("clearDrawings").click()});
+ items.push({sep:true});
+ if(hitD>=0)items.push({label:"Cài đặt đối tượng…",fn:()=>openDrawingSettings(hitD)});
+ items.push({label:"Cài đặt chart…",fn:()=>openSettings("chart")});
+ items.push({label:"Cài đặt RSI…",fn:()=>openSettings("rsi")});
+ if(!ctxMenuEl){ctxMenuEl=document.createElement("div");ctxMenuEl.className="ctx-menu";ctxMenuEl.setAttribute("role","menu");document.body.appendChild(ctxMenuEl)}
+ ctxMenuEl.innerHTML="";
+ items.forEach(it=>{if(it.sep){const s=document.createElement("div");s.className="ctx-sep";ctxMenuEl.appendChild(s);return}const b=document.createElement("button");b.type="button";b.setAttribute("role","menuitem");b.textContent=it.label;if(it.danger)b.classList.add("danger");if(it.disabled)b.disabled=true;b.onclick=()=>{closeChartMenu();it.fn()};ctxMenuEl.appendChild(b)});
+ ctxMenuEl.classList.add("open");
+ const w=ctxMenuEl.offsetWidth,h=ctxMenuEl.offsetHeight;
+ ctxMenuEl.style.left=Math.max(4,Math.min(innerWidth-w-4,clientX))+"px";
+ ctxMenuEl.style.top=Math.max(4,Math.min(innerHeight-h-4,clientY))+"px";
+}
+function initChartContextMenu(){
+ canvas.addEventListener("pointerdown",e=>{if(e.button===2)e.stopImmediatePropagation()},true);
+ canvas.addEventListener("contextmenu",e=>{e.preventDefault();if(drawingStart){drawingStart=null;drawings=drawings.filter(d=>!d.preview);scheduleDraw()}openChartMenu(e.clientX,e.clientY)});
+ document.addEventListener("pointerdown",e=>{if(ctxMenuEl&&ctxMenuEl.classList.contains("open")&&!ctxMenuEl.contains(e.target))closeChartMenu()},true);
+ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&ctxMenuEl?.classList.contains("open")){e.stopImmediatePropagation();closeChartMenu()}},true);
+ window.addEventListener("resize",closeChartMenu);window.addEventListener("blur",closeChartMenu);
+}
+
+/* ===== Live preview for settings dialogs ===== */
+let settingsSnap="",settingsKeep=false,drawSnap="",drawKeep=false;
+function revertSettings(){if(!settingsSnap)return;const s=JSON.parse(settingsSnap);for(const k of Object.keys(thien))delete thien[k];Object.assign(thien,s.thien);rsiColors=s.rsiColors;colors=s.colors;applyColors();document.getElementById("indicatorsBtn").classList.toggle("active",!!thien.enabled);settingsSnap="";scheduleDraw()}
+function revertDrawingPreview(){if(drawSnap&&editingDrawing>=0)drawings[editingDrawing]=JSON.parse(drawSnap);drawSnap=""}
+function previewSettings(){
+ if(!settingsSnap)return;const $=id=>document.getElementById(id);
+ if(settingsMode==="rsi"){
+  for(const k of ["rsiLength","emaLen","wmaLen","overboughtLevel","oversoldLevel","extraUpperLevel","extraLowerLevel"]){const v=Number($(k).value);if(Number.isFinite(v)&&v>0&&v<=(k.includes("Level")?100:300))thien[k]=v}
+  for(const k of ["rsiWidth","emaWidth","wmaWidth"]){const v=Number($(k).value);if(Number.isFinite(v)&&v>=.5&&v<=6)thien[k]=v}
+  thien.enabled=$("thienEnabled").checked;
+  for(const k of ["rsi","ema","wma"])rsiColors[k]=$(k+"LineColor").value;
+  rsiColors.bg=$("rsiBgColor").value;
+  for(const [id,key] of [["overboughtColor","overbought"],["oversoldColor","oversold"],["extraUpperColor","extraUpper"],["extraLowerColor","extraLower"]])rsiColors[key]=$(id).value;
+  thien.overStyle=$("overStyle").value;thien.extraStyle=$("extraStyle").value;thien.zones=$("rsiZones").checked;
+  $("indicatorsBtn").classList.toggle("active",thien.enabled);
+ }else{
+  colors={bg:$("chartBgColor").value,up:$("candleUpColor").value,down:$("candleDownColor").value,upBorder:$("candleUpBorderColor").value,downBorder:$("candleDownBorderColor").value,upWick:$("candleUpWickColor").value,downWick:$("candleDownWickColor").value};applyColors();
+ }
+ scheduleDraw()}
+function previewDrawing(){
+ const d=drawings[editingDrawing];if(!d||!drawSnap)return;const $=id=>document.getElementById(id);
+ d.name=$("drawingName").value.trim()||d.type;d.color=$("drawingColor").value;
+ const w=Number($("drawingWidth").value);if(Number.isFinite(w)&&w>=1&&w<=8)d.width=w;
+ const o=Number($("drawingOpacity").value);if(Number.isFinite(o)&&o>=5&&o<=90)d.opacity=o;
+ d.lineStyle=$("drawingLineStyle").value;
+ if(d.type==="text")d.text=$("drawingText").value;
+ if(d.type==="fib"){const levels=[...document.querySelectorAll(".fib-level-row")].map(row=>({value:Number(row.querySelector(".fib-value").value),color:row.querySelector(".fib-color").value,visible:row.querySelector(".fib-visible").checked,label:row.querySelector(".fib-label").checked}));if(levels.every(x=>Number.isFinite(x.value)&&Math.abs(x.value)<=1000))d.levels=levels;d.extendLeft=$("fibExtendLeft").checked;d.extendRight=$("fibExtendRight").checked;d.reverse=$("fibReverse").checked;d.showPrices=$("fibShowPrices").checked}
+ scheduleDraw()}
+function initSettingsPreview(){
+ const a=document.getElementById("settingsBackdrop"),b=document.getElementById("drawingSettingsBackdrop");
+ ["input","change"].forEach(ev=>{a.addEventListener(ev,previewSettings);b.addEventListener(ev,previewDrawing)});
+ document.getElementById("addFibLevel").addEventListener("click",()=>setTimeout(previewDrawing,0));
+ document.getElementById("fibLevelRows").addEventListener("click",e=>{if(e.target.closest("button[title]"))setTimeout(previewDrawing,0)});
+}
+
+/* ===== Smart alerts ===== */
+let alertLog=[];try{alertLog=JSON.parse(localStorage.getItem("northstar.alertLog")||"[]")}catch{}
+const alertEsc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const alertFrameLabel=sec=>timeframeDefs.find(f=>f.seconds===sec)?.name||sec+"s";
+function logAlert(a,text){alertLog.unshift({t:Date.now(),symbol:a.symbol,text});alertLog=alertLog.slice(0,50);try{localStorage.setItem("northstar.alertLog",JSON.stringify(alertLog))}catch{}}
+function fireAlert(a,text){a.done=true;a.firedAt=Date.now();const asset=assets.find(x=>x.id===a.symbol)||current,msg=text+(a.note?" · "+a.note:"");logAlert(a,msg);saveAlerts();toast("Cảnh báo "+asset.title+": "+msg);if("Notification"in window&&Notification.permission==="granted")new Notification("Thien Trading · "+asset.title,{body:msg});playAlertSound(a.sound||"bell");refreshAlertPanel();scheduleDraw()}
+function lineAlertPrice(d,time){const p=d?.anchorPoints;if(!p||!p.length)return null;if(d.type==="horizontalRay")return p[0].price;if(p.length<2||p[1].t===p[0].t)return null;return p[0].price+(p[1].price-p[0].price)*(time-p[0].t)/(p[1].t-p[0].t)}
+function candleAlertCond(a){if(candles.length<3)return null;const {rs,ema:e,wma:w}=thienSeries(),i=candles.length-1;if(a.type==="rsiLevel"){const p=rs[i-1],c=rs[i];if(p==null||c==null)return null;return a.dir==="up"?(p<a.level&&c>=a.level):(p>a.level&&c<=a.level)}if([e[i-1],e[i],w[i-1],w[i]].some(v=>v==null))return null;const bull=e[i-1]<=w[i-1]&&e[i]>w[i],bear=e[i-1]>=w[i-1]&&e[i]<w[i];return a.dir==="bull"?bull:a.dir==="bear"?bear:(bull||bear)}
+function candleAlertText(a){if(a.type==="rsiLevel")return"RSI "+(a.dir==="up"?"cắt lên ":"cắt xuống ")+a.level+" ("+alertFrameLabel(a.frame)+")";return"RSI: EMA "+(a.dir==="bear"?"cắt xuống":a.dir==="bull"?"cắt lên":"cắt")+" WMA ("+alertFrameLabel(a.frame)+")"}
+function checkSmartAlerts(kind,asset,price){
+ for(const a of alerts){
+  if(a.done||!a.type||a.type==="price")continue;
+  if(kind==="candle"&&(a.type==="rsiLevel"||a.type==="cross")){
+   if(a.symbol!==current.id||a.frame!==frameSeconds)continue;
+   const c=candleAlertCond(a);if(c===null)continue;
+   if(!a.armed){if(!c){a.armed=true;saveAlerts()}continue}
+   if(c)fireAlert(a,candleAlertText(a));
+  }else if(kind==="quote"&&a.type==="drawing"&&asset&&asset.id===a.symbol){
+   const d=drawings.find(x=>x.id===a.drawingId);
+   if(!d){a.done=true;a.lost=true;saveAlerts();refreshAlertPanel();continue}
+   const lp=lineAlertPrice(d,Date.now()/1000);if(lp===null)continue;
+   const s=Math.sign(price-lp);if(!s)continue;
+   if(!a.lastSign){a.lastSign=s;continue}
+   if(s!==a.lastSign){const ok=a.dir==="any"||(a.dir==="up"&&s>0)||(a.dir==="down"&&s<0);a.lastSign=s;if(ok)fireAlert(a,"Giá "+(s>0?"vượt lên trên ":"xuống dưới ")+(d.name||d.type)+" ("+fmt(lp,asset)+")")}
+  }
+ }
+}
+function alertItemHTML(a,i){
+ const asset=assets.find(x=>x.id===a.symbol)||current,type=a.type||"price";let title,badge;
+ if(type==="price"){title=a.symbol+" · "+fmt(a.price,asset);badge='<span class="alert-direction '+a.direction+'">'+(a.direction==="above"?"↑ Trên":"↓ Dưới")+'</span>'}
+ else if(type==="drawing"){const d=drawings.find(x=>x.id===a.drawingId);title=a.symbol+' · Chạm "'+alertEsc(d?(d.name||d.type):"đã xóa")+'"';badge='<span class="alert-tag">Drawing · '+(a.dir==="up"?"↑ lên":a.dir==="down"?"↓ xuống":"↕ cả hai")+'</span>'}
+ else{title=a.symbol+" · "+candleAlertText(a);badge='<span class="alert-tag">'+(type==="rsiLevel"?"RSI":"EMA/WMA")+'</span>'}
+ const waiting=!a.done&&(type==="rsiLevel"||type==="cross")&&(a.symbol!==current.id||a.frame!==frameSeconds);
+ const state=a.done?(a.lost?"Drawing đã xóa":"Đã kích hoạt"):waiting?"Chờ đúng mã/khung":"Đang chờ";
+ return '<div class="panel-item alert-item"><b>'+title+'</b><small>'+badge+'<span class="alert-state '+(a.done?"done":"waiting")+'">'+state+'</span>'+(a.sound==="off"?'<span class="alert-note">🔇</span>':"")+'</small>'+(a.note?'<small class="alert-note">'+alertEsc(a.note)+'</small>':"")+'<button data-delete-alert="'+i+'" title="Xóa cảnh báo">×</button></div>'}
+function alertLogHTML(){if(!alertLog.length)return"";return '<div class="panel-item alert-log"><b>Lịch sử kích hoạt</b>'+alertLog.slice(0,15).map(l=>'<small>'+new Date(l.t).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" · "+alertEsc(l.symbol)+" · "+alertEsc(l.text)+'</small>').join("")+'</div><button class="panel-action" id="clearAlertLog">Xóa lịch sử</button>'}
+let alertDlg=null;
+function buildAlertDialog(){
+ const el=document.createElement("div");el.className="settings-backdrop";el.id="alertDlgBackdrop";
+ el.innerHTML='<div class="settings-card sd-card"><div class="sd-head"><div class="settings-title">Tạo cảnh báo nâng cao</div><button class="sd-x" type="button" id="adClose" title="Đóng (Esc)">×</button></div><div class="sd-body" style="padding-top:4px">'
+ +'<div class="sd-row"><span class="sd-label">Loại cảnh báo</span><div class="sd-ctrl"><select class="sd-select ad-wide" id="adType"><option value="price">Giá chạm mức</option><option value="rsiLevel">RSI cắt mức</option><option value="cross">EMA cắt WMA (RSI)</option><option value="drawing">Giá chạm drawing</option></select></div></div>'
+ +'<div class="sd-row" data-ad="price"><span class="sd-label">Mức giá</span><div class="sd-ctrl"><input class="sd-num ad-wide" id="adPrice" type="number" step="any"></div></div>'
+ +'<div class="sd-row" data-ad="rsiLevel"><span class="sd-label">Mức RSI</span><div class="sd-ctrl"><input class="sd-num" id="adLevel" type="number" min="1" max="99" value="70"></div></div>'
+ +'<div class="sd-row" data-ad="rsiLevel"><span class="sd-label">Hướng</span><div class="sd-ctrl"><select class="sd-select ad-wide" id="adDirRsi"><option value="up">Cắt lên</option><option value="down">Cắt xuống</option></select></div></div>'
+ +'<div class="sd-row" data-ad="cross"><span class="sd-label">Hướng</span><div class="sd-ctrl"><select class="sd-select ad-wide" id="adDirCross"><option value="bull">Bullish (EMA cắt lên WMA)</option><option value="bear">Bearish (EMA cắt xuống WMA)</option><option value="any">Cả hai</option></select></div></div>'
+ +'<div class="sd-row" data-ad="drawing"><span class="sd-label">Đối tượng</span><div class="sd-ctrl"><select class="sd-select ad-wide" id="adDraw"></select></div></div>'
+ +'<div class="sd-row" data-ad="drawing"><span class="sd-label">Hướng</span><div class="sd-ctrl"><select class="sd-select ad-wide" id="adDirDraw"><option value="any">Cả hai chiều</option><option value="up">Vượt lên trên</option><option value="down">Xuống dưới</option></select></div></div>'
+ +'<div class="sd-row"><span class="sd-label">Âm báo</span><div class="sd-ctrl"><select class="sd-select ad-wide" id="adSound"><option value="bell">Chuông</option><option value="beep">Bíp</option><option value="low">Trầm</option><option value="off">Tắt tiếng</option></select></div></div>'
+ +'<div class="sd-row"><span class="sd-label">Ghi chú</span><div class="sd-ctrl"><input class="sd-text" id="adNote" type="text" maxlength="60" placeholder="Tùy chọn"></div></div>'
+ +'<div class="ad-hint" id="adHint"></div></div><div class="settings-actions"><button id="adCancel" type="button">Hủy</button><button class="primary" id="adSave" type="button">Tạo</button></div></div>';
+ document.getElementById("chartStage").appendChild(el);
+ const $=id=>el.querySelector("#"+id);
+ const sync=()=>{const ty=$("adType").value;el.querySelectorAll("[data-ad]").forEach(r=>r.style.display=r.dataset.ad===ty?"":"none");$("adHint").textContent=ty==="rsiLevel"||ty==="cross"?"Kiểm tra khi bạn đang xem "+current.id+" ở khung "+frameName+" (tính theo thông số RSI hiện tại).":ty==="drawing"?"Kích hoạt khi giá live cắt qua đường của trendline / ray (tính cả phần kéo dài).":"Kích hoạt khi giá live chạm hoặc vượt mức đã đặt."};
+ $("adType").addEventListener("change",sync);el._sync=sync;
+ $("adSound").addEventListener("change",()=>{unlockAudio();playAlertSound($("adSound").value)});
+ const close=()=>el.classList.remove("open");
+ $("adClose").onclick=close;$("adCancel").onclick=close;el.addEventListener("click",e=>{if(e.target===el)close()});
+ $("adSave").onclick=()=>{
+  const ty=$("adType").value,base={symbol:current.id,done:false,sound:$("adSound").value,note:$("adNote").value.trim()};let a,msg;
+  if(ty==="price"){const v=Number($("adPrice").value);if(!Number.isFinite(v)){toast("Mức giá không hợp lệ");return}const price=Number(v.toFixed(precision(current)));a={...base,type:"price",price,direction:alertDirection(price)};msg="Đã tạo cảnh báo giá "+fmt(price)}
+  else if(ty==="rsiLevel"){const lv=Number($("adLevel").value);if(!Number.isFinite(lv)||lv<1||lv>99){toast("Mức RSI phải từ 1 đến 99");return}a={...base,type:"rsiLevel",level:lv,dir:$("adDirRsi").value,frame:frameSeconds};a.armed=!candleAlertCond(a);msg="Đã tạo: "+candleAlertText(a)}
+  else if(ty==="cross"){a={...base,type:"cross",dir:$("adDirCross").value,frame:frameSeconds};a.armed=!candleAlertCond(a);msg="Đã tạo: "+candleAlertText(a)}
+  else{const idx=Number($("adDraw").value),d=drawings[idx];if(!d){toast("Chưa có trendline / ray ngang để đặt cảnh báo");return}if(!d.id){d.id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);persist()}const lp=lineAlertPrice(d,Date.now()/1000),ref=refPrice();a={...base,type:"drawing",drawingId:d.id,dir:$("adDirDraw").value,lastSign:lp!=null&&ref!=null?Math.sign(ref-lp):0};msg='Đã tạo cảnh báo chạm "'+(d.name||d.type)+'"'}
+  alerts.push(a);saveAlerts();unlockAudio();refreshAlertPanel();scheduleDraw();toast(msg);close()};
+ window.addEventListener("keydown",e=>{if(!el.classList.contains("open"))return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close()}else if(e.key==="Enter"&&e.target instanceof HTMLElement&&e.target.tagName==="INPUT"){e.preventDefault();$("adSave").click()}},true);
+ return el}
+function openAlertDialog(opts={}){
+ if(!alertDlg)alertDlg=buildAlertDialog();const el=alertDlg,$=id=>el.querySelector("#"+id);
+ const q=quotes.get(current.id),defPrice=opts.price??(q?q.price:(candles.length?candles[candles.length-1].c:""));
+ $("adPrice").value=defPrice===""?"":Number(defPrice).toFixed(precision(current));
+ const sel=$("adDraw");sel.innerHTML="";drawings.forEach((d,i)=>{if(!["trend","horizontalRay"].includes(d.type)||(d.symbol&&d.symbol!==current.id))return;const o=document.createElement("option");o.value=i;o.textContent=(d.name||d.type)+" #"+(i+1);sel.appendChild(o)});
+ if(!sel.options.length){const o=document.createElement("option");o.value="-1";o.textContent="(chưa có trendline / ray)";sel.appendChild(o)}
+ if(opts.drawIndex!=null)sel.value=String(opts.drawIndex);
+ $("adType").value=opts.type||"price";$("adNote").value="";el._sync();
+ el.classList.add("open");setTimeout(()=>{(opts.type==="drawing"?$("adType"):$("adPrice")).focus()},30)}
+function initSettingsUI(){
+ initSettingsPreview();initColorPickers();initChartContextMenu();
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".sd-tabs button");if(!b)return;sdActivate(b.closest(".sd-scope"),b.dataset.tab)});
+ document.getElementById("settingsClose").onclick=()=>closeSettings();document.getElementById("drawingSettingsClose").onclick=()=>closeDrawingSettings();
+ const baseOpen=openSettings;openSettings=function(mode="rsi"){baseOpen(mode);sdActivate(document.getElementById(mode==="rsi"?"rsiSettingsSection":"chartSettingsSection"),mode==="rsi"?"rsi-inputs":"chart-candles");const body=document.querySelector(mode==="rsi"?"#rsiSettingsSection .sd-body":"#chartSettingsSection .sd-body");if(body)body.scrollTop=0};
+ const baseDrawing=openDrawingSettings;openDrawingSettings=function(index){baseDrawing(index);const d=drawings[index];if(!d)return;const t=d.type;document.getElementById("drawingSettingsTitle").textContent="Cài đặt · "+(d.name||t);document.getElementById("tabText").style.display=t==="text"?"":"none";document.getElementById("tabFib").style.display=t==="fib"?"":"none";document.querySelectorAll("#drawingSettingsBackdrop [data-for],#drawingSettingsBackdrop [data-not]").forEach(r=>{const only=r.dataset.for?r.dataset.for.split(" "):null,not=r.dataset.not?r.dataset.not.split(" "):[];r.style.display=(!only||only.includes(t))&&!not.includes(t)?"":"none"});sdActivate(document.getElementById("drawingSettingsBackdrop").querySelector(".sd-scope")||document.getElementById("drawingSettingsBackdrop"),"d-style");document.querySelector("#drawingSettingsBackdrop .sd-body").scrollTop=0};
+ window.addEventListener("keydown",e=>{const rs=document.getElementById("settingsBackdrop").classList.contains("open"),ds=document.getElementById("drawingSettingsBackdrop").classList.contains("open");if(!rs&&!ds)return;if(e.key==="Escape"){e.preventDefault();if(rs)closeSettings();if(ds)closeDrawingSettings();return}if(e.key!=="Enter"||e.shiftKey||e.isComposing)return;const t=e.target;if(!(t instanceof HTMLElement)||t.tagName==="BUTTON"||t.tagName==="TEXTAREA"||t.tagName==="SELECT")return;e.preventDefault();if(rs&&t.closest("#settingsBackdrop"))document.getElementById("settingsSave").click();else if(ds&&t.closest("#drawingSettingsBackdrop"))document.getElementById("drawingSettingsSave").click()})}
+function toast(text){const el=document.getElementById("toast");el.textContent=text;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2300)}
+const rsiHandle=document.getElementById("rsiResizeHandle");rsiHandle.addEventListener("pointerdown",e=>{if(!thien.enabled)return;e.preventDefault();resizeRsiStartY=e.clientY;resizeRsiStartHeight=rsiPaneHeight;rsiHandle.setPointerCapture(e.pointerId)});rsiHandle.addEventListener("pointermove",e=>{if(!rsiHandle.hasPointerCapture(e.pointerId))return;const before=priceDomain(),limit=Math.max(90,canvas.clientHeight*.65);rsiPaneHeight=Math.max(70,Math.min(limit,resizeRsiStartHeight+resizeRsiStartY-e.clientY));remapDrawingY(before,priceDomain());scheduleDraw()});rsiHandle.addEventListener("pointerup",e=>{if(rsiHandle.hasPointerCapture(e.pointerId))rsiHandle.releasePointerCapture(e.pointerId);persist()});
+canvas.addEventListener("wheel",e=>{e.preventDefault();setVisibleBars(visibleBars+(e.deltaY>0?12:-12))},{passive:false});
+canvas.addEventListener("dblclick",e=>{const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(x>=r.width-68){const plotB=r.height-24-(thien.enabled?Math.min(rsiPaneHeight,Math.max(70,(r.height-78-24)*.65)):0);if(thien.enabled&&y>=plotB){rsiScaleFactor=1;rsiScalePan=0}else{const before=priceDomain();priceScaleFactor=1;chartPanY=0;remapDrawingY(before,priceDomain())}persist();scheduleDraw();return}const hit=hitDrawingIndex(x,y);if(hit>=0)openDrawingSettings(hit)});
+function snapDrawPoint(x,y,enabled){if(!enabled||!candles.length)return{x,y};const r=canvas.getBoundingClientRect(),left=8,right=68,top=78,bottom=24,plotW=r.width-left-right,{start,end,visible,offset}=viewWindow();const plotB=r.height-bottom-(thien.enabled?Math.min(rsiPaneHeight,Math.max(70,(r.height-top-bottom)*.65)):0),plotH=plotB-top;if(!visible.length||y<top||y>plotB)return{x,y};const step=plotW/visibleBars,slot=Math.round((x-left)/step-offset-.5),idx=start+slot,c=candles[idx];if(!c||slot<0||slot>=visibleBars)return{x,y};const vals=[c.o,c.h,c.l,c.c],base=visible.flatMap(a=>[a.h,a.l]);if(viewOffset<=0&&!replayCutoff&&quotes.has(current.id))base.push(quotes.get(current.id).price);let hi=Math.max(...base),lo=Math.min(...base),pad=(hi-lo)*.08||Math.abs(hi)*.001;hi+=pad;lo-=pad;const mid=(hi+lo)/2,half=(hi-lo)*priceScaleFactor/2;hi=mid+half;lo=mid-half;const pan=chartPanY/plotH*(hi-lo);hi+=pan;lo+=pan;const py=p=>top+(hi-p)/(hi-lo)*plotH,best=vals.reduce((a,b)=>Math.abs(py(a)-y)<Math.abs(py(b)-y)?a:b);return{x:left+(slot+offset+.5)*step,y:py(best)}}function constrainTrend(x,y,shift){if(!shift||!drawingStart||drawingStart.type!=="trend")return{x,y};const dx=x-drawingStart.x,dy=y-drawingStart.y,len=Math.hypot(dx,dy),angle=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);return{x:drawingStart.x+Math.cos(angle)*len,y:drawingStart.y+Math.sin(angle)*len}}
+function finishDrawingAt(x,y,canvasWidth){if(!drawingStart)return;drawings=drawings.filter(d=>!d.preview);const names={brush:"Brush",trend:"Trendline",horizontalRay:"Horizontal Ray",rectangle:"Rectangle",fib:"Fibonacci Retracement",priceRange:"Price Range",dateRange:"Date Range",text:"Text"},preset=drawingPreset(drawingStart.type),d={x1:drawingStart.x,y1:drawingStart.y,x2:x,y2:y,type:drawingStart.type,name:names[drawingStart.type]||drawingStart.type,color:preset.color||"#8bacff",width:preset.width||(drawingStart.type==="brush"?2.5:1.5),opacity:preset.opacity||18,lineStyle:preset.lineStyle||"solid"};if(d.type==="fib"){d.levels=preset.levels||defaultFibLevels(d.color);d.extendLeft=!!preset.extendLeft;d.extendRight=!!preset.extendRight;d.reverse=!!preset.reverse;d.showPrices=preset.showPrices!==false}if(d.type==="horizontalRay"){d.x2=canvasWidth-68;d.y2=d.y1}if(d.type==="brush"){const pts=drawingStart.points;if(Math.hypot(x-pts[pts.length-1].x,y-pts[pts.length-1].y)>1)pts.push({x,y});d.points=pts}if(d.type==="text"){d.text=prompt("Nội dung ghi chú:","");if(!d.text){drawingStart=null;scheduleDraw();return}}const firstAnchor=drawingStart.anchorPoints?.[0]||chartAnchorAt(drawingStart.x,drawingStart.y),lastAnchor=d.type==="horizontalRay"?firstAnchor:chartAnchorAt(x,y);d.symbol=current.id;d.anchorPoints=d.type==="brush"?[...(drawingStart.anchorPoints||[]),lastAnchor]:[firstAnchor,lastAnchor];saveDrawingStep();drawings.push(d);selectedDrawing=drawings.length-1;drawingStart=null;currentTool="crosshair";document.querySelectorAll(".drawing-toolbar [data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool==="crosshair"));persist();scheduleDraw()}
+canvas.addEventListener("pointerdown",e=>{const r=canvas.getBoundingClientRect();let{x,y}=snapDrawPoint(e.clientX-r.left,e.clientY-r.top,e.ctrlKey);if(drawingStart&&drawingStart.type==="trend")({x,y}=constrainTrend(x,y,e.shiftKey));{axisHover=null;const dom=priceDomain();if(dom&&e.button===0&&!drawingStart){const inPlotY=y>=dom.top&&y<=dom.top+dom.height;if(x<r.width-68&&currentTool==="crosshair"){const h=hitAlert(x,y);if(h){e.preventDefault();if(h.part==="close"){removeAlert(h.index)}else{alertDrag={index:h.index,moved:false};dragMode="alertDrag";canvas.style.cursor="ns-resize";canvas.setPointerCapture(e.pointerId);scheduleDraw()}return}}}}if(x>=r.width-68){const plotB=r.height-24-(thien.enabled?Math.min(rsiPaneHeight,Math.max(70,(r.height-78-24)*.65)):0);dragMode=thien.enabled&&y>=plotB?"rsiScale":"scale";scaleStartY=e.clientY;scaleStartFactor=dragMode==="rsiScale"?rsiScaleFactor:priceScaleFactor;canvas.setPointerCapture(e.pointerId);return}if(drawingStart&&drawingStart.type===currentTool&&!['brush','text'].includes(currentTool)){finishDrawingAt(x,y,r.width);return}if(currentTool==="crosshair"){const hit=hitDrawingIndex(x,y);if(hit>=0){selectedDrawing=hit;if(!document.getElementById("lockBtn").classList.contains("active")&&!drawings[hit]?.locked){drawingDrag={index:hit,handle:drawingHandleAt(hit,x,y),start:chartAnchorAt(x,y),base:JSON.parse(JSON.stringify(drawings[hit])),moved:false};dragMode="moveDrawing";canvas.style.cursor=drawingDrag.handle?.cursor||"move";canvas.setPointerCapture(e.pointerId)}scheduleDraw();return}selectedDrawing=-1;dragMode="pan";dragX=e.clientX;dragY=e.clientY;dragLastX=e.clientX;dragLastY=e.clientY;dragOffset=viewOffset;dragPanY=chartPanY;hoverIndex=-1;canvas.style.cursor="grabbing";canvas.setPointerCapture(e.pointerId)}else if(["trend","horizontalRay","rectangle","fib","brush","priceRange","dateRange","text"].includes(currentTool)){if(drawingStart){drawings=drawings.filter(d=>!d.preview);drawingStart=null}if(document.getElementById("lockBtn").classList.contains("active")){toast("Đang khóa đối tượng vẽ");return}drawingStart={x,y,type:currentTool,points:[{x,y}],anchorPoints:[chartAnchorAt(x,y)]};canvas.setPointerCapture(e.pointerId)}});
+canvas.addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect();let{x,y:yPos}=snapDrawPoint(e.clientX-r.left,e.clientY-r.top,e.ctrlKey);if(drawingStart&&drawingStart.type==="trend"){({x,y:yPos}=constrainTrend(x,yPos,e.shiftKey))}if(dragMode==="alertDrag"&&alertDrag){const dom=priceDomain(),a=alerts[alertDrag.index];if(dom&&a){const yy=Math.max(dom.top,Math.min(dom.top+dom.height,e.clientY-r.top)),pr=Number(priceAtCanvasY(yy,dom).toFixed(precision(current)));if(pr!==a.price){a.price=pr;a.direction=alertDirection(pr);a.done=false;alertDrag.moved=true;scheduleDraw()}}return}if(dragMode==="moveDrawing"&&drawingDrag){const at=chartAnchorAt(x,yPos),dt=at.t-drawingDrag.start.t,dp=at.price-drawingDrag.start.price,handle=drawingDrag.handle,changed=handle?.kind==="components"?((Number.isInteger(handle.xIndex)&&Math.abs(dt)>.01)||(Number.isInteger(handle.yIndex)&&Math.abs(dp)>1e-12)):(Math.abs(dt)>.01||Math.abs(dp)>1e-12);if(changed){if(!drawingDrag.moved){saveDrawingStep();drawingDrag.moved=true}if(handle?.kind==="point"){const moved=JSON.parse(JSON.stringify(drawingDrag.base));moved.anchorPoints[handle.index]={t:at.t,price:at.price};drawings[drawingDrag.index]=moved}else if(handle?.kind==="components"){const moved=JSON.parse(JSON.stringify(drawingDrag.base));if(Number.isInteger(handle.xIndex))moved.anchorPoints[handle.xIndex].t=at.t;if(Number.isInteger(handle.yIndex))moved.anchorPoints[handle.yIndex].price=at.price;drawings[drawingDrag.index]=moved}else drawings[drawingDrag.index]=translateAnchoredDrawing(drawingDrag.base,dt,dp);scheduleDraw()}return}if(dragMode==="rsiScale"){rsiScaleFactor=Math.max(.2,Math.min(10,scaleStartFactor*Math.exp((scaleStartY-e.clientY)*.008)));scheduleDraw();return}if(dragMode==="scale"){const before=priceDomain();priceScaleFactor=Math.max(.12,Math.min(12,scaleStartFactor*Math.exp((e.clientY-scaleStartY)*.008)));remapDrawingY(before,priceDomain());scheduleDraw();return}if(dragMode==="pan"){const fromX=drawingXState(),fromY=priceDomain(),step=(r.width-76)/visibleBars,maxOffset=Math.max(0,candles.length-visibleBars),minOffset=-Math.max(0,visibleBars-10),dx=e.clientX-dragX,dy=e.clientY-dragY;viewOffset=Math.min(maxOffset,Math.max(minOffset,dragOffset+Math.round(dx/step)));chartPanY=Math.max(-r.height*1.5,Math.min(r.height*1.5,dragPanY+dy));remapDrawingX(fromX,drawingXState());remapDrawingY(fromY,priceDomain());dragLastX=e.clientX;dragLastY=e.clientY;if(dx>2&&viewOffset>=Math.max(0,maxOffset-4))loadOlderHistory();scheduleDraw();return}{const dom=priceDomain(),inAxis=x>=r.width-68;axisHover=null;const prevHover=alertHover;alertHover=null;if(dom&&!dragMode&&!drawingStart){const inPlotY=yPos>=dom.top&&yPos<=dom.top+dom.height;if(!inAxis&&currentTool==="crosshair"){alertHover=hitAlert(x,yPos)}}if(alertHover){canvas.style.cursor=alertHover.part==="close"?"pointer":"ns-resize";hoverIndex=-1;scheduleDraw();return}if(axisHover){canvas.style.cursor=x<=r.width-42?"pointer":"ns-resize";hoverIndex=-1;scheduleDraw();return}if(prevHover)scheduleDraw()}const left=8,right=68,plotW=r.width-left-right,top=78,bottom=24;if(x>=r.width-right){canvas.style.cursor="ns-resize";hoverIndex=-1;scheduleDraw();return}const hoveredDrawing=currentTool==="crosshair"?hitDrawingIndex(x,yPos):-1,hoveredHandle=hoveredDrawing>=0?drawingHandleAt(hoveredDrawing,x,yPos):null;canvas.style.cursor=currentTool==="crosshair"?(hoveredHandle?.cursor||(hoveredDrawing>=0?"move":"crosshair")):"default";if(x<left||yPos<top||yPos>r.height-bottom){hoverIndex=-1;scheduleDraw();return}hoverX=x;hoverY=yPos;const step=plotW/visibleBars;hoverIndex=Math.floor((x-left)/step);if(hoverIndex<0||hoverIndex>=visibleBars)hoverIndex=-1;if(drawingStart){const pts=drawingStart.points;if(drawingStart.type==="brush"&&Math.hypot(x-pts[pts.length-1].x,yPos-pts[pts.length-1].y)>2){pts.push({x,y:yPos});drawingStart.anchorPoints.push(chartAnchorAt(x,yPos))}drawings=drawings.filter(d=>!d.preview);drawings.push({...previewStyle(drawingStart.type),x1:drawingStart.x,y1:drawingStart.y,x2:x,y2:yPos,type:drawingStart.type,points:pts,preview:true});scheduleDraw();return}scheduleDraw()});
+canvas.addEventListener("pointerup",e=>{if(dragMode==="alertDrag")finishAlertDrag();scheduleDraw();const wasPanning=dragMode==="pan",wasMoving=dragMode==="moveDrawing"&&drawingDrag?.moved;dragMode=null;drawingDrag=null;if(wasPanning||wasMoving)persist();canvas.style.cursor="crosshair";if(!drawingStart)return;const r=canvas.getBoundingClientRect();let{x,y}=snapDrawPoint(e.clientX-r.left,e.clientY-r.top,e.ctrlKey);if(drawingStart.type==="trend"){({x,y}=constrainTrend(x,y,e.shiftKey))}if(drawingStart.type==="brush"||drawingStart.type==="text"){finishDrawingAt(x,y,r.width);return}drawings=drawings.filter(d=>!d.preview);drawings.push({...previewStyle(drawingStart.type),x1:drawingStart.x,y1:drawingStart.y,x2:x,y2:y,type:drawingStart.type,preview:true});scheduleDraw()});
+canvas.addEventListener("pointerleave",()=>{if(!dragMode){hoverIndex=-1;axisHover=null;alertHover=null;scheduleDraw()}});window.addEventListener("keydown",e=>{if(e.key==="Escape"&&alertDrag){const d=alertDrag;alertDrag=null;dragMode=null;try{alerts=JSON.parse(localStorage.getItem("northstar.alerts")||"[]")}catch{}canvas.style.cursor="crosshair";scheduleDraw();toast("Đã hủy dời cảnh báo")}});
+window.addEventListener("resize",resize);document.addEventListener("fullscreenchange",resize);document.getElementById("timezoneLabel").textContent="Local · "+Intl.DateTimeFormat().resolvedOptions().timeZone;renderTimeframeMenu();restore();renderPanel();resize();connect();setInterval(()=>{if(socket&&socket.readyState===WebSocket.OPEN)send({active_symbols:"brief"})},60000);
+initMiniBar();
+initReplay();initToolIcons();initSettingsUI();
+
+/* ===================== MOBILE / TOUCH LAYER ===================== */
+(()=>{
+const cv=canvas,$=id=>document.getElementById(id);
+const isTouchDevice=matchMedia("(pointer:coarse)").matches||"ontouchstart" in window;
+const pts=new Map();let pinch=null,lp=null,tap=null,longDone=false;
+const dist=()=>{const a=[...pts.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+const cancelLP=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+
+/* --- stop iOS page-zoom gestures --- */
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+
+/* --- 2-finger pinch = zoom (replaces the mouse wheel) --- */
+cv.addEventListener("pointerdown",e=>{
+  if(e.pointerType!=="touch")return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size>=2){
+    cancelLP();tap=null;
+    if(!pinch){
+      if(drawingStart&&typeof drawings!=="undefined"){drawings=drawings.filter(d=>!d.preview);drawingStart=null}
+      dragMode=null;drawingDrag=null;alertDrag=null;
+      pinch={d:Math.max(20,dist()),bars:visibleBars};
+    }
+    e.stopImmediatePropagation();e.preventDefault();return;
+  }
+  longDone=false;
+  tap={x:e.clientX,y:e.clientY,moved:false};
+  const r=cv.getBoundingClientRect();
+  /* --- long-press = right click (create alert / chart menu) --- */
+  if(currentTool==="crosshair"&&!drawingStart&&e.clientX-r.left<r.width-68){
+    lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{
+      const p=lp;lp=null;if(!p||pinch)return;
+      if(dragMode==="moveDrawing"&&drawingDrag&&drawingDrag.moved)return;
+      if(dragMode==="alertDrag"&&alertDrag&&alertDrag.moved)return;
+      dragMode=null;drawingDrag=null;alertDrag=null;hoverIndex=-1;longDone=true;
+      if(navigator.vibrate)navigator.vibrate(12);
+      openChartMenu(p.x,p.y);
+    },480)};
+  }
+},true);
+
+cv.addEventListener("pointermove",e=>{
+  if(e.pointerType!=="touch")return;
+  if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch){
+    e.stopImmediatePropagation();
+    if(pts.size>=2){const nd=dist();if(nd>10){const nb=Math.round(pinch.bars*pinch.d/nd);if(nb!==visibleBars)setVisibleBars(nb)}}
+    return;
+  }
+  if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)cancelLP();
+  if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap.moved=true;
+  if(longDone)e.stopImmediatePropagation();
+},true);
+
+const endTouch=e=>{
+  if(e.pointerType!=="touch")return;
+  pts.delete(e.pointerId);cancelLP();
+  if(pinch){e.stopImmediatePropagation();if(pts.size===0){pinch=null;tap=null;persist()}return}
+  const t=tap;tap=null;
+  if(longDone){longDone=false;return}
+  /* --- single tap on the chart = show crosshair + price/time there --- */
+  if(e.type==="pointerup"&&t&&!t.moved&&currentTool==="crosshair"&&!drawingStart){
+    const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    setTimeout(()=>{
+      if(selectedDrawing>=0||dragMode)return;
+      const left=8,right=68,top=78,bottom=24,plotW=r.width-left-right,step=plotW/visibleBars;
+      if(x<left||x>=r.width-right||y<top||y>r.height-bottom){hoverIndex=-1;scheduleDraw();return}
+      hoverX=x;hoverY=y;hoverIndex=Math.floor((x-left)/step);
+      if(hoverIndex<0||hoverIndex>=visibleBars)hoverIndex=-1;
+      scheduleDraw();
+    },40);
+  }
+};
+cv.addEventListener("pointerup",endTouch,true);
+cv.addEventListener("pointercancel",endTouch,true);
+
+/* --- iOS: block the native long-press callout on the canvas --- */
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+
+/* --- redraw when the layout changes (rotate, toolbars, keyboard) --- */
+let rq=0;const rz=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(resize)};
+if(window.ResizeObserver)new ResizeObserver(rz).observe($("chartStage"));
+addEventListener("orientationchange",()=>setTimeout(rz,250));
+
+/* --- keep the active timeframe visible in the scrolling bar --- */
+const tfBar=$("timeframes");
+const centerTf=()=>{const a=tfBar.querySelector(".tf.active");if(a)tfBar.scrollLeft=a.offsetLeft-(tfBar.clientWidth-a.offsetWidth)/2};
+new MutationObserver(centerTf).observe(tfBar,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+setTimeout(centerTf,50);
+
+/* --- fullscreen API doesn't exist on iPhone Safari; hide the dead button --- */
+const de=document.documentElement;
+if(!(de.requestFullscreen||de.webkitRequestFullscreen)||navigator.standalone){const f=$("fullBtn");if(f)f.style.display="none"}
+
+/* --- phone-friendly first-run zoom + hint text --- */
+try{if(innerWidth<600&&!localStorage.getItem("northstar.state")){visibleBars=90;scheduleDraw()}}catch{}
+if(isTouchDevice){
+  const h=document.querySelector(".chart-hint");
+  if(h){h.innerHTML='◉ &nbsp;<span class="source">Deriv public feed</span> · kéo để cuộn · 2 ngón để zoom · chạm để xem giá · <b>giữ ngón tay</b> để tạo cảnh báo';setTimeout(()=>h.classList.add("gone"),9000)}
+}
+
+/* --- iOS kills WebSockets in the background: reconnect when the app comes back --- */
+let hiddenAt=0;
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(!hiddenAt||Date.now()-hiddenAt<8000){hiddenAt=0;return}
+  hiddenAt=0;clearTimeout(reconnectTimer);
+  const old=socket;if(old){old.onclose=null;old.onmessage=null;old.onopen=null;try{old.close()}catch{}}
+  marketsReady=false;candleSubscription=null;candleRequestId=null;
+  for(const a of assets)a.subscribedOn=null;
+  reconnectDelay=1000;connect();
+});
+addEventListener("pageshow",e=>{if(e.persisted)document.dispatchEvent(new Event("visibilitychange"))});
+})();
+</script>
+</body>
+</html>
+
