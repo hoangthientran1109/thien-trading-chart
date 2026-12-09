@@ -401,6 +401,13 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .lot-result input{border-color:#f1d11b;color:#f1d11b;font-size:20px;font-weight:700;height:44px}
 .lot-info{font-size:11px;line-height:1.75;opacity:.85;margin-top:10px;padding-top:8px;border-top:1px solid rgba(127,127,127,.25)}
 .lot-info b{font-weight:600}.lot-warn{color:#f0a63a}
+
+/* lot-size calculator = centred popup */
+#sidePanel.lot-mode{position:fixed;left:0;right:0;top:0;bottom:0;margin:auto;width:min(380px,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));background:#151d2a;border:1px solid #344055;border-radius:14px;box-shadow:0 18px 70px #000b;z-index:600}
+#sidePanel.lot-mode::before{content:"";position:fixed;inset:0;background:#05080dcc;z-index:-1}
+#sidePanel.lot-mode.kb{bottom:auto;top:max(10px,env(safe-area-inset-top))}
+#sidePanel.lot-mode .panel-head{border-radius:14px 14px 0 0}
+#sidePanel.lot-mode .panel-content{padding:12px 16px 16px}
 </style>
 </head>
 <body>
@@ -558,7 +565,7 @@ function renderOHLC(c){if(!c)return;const delta=c.c-c.o,p=delta/c.o*100,cls=delt
 function renderPanel(){const content=document.getElementById("panelContent"),title=document.getElementById("panelTitle"),subtitle=document.getElementById("panelSubtitle");if(!content)return;title.textContent=panelMode==="alerts"?"Cảnh báo":panelMode==="lot"?"Tính lot size":"Trợ giúp";subtitle.textContent="DERIV · PUBLIC MARKET DATA";if(panelMode==="lot"){renderLotPanel(content,subtitle);return}if(panelMode==="alerts"){content.innerHTML='<button class="panel-action" id="newAlert">＋ Tạo cảnh báo giá cho '+current.id+'</button><button class="panel-action" id="newSmartAlert">✦ Tạo alert nâng cao…</button>'+alerts.map((a,i)=>alertItemHTML(a,i)).join("")+alertLogHTML();document.getElementById("newAlert").onclick=createAlert;document.getElementById("newSmartAlert").onclick=()=>openAlertDialog();const clr=document.getElementById("clearAlertLog");if(clr)clr.onclick=()=>{alertLog=[];try{localStorage.setItem("northstar.alertLog","[]")}catch{}renderPanel()};content.querySelectorAll("[data-delete-alert]").forEach(b=>b.onclick=()=>{alerts.splice(Number(b.dataset.deleteAlert),1);localStorage.setItem("northstar.alerts",JSON.stringify(alerts));renderPanel();scheduleDraw()})}else content.innerHTML='<div class="market-sub" style="padding:8px;line-height:1.7">Feed giá Deriv · Khung: '+frameName+'<br>Mã: '+current.title+'<br>Trạng thái: '+(marketsReady?"Connected":"Connecting")+'</div>'}
 function createAlert(){const quote=quotes.get(current.id),raw=prompt("Nhập mức giá cảnh báo cho "+current.id+(quote?" (giá hiện tại "+fmt(quote.price)+")":""),quote?String(quote.price):"");if(raw===null)return;const price=Number(raw.replace(",","."));if(!Number.isFinite(price)){toast("Mức giá không hợp lệ");return}const direction=alertDirection(price);unlockAudio();alerts.push({symbol:current.id,price,direction,done:false});localStorage.setItem("northstar.alerts",JSON.stringify(alerts));renderPanel();scheduleDraw();toast("Đã tạo cảnh báo "+direction+" "+fmt(price))}
 let panelMode="alerts";
-function togglePanel(mode){const panel=document.getElementById("sidePanel"),wasOpen=panel.classList.contains("open"),sameMode=panelMode===mode;panelMode=mode;showPanel=!(wasOpen&&sameMode);panel.classList.toggle("open",showPanel);document.querySelectorAll(".right-tools [data-panel]").forEach(b=>b.classList.toggle("active",showPanel&&b.dataset.panel===mode));const lb=document.getElementById("lotBtn");if(lb)lb.classList.toggle("active",showPanel&&mode==="lot");renderPanel()}
+function togglePanel(mode){const panel=document.getElementById("sidePanel"),wasOpen=panel.classList.contains("open"),sameMode=panelMode===mode;panelMode=mode;showPanel=!(wasOpen&&sameMode);panel.classList.toggle("open",showPanel);panel.classList.toggle("lot-mode",showPanel&&mode==="lot");document.querySelectorAll(".right-tools [data-panel]").forEach(b=>b.classList.toggle("active",showPanel&&b.dataset.panel===mode));const lb=document.getElementById("lotBtn");if(lb)lb.classList.toggle("active",showPanel&&mode==="lot");renderPanel()}
 function translateDrawingObjects(dx,dy){if(!dx&&!dy)return;for(const d of drawings){for(const key of ["x1","x2"])if(Number.isFinite(d[key]))d[key]+=dx;for(const key of ["y1","y2"])if(Number.isFinite(d[key]))d[key]+=dy;if(Array.isArray(d.points))d.points=d.points.map(p=>({x:p.x+dx,y:p.y+dy}))}}
 function scheduleDraw(){if(drawQueued)return;drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;draw()})}
 function resize(){const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
@@ -648,20 +655,27 @@ function playAlertSound(kind="bell"){if(kind==="off")return;try{unlockAudio();if
 const lotSpecs={XAUUSD:{contract:100,min:.01,step:.01,max:100},BTCUSD:{contract:1,min:.01,step:.01,max:100}};
 let lotState={balance:1000,risk:1,entry:"",exit:"",entryDirty:false,exitDirty:false,asset:null};
 try{const o=JSON.parse(localStorage.getItem("northstar.lot")||"{}");if(o.balance>0)lotState.balance=o.balance;if(o.risk>0)lotState.risk=o.risk}catch{}
-function lotSave(){try{localStorage.setItem("northstar.lot",JSON.stringify({balance:lotState.balance,risk:lotState.risk}))}catch{}}
-function lotNum(v){let t=String(v).trim().replace(/\s/g,"");if(t.includes(",")&&t.includes("."))t=t.replace(/,/g,"");else t=t.replace(",",".");return parseFloat(t)}
+function lotSave(){try{localStorage.setItem("northstar.lot",JSON.stringify({balance:lotNum(lotState.balance),risk:lotNum(lotState.risk)}))}catch{}}
+function lotNum(v){let t=String(v).trim().replace(/\s/g,"");if(/^-?\d{1,3}(,\d{3})+(\.\d*)?$/.test(t)||(t.includes(",")&&t.includes(".")))t=t.replace(/,/g,"");else t=t.replace(",",".");return parseFloat(t)}
+function lotGroup(v){let t=String(v==null?"":v).trim().replace(/\s/g,"");if(!t)return "";if(/^-?\d{1,3}(,\d{3})+(\.\d*)?$/.test(t)||(t.includes(",")&&t.includes(".")))t=t.replace(/,/g,"");else t=t.replace(",",".");if(!/^-?\d*\.?\d*$/.test(t)||t==="."||t==="-")return String(v);const neg=t[0]==="-";if(neg)t=t.slice(1);let[i,d]=t.split(".");i=(i||"0").replace(/^0+(?=\d)/,"").replace(/\B(?=(\d{3})+(?!\d))/g,",");return(neg?"-":"")+i+(d?"."+d:"")}
 function lotAutoEntry(){const q=quotes.get(current.id);return q?q.price:(candles.length?candles[candles.length-1].c:NaN)}
 function lotAutoExit(entry){const n=candles.length;if(n<2||!Number.isFinite(entry))return NaN;let sum=0,cnt=0;for(let i=Math.max(1,n-14);i<n;i++){const p=candles[i-1].c,k=candles[i];sum+=Math.max(k.h-k.l,Math.abs(k.h-p),Math.abs(k.l-p));cnt++}return cnt?entry-1.5*sum/cnt:NaN}
 function lotAutoFill(){const d=precision(current);if(!lotState.entryDirty){const e=lotAutoEntry();lotState.entry=Number.isFinite(e)?e.toFixed(d):""}if(!lotState.exitDirty){const x=lotAutoExit(lotNum(lotState.entry));lotState.exit=Number.isFinite(x)?x.toFixed(d):""}}
 function lotCompute(){const sp=lotSpecs[current.id]||{contract:1,min:.01,step:.01,max:100},bal=lotNum(lotState.balance),risk=lotNum(lotState.risk),en=lotNum(lotState.entry),ex=lotNum(lotState.exit);if(!(bal>0&&risk>0&&Number.isFinite(en)&&Number.isFinite(ex)&&en!==ex))return null;const riskUsd=bal*risk/100,dist=Math.abs(en-ex),perLot=dist*sp.contract;let lot=Math.floor(riskUsd/perLot/sp.step+1e-9)*sp.step;lot=Math.min(lot,sp.max);const below=lot<sp.min;if(below)lot=sp.min;lot=+lot.toFixed(2);const real=lot*perLot;return{sp,riskUsd,dist,perLot,lot,real,realPct:real/bal*100,side:ex<en?"BUY":"SELL",below}}
-function lotUpdateResult(){const out=document.getElementById("lotOut"),info=document.getElementById("lotInfo");if(!out||!info)return;const r=lotCompute(),d=precision(current),usd=v=>"$"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});if(!r){out.value="";info.innerHTML="Nhập đủ số dư, rủi ro, entry và exit (khác entry) để tính lot.";return}out.value=r.lot.toFixed(2);info.innerHTML="<b>Lệnh:</b> "+r.side+" · SL cách entry "+r.dist.toFixed(d)+"<br><b>Rủi ro cho phép:</b> "+usd(r.riskUsd)+"<br><b>Lỗ / 1 lot:</b> "+usd(r.perLot)+"<br><b>Rủi ro thực tế:</b> "+usd(r.real)+" ("+r.realPct.toFixed(2)+"%)<br><b>Contract size:</b> "+r.sp.contract+" · lot "+r.sp.min.toFixed(2)+"–"+r.sp.max+", bước "+r.sp.step.toFixed(2)+(r.below?'<br><span class="lot-warn">Lot tối thiểu '+r.sp.min.toFixed(2)+' đã vượt mức rủi ro bạn đặt.</span>':"")}
+function lotUpdateResult(){const out=document.getElementById("lotOut"),info=document.getElementById("lotInfo");if(!out||!info)return;const r=lotCompute(),d=precision(current),usd=v=>"$"+Number(v).toLocaleString("en-US",{maximumFractionDigits:0});if(!r){out.value="";info.innerHTML="Nhập đủ số dư, rủi ro, entry và exit (khác entry) để tính lot.";return}out.value=r.lot.toFixed(2);info.innerHTML="<b>Lệnh:</b> "+r.side+" · SL cách entry "+r.dist.toFixed(d)+"<br><b>Rủi ro cho phép:</b> "+usd(r.riskUsd)+"<br><b>Lỗ / 1 lot:</b> "+usd(r.perLot)+"<br><b>Rủi ro thực tế:</b> "+usd(r.real)+" ("+r.realPct.toFixed(2)+"%)"+(r.below?'<br><span class="lot-warn">Lot tối thiểu '+r.sp.min.toFixed(2)+' đã vượt mức rủi ro bạn đặt.</span>':"")}
 function renderLotPanel(content,subtitle){subtitle.textContent="CFD MT5 · "+current.id;if(lotState.asset!==current.id){lotState.asset=current.id;lotState.entryDirty=false;lotState.exitDirty=false}lotAutoFill();
-content.innerHTML='<div class="lot-field"><label for="lotBal">Account balance (USD)</label><input id="lotBal" inputmode="decimal" autocomplete="off" value="'+lotState.balance+'"></div><div class="lot-field"><label for="lotRisk">Risk (% tài khoản)</label><input id="lotRisk" inputmode="decimal" autocomplete="off" value="'+lotState.risk+'"></div><div class="lot-field"><label for="lotEntry">Entry price</label><input id="lotEntry" inputmode="decimal" autocomplete="off" value="'+lotState.entry+'"></div><div class="lot-field"><label for="lotExit">Exit price (Stop loss)</label><input id="lotExit" inputmode="decimal" autocomplete="off" value="'+lotState.exit+'"></div><div class="lot-field lot-result"><label for="lotOut">Lot size</label><input id="lotOut" readonly></div><div class="lot-info" id="lotInfo"></div>';
+content.innerHTML='<div class="lot-field"><label for="lotBal">Account balance (USD)</label><input id="lotBal" inputmode="decimal" autocomplete="off" value="'+lotGroup(lotState.balance)+'"></div><div class="lot-field"><label for="lotRisk">Risk (% tài khoản)</label><input id="lotRisk" inputmode="decimal" autocomplete="off" value="'+lotState.risk+'"></div><div class="lot-field"><label for="lotEntry">Entry price</label><input id="lotEntry" inputmode="decimal" autocomplete="off" value="'+lotGroup(lotState.entry)+'"></div><div class="lot-field"><label for="lotExit">Exit price (Stop loss)</label><input id="lotExit" inputmode="decimal" autocomplete="off" value="'+lotGroup(lotState.exit)+'"></div><div class="lot-field lot-result"><label for="lotOut">Lot size</label><input id="lotOut" readonly></div><div class="lot-info" id="lotInfo"></div>';
 const bind=(id,fn)=>{const el=document.getElementById(id);el.oninput=()=>{fn(el.value);lotUpdateResult()}};
 bind("lotBal",v=>{lotState.balance=v;if(lotNum(v)>0)lotSave()});bind("lotRisk",v=>{lotState.risk=v;if(lotNum(v)>0)lotSave()});
 bind("lotEntry",v=>{lotState.entry=v;lotState.entryDirty=v.trim()!==""});bind("lotExit",v=>{lotState.exit=v;lotState.exitDirty=v.trim()!==""});
+["lotBal","lotEntry","lotExit"].forEach(id=>{const el=document.getElementById(id);
+  el.onfocus=()=>{if(/^-?\d{1,3}(,\d{3})+(\.\d*)?$/.test(el.value))el.value=el.value.replace(/,/g,"");setTimeout(()=>{try{el.select()}catch{}},0)};
+  const fin=()=>{const g=lotGroup(el.value);if(g!==el.value)el.value=g};
+  el.onblur=fin;
+  el.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();fin();el.blur()}};
+});
 lotUpdateResult()}
-setInterval(()=>{if(typeof showPanel==="undefined"||!showPanel||panelMode!=="lot")return;if(lotState.asset!==current.id){renderPanel();return}if(lotState.entryDirty&&lotState.exitDirty)return;lotAutoFill();const ae=document.activeElement,set=(id,v)=>{const el=document.getElementById(id);if(el&&el!==ae)el.value=v};if(!lotState.entryDirty)set("lotEntry",lotState.entry);if(!lotState.exitDirty)set("lotExit",lotState.exit);lotUpdateResult()},1000);
+setInterval(()=>{if(typeof showPanel==="undefined"||!showPanel||panelMode!=="lot")return;if(lotState.asset!==current.id){renderPanel();return}if(lotState.entryDirty&&lotState.exitDirty)return;lotAutoFill();const ae=document.activeElement,set=(id,v)=>{const el=document.getElementById(id);if(el&&el!==ae)el.value=v};if(!lotState.entryDirty)set("lotEntry",lotGroup(lotState.entry));if(!lotState.exitDirty)set("lotExit",lotGroup(lotState.exit));lotUpdateResult()},1000);
 function refreshAlertPanel(){if(showPanel&&panelMode==="alerts")renderPanel()}
 function addAlertAt(rawPrice){const dom=priceDomain();if(!dom||!Number.isFinite(rawPrice))return;const price=Number(rawPrice.toFixed(precision(current))),tol=(dom.max-dom.min)/dom.height*2;if(alerts.some(a=>!a.done&&a.symbol===current.id&&Math.abs(a.price-price)<=tol))return;const direction=alertDirection(price);alerts.push({symbol:current.id,price,direction,done:false});saveAlerts();unlockAudio();refreshAlertPanel();scheduleDraw();toast("Đã tạo cảnh báo "+fmt(price)+(direction==="above"?" · báo khi giá lên trên":" · báo khi giá xuống dưới")+" · kéo đường để đổi giá")}
 function removeAlert(i){const a=alerts[i];if(!a)return;alerts.splice(i,1);alertHover=null;saveAlerts();refreshAlertPanel();scheduleDraw();toast("Đã xóa cảnh báo "+fmt(a.price))}
@@ -1017,6 +1031,17 @@ cv.addEventListener("pointerdown",e=>{
     return;
   }
   tap={x:e.clientX,y:e.clientY,moved:false};
+  /* --- press & hold on the chart / RSI pane = crosshair that follows the finger (a plain tap shows nothing) --- */
+  const r=cv.getBoundingClientRect();
+  if(currentTool==="crosshair"&&!drawingStart&&e.clientX-r.left<r.width-68){
+    lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{
+      const p=lp;lp=null;if(!p||pinch)return;
+      if(dragMode&&dragMode!=="pan")return;           // finger is on a drawing / alert: leave it alone
+      dragMode=null;chX=true;longDone=true;
+      if(navigator.vibrate)navigator.vibrate(10);
+      setHoverAt(p.x,p.y);
+    },260)};
+  }
 },true);
 
 cv.addEventListener("pointermove",e=>{
@@ -1120,6 +1145,13 @@ document.addEventListener("visibilitychange",()=>{
     setTimeout(()=>{if(socket!==s)return;s.onmessage=prev;if(!alive)hardReconnect()},3500);
   }else if(!socket||socket.readyState>1){hardReconnect()}
 });
+})();
+
+/* --- lot popup: tap the dim background to close; lift the popup when the keyboard opens --- */
+(()=>{const panel=document.getElementById("sidePanel");if(!panel)return;
+panel.addEventListener("pointerdown",e=>{if(e.target===panel&&panel.classList.contains("lot-mode")){const c=document.getElementById("closePanel");if(c)c.click()}});
+panel.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("input")&&panel.classList.contains("lot-mode"))panel.classList.add("kb")});
+panel.addEventListener("focusout",()=>setTimeout(()=>{if(!panel.contains(document.activeElement))panel.classList.remove("kb")},120));
 })();
 </script>
 <script type="module" src="sync.js"></script>
