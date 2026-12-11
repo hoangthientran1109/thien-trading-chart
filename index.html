@@ -1608,7 +1608,7 @@ bd.addEventListener("pointerdown",e=>{if(e.target===bd){const c=document.getElem
 <script type="module" src="sync.js"></script>
 <script>
 (()=>{
-const URLS={thisW:"https://nfs.faireconomy.media/ff_calendar_thisweek.json",nextW:"https://nfs.faireconomy.media/ff_calendar_nextweek.json"},KEY="ns.calendar.v1",TTL=30*60*1000;
+const URLS={thisW:"https://nfs.faireconomy.media/ff_calendar_thisweek.json",nextW:"https://nfs.faireconomy.media/ff_calendar_nextweek.json"},KEY="ns.calendar.v2",TTL=15*60*1000,REPO="hoangthientran1109/thien-trading-chart";
 let data=null,weekOff=0,isOpen=false,loading=false,err="";
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1619,13 +1619,14 @@ const tzLabel=()=>{const m=-new Date().getTimezoneOffset(),h=m/60;return "UTC"+(
 const hhmm=d=>d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false});
 const fmtT=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
 async function getJson(url){const tries=[url,"https://api.allorigins.win/raw?url="+encodeURIComponent(url),"https://corsproxy.io/?"+encodeURIComponent(url)];let last;for(const u of tries){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();if(Array.isArray(j))return j;throw new Error("dữ liệu không hợp lệ")}catch(e){last=e}}throw last}
+async function getStatic(){const us=["./calendar.json?v="+Math.floor(Date.now()/60000),"https://raw.githubusercontent.com/"+REPO+"/main/calendar.json","https://raw.githubusercontent.com/"+REPO+"/master/calendar.json"];for(const u of us){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)continue;const j=await r.json();if(j&&Array.isArray(j.events))return j}catch{}}return null}
 async function load(force){
  if(loading)return;let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY)||"null")}catch{}
  if(cache&&!force&&Date.now()-cache.t<TTL){data=cache;err="";render();return}
  loading=true;err="";render();
- try{const a=await getJson(URLS.thisW);let b=[];try{b=await getJson(URLS.nextW)}catch{}
-  data={t:Date.now(),nextOk:b.length>0,events:[...a,...b]};try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}}
- catch(e){if(cache){data=cache;err="Không tải được dữ liệu mới, đang hiện bản lưu lúc "+fmtT(cache.t)}else{data=null;err="Không tải được lịch tin ("+(e.message||e)+")"}}
+ try{const st=await getStatic();if(st){data={t:Date.now(),nextOk:!!st.nextOk,events:st.events}}else{const a=await getJson(URLS.thisW);let b=[];try{b=await getJson(URLS.nextW)}catch{}
+  data={t:Date.now(),nextOk:b.length>0,events:[...a,...b]}}try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}}
+ catch(e){if(cache){data=cache;err="Không tải được dữ liệu mới, đang hiện bản lưu lúc "+fmtT(cache.t)}else{data=null;err="Chưa có dữ liệu lịch tin. Cần bật bộ cập nhật tự động trên GitHub (file calendar.json chưa có trong repo)."}}
  loading=false;render()}
 function usdHigh(){const seen=new Set(),out=[];for(const e of (data?.events||[])){if(e.country!=="USD"||e.impact!=="High")continue;const d=new Date(e.date);if(isNaN(d))continue;const k=e.title+"|"+d.getTime();if(seen.has(k))continue;seen.add(k);out.push({d,title:e.title,forecast:e.forecast,previous:e.previous})}return out.sort((x,y)=>x.d-y.d)}
 function render(){
