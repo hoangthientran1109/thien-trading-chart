@@ -487,42 +487,55 @@ b,strong,h1,h2,h3,h4,th{font-weight:600}
 /* colour settings: no dim layer, so the chart shows its true colours while you pick */
 #settingsBackdrop.settings-backdrop{background:transparent!important;backdrop-filter:none!important}
 
-/* ===== Economic calendar (USD · red-folder news) ===== */
-#calBackdrop{position:fixed;inset:0;z-index:700;display:none;align-items:center;justify-content:center;background:#000a}
-#calBackdrop.open{display:flex}
-.cal-card{width:min(1000px,calc(100vw - 24px));height:min(860px,calc(100vh - 24px));background:#000;border:1px solid #2a2c31;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px #000d;color:#e8eaee}
-.cal-top{display:flex;align-items:center;gap:10px;padding:16px 20px 6px}
-.cal-top .cal-ttl{font-size:14px;font-weight:700;display:flex;align-items:center;gap:10px;flex:1}
-.cal-top .cal-ttl svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.cal-x{width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:#c9ced8;font-size:22px;line-height:1;cursor:pointer}
-.cal-x:hover{background:#1c1d21;color:#fff}
-.cal-tabs{padding:6px 20px 14px}
-.cal-pill{display:inline-block;padding:9px 18px;border-radius:999px;background:#fff;color:#000;font-size:14px;font-weight:700}
-.cal-bar{display:flex;align-items:center;gap:10px;padding:6px 20px 14px;flex-wrap:wrap}
-.cal-btn{height:36px;min-width:36px;padding:0 14px;border:1px solid #2f3136;border-radius:8px;background:#0e0f11;color:#e8eaee;font-size:14px;font-weight:700;cursor:pointer;display:grid;place-items:center}
-.cal-btn:hover:not(:disabled){background:#1b1c1f}
+/* ===== Economic calendar (USD · red-folder news) – same look as the settings dialogs, draggable ===== */
+#calBackdrop{position:fixed;inset:0;z-index:700;display:none;pointer-events:none}
+#calBackdrop.open{display:block}
+.cal-card{position:fixed;left:0;top:0;pointer-events:auto;width:min(720px,calc(100vw - 16px));height:min(600px,calc(100vh - 24px));display:flex;flex-direction:column;overflow:hidden;background:#1b1c1f;border:1px solid #3a3c40;border-radius:12px;box-shadow:0 12px 40px #000c;color:#cdd1d8;animation:sdIn .14s ease-out}
+.cal-top{display:flex;align-items:center;justify-content:space-between;padding:9px 8px 7px 14px;flex:none;cursor:move;user-select:none;touch-action:none}
+.cal-ttl{font-size:13px;font-weight:600;color:#f3f4f6;display:flex;align-items:center;gap:8px}
+.cal-ttl svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cal-x{width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:#9aa0aa;font-size:18px;line-height:1;padding:0;cursor:pointer}
+.cal-x:hover{background:#2b2c30;color:#fff}
+.cal-tabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid #2d2e32;flex:none}
+.cal-tabs button{position:relative;border:0;background:transparent;color:#9aa0aa;font:600 13px -apple-system,BlinkMacSystemFont,Trebuchet MS,Roboto,Ubuntu,sans-serif;padding:8px 12px 10px;cursor:default}
+.cal-tabs button.on{color:#fff}
+.cal-tabs button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--gold,#f1d11b)}
+.cal-bar{display:flex;align-items:center;gap:6px;padding:10px 14px 8px;flex-wrap:wrap;flex:none}
+.cal-btn{height:28px;min-width:28px;padding:0 10px;border:1px solid #3a3c40;border-radius:7px;background:#26272b;color:#e8eaee;font-size:12px;font-weight:600;cursor:pointer;display:grid;place-items:center}
+.cal-btn:hover:not(:disabled){background:#2f3035}
 .cal-btn:disabled{opacity:.35;cursor:default}
-.cal-range{font-size:20px;font-weight:700;margin:0 8px}
+.cal-range{font-size:14px;font-weight:600;color:#f3f4f6;margin:0 6px}
 .cal-sp{flex:1}
-.cal-chip{display:flex;align-items:center;gap:8px;color:#c9ced8;font-size:14px}
-.cal-chip svg.cal-imp{width:18px;height:18px;fill:#f23645}
-.cal-body{flex:1;overflow:auto;padding:0 20px 10px}
-.cal-day{display:grid;grid-template-columns:72px 46px 34px 1fr 100px 100px 100px;align-items:center;height:44px;background:#161719;color:#b9bec8;font-size:13px;font-weight:700;padding:0 12px;border-left:3px solid transparent;margin-top:8px}
-.cal-day.today{border-left-color:#fff;color:#fff}
+.cal-chip{display:flex;align-items:center;gap:6px;color:#9aa0aa;font-size:12px}
+.cal-chip svg.cal-imp{width:14px;height:14px;fill:#f23645}
+.cal-chip .cal-flag{width:18px;height:18px}
+.cal-body{flex:1;overflow:auto;padding:0 14px 8px}
+.cal-day{display:grid;grid-template-columns:60px 38px 26px 1fr 76px 76px;align-items:center;height:32px;background:#232428;color:#9aa0aa;font-size:12px;font-weight:600;padding:0 10px;border-left:3px solid transparent;margin-top:8px;border-radius:4px}
+.cal-day.today{border-left-color:var(--gold,#f1d11b);color:#f3f4f6}
 .cal-day .c1{grid-column:1/5}
-.cal-day span.r{text-align:right;font-weight:600;color:#9aa0ab}
-.cal-row{display:grid;grid-template-columns:72px 46px 34px 1fr 100px 100px 100px;align-items:center;min-height:44px;padding:0 12px;border-bottom:1px solid #1d1e22;font-size:14px}
-.cal-row .tm{color:#c9ced8}
-.cal-row .nm{padding-right:10px}
-.cal-row .v{text-align:right;color:#c9ced8}
-.cal-row .v.a{font-weight:700;color:#7d8390}
-.cal-row svg.cal-imp{width:16px;height:16px;fill:#f23645}
-.cal-flag{width:26px;height:26px;display:block}
-.cal-none{display:flex;align-items:center;justify-content:center;gap:8px;height:56px;color:#6c7380;font-size:13px}
-.cal-msg{padding:60px 20px;text-align:center;color:#9aa0ab;font-size:14px;line-height:1.6}
-.cal-foot{padding:10px 20px 14px;border-top:1px solid #17181b;color:#6c7380;font-size:12px;display:flex;gap:12px;flex-wrap:wrap}
+.cal-day span.r{text-align:right;font-weight:500;color:#7f8590}
+.cal-row{display:grid;grid-template-columns:60px 38px 26px 1fr 76px 76px;align-items:center;min-height:36px;padding:0 10px;border-bottom:1px solid #2d2e32;font-size:13px}
+.cal-row .tm{color:#9aa0aa}
+.cal-row .nm{padding-right:8px;color:#e8eaee}
+.cal-row .v{text-align:right;color:#cdd1d8}
+.cal-row svg.cal-imp{width:14px;height:14px;fill:#f23645}
+.cal-flag{width:22px;height:22px;display:block}
+.cal-none{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;color:#6c7380;font-size:12px}
+.cal-msg{padding:50px 16px;text-align:center;color:#9aa0aa;font-size:13px;line-height:1.6}
+.cal-foot{padding:8px 14px 10px;border-top:1px solid #2d2e32;color:#6c7380;font-size:11px;display:flex;gap:10px;flex-wrap:wrap;flex:none}
 .cal-foot .warn{color:#e0a43a}
-@media(max-width:700px){.cal-day,.cal-row{grid-template-columns:54px 32px 26px 1fr 58px 58px 58px;font-size:12px;padding:0 6px}.cal-range{font-size:16px}.cal-flag{width:20px;height:20px}}
+@media(max-width:700px){
+ .cal-card{width:min(340px,calc(100vw - 16px));height:min(430px,calc(100vh - 90px));border-radius:10px}
+ .cal-top{padding:7px 6px 5px 12px}.cal-ttl{font-size:12px}
+ .cal-tabs button{font-size:12px;padding:6px 10px 8px}
+ .cal-bar{padding:8px 10px 6px;gap:4px}.cal-btn{height:24px;min-width:24px;padding:0 8px;font-size:11px}
+ .cal-range{font-size:12px;margin:0 2px}.cal-chip{font-size:11px}.cal-chip.imp{display:none}
+ .cal-body{padding:0 8px 6px}
+ .cal-day{grid-template-columns:42px 26px 18px 1fr 46px 46px;height:26px;font-size:11px;padding:0 6px;margin-top:6px}
+ .cal-row{grid-template-columns:42px 26px 18px 1fr 46px 46px;min-height:30px;padding:0 6px;font-size:11px}
+ .cal-row svg.cal-imp{width:11px;height:11px}.cal-flag{width:16px;height:16px}.cal-chip .cal-flag{width:14px;height:14px}
+ .cal-none{height:32px;font-size:11px}.cal-foot{font-size:10px;padding:6px 10px 8px}
+}
 </style>
 </head>
 <body>
@@ -870,7 +883,7 @@ let bqLast={id:"",p:NaN,cls:""};
 function updateBrandQuote(){if(!current||!candles.length)return;const rc=candles[Math.max(0,candles.length-1-(replayCutoff||0))],price=replayCutoff?rc.c:(quotes.get(current.id)?.price??candles[candles.length-1].c);if(!Number.isFinite(price))return;if(bqLast.id!==current.id){bqLast={id:current.id,p:price,cls:rc.c>=rc.o?"up":"down"}}else if(price!==bqLast.p){bqLast.cls=price>bqLast.p?"up":"down";bqLast.p=price}const t=current.id+" "+fmt(price)+" "+(bqLast.cls==="up"?"▲":"▼");if(document.title!==t)document.title=t}
 function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;replaySync();updateBrandQuote();ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.restore();const left=8,right=68,top=78,bottom=24,plotT=top,activeRsiHeight=Math.min(rsiPaneHeight,Math.max(70,(h-top-bottom)*.65)),plotB=h-bottom-(thien.enabled?activeRsiHeight:0),plotH=plotB-plotT,plotW=w-left-right,resizeHandle=document.getElementById("rsiResizeHandle");resizeHandle.style.display=thien.enabled?"block":"none";resizeHandle.style.top=(h-activeRsiHeight-10)+"px";document.getElementById("chartStage").style.setProperty("--rsi-h",(thien.enabled?activeRsiHeight:0)+"px");
  if(!candles.length){document.getElementById("priceAxis").style.display="none";document.getElementById("crosshairTime").style.display="none";document.getElementById("crosshairPrice").style.display="none";document.getElementById("rsiAxis").style.display="none";document.getElementById("rsiCrosshairValue").style.display="none";document.getElementById("candleCountdown").style.display="none";ctx.font="12px -apple-system,BlinkMacSystemFont,Trebuchet MS,Roboto,Ubuntu,sans-serif";ctx.fillStyle="#768399";ctx.textAlign="center";{const maxC=Math.max(24,Math.floor((w-24)/6.4)),rows=[];(window.__emptyMsg||"Đang chờ dữ liệu nến…").split("\n").forEach(ln=>{let cur="";ln.split(" ").forEach(wd=>{if((cur+" "+wd).trim().length>maxC){rows.push(cur);cur=wd}else cur=(cur+" "+wd).trim()});rows.push(cur)});rows.forEach((ln,i)=>ctx.fillText(ln,w/2,h/2+(i-(rows.length-1)/2)*17))}return}
- const {start,end,visible,offset}=viewWindow(),values=visible.flatMap(c=>[c.h,c.l]);if(!visible.length)return;if(viewOffset<=0&&!replayCutoff&&quotes.has(current.id))values.push(quotes.get(current.id).price);let max=Math.max(...values),min=Math.min(...values),pad=(max-min)*.08||Math.abs(max)*.001;max+=pad;min-=pad;yEaseStep(max,min);max=yEase.max;min=yEase.min;const center=(max+min)/2,halfRange=(max-min)*priceScaleFactor/2;max=center+halfRange;min=center-halfRange;const panPrice=chartPanY/plotH*(max-min);max+=panPrice;min+=panPrice;const y=v=>plotT+(max-v)/(max-min)*plotH,step=plotW/visibleBars,cw=Math.max(1.2,step*.58);
+ const {start,end,visible,offset}=viewWindow(),values=visible.flatMap(c=>[c.h,c.l]);if(!visible.length)return;if(viewOffset<=0&&!replayCutoff&&quotes.has(current.id))values.push(quotes.get(current.id).price);let max=Math.max(...values),min=Math.min(...values),pad=(max-min)*.08||Math.abs(max)*.001;max+=pad;min-=pad;yEaseStep(max,min);max=yEase.max;min=yEase.min;const center=(max+min)/2,halfRange=(max-min)*priceScaleFactor/2;max=center+halfRange;min=center-halfRange;const panPrice=chartPanY/plotH*(max-min);max+=panPrice;min+=panPrice;const y=v=>plotT+(max-v)/(max-min)*plotH,step=plotW/visibleBars,cw=Math.max(1.2,step*.76);
  ctx.font="10px -apple-system,BlinkMacSystemFont,Trebuchet MS,Roboto,Ubuntu,sans-serif";ctx.textBaseline="middle";drawChartBackdrop(w,h,left,right,plotT,plotB,plotW,plotH);
  for(let i=0;i<=8;i++){const yy=plotT+plotH*i/8,p=max-(max-min)*i/8;ctx.fillStyle="#8d98aa";ctx.textAlign="left";ctx.fillText(fmt(p),w-right+7,yy)}
  const tLabels=[];for(let i=0;i<=8;i++){const xx=left+plotW*i/8;const slot=Math.min(visibleBars-1,Math.floor(visibleBars*i/8)),dataIndex=start+slot-offset,base=dataIndex<0?candles[0].t:dataIndex>=candles.length?candles[candles.length-1].t:candles[dataIndex].t,time=dataIndex<0?nextFrameEpoch(candles[0].t,dataIndex):dataIndex>=candles.length?nextFrameEpoch(candles[candles.length-1].t,dataIndex-candles.length+1):base,d=new Date(time*1000),label=frameSeconds>=86400?d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"}):d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});tLabels.push({label,xx})}{ctx.fillStyle="#78859a";ctx.textAlign="center";const tw=Math.max(...tLabels.map(t=>ctx.measureText(t.label).width)),cellW=plotW/8,stride=Math.max(1,Math.ceil((tw+16)/cellW)),half=tw/2+2;tLabels.forEach((t,i)=>{if(i%stride)return;ctx.fillText(t.label,Math.max(half,Math.min(w-right-half,t.xx)),plotB+14)})}
@@ -1642,26 +1655,30 @@ function render(){
  else{
   for(let i=0;i<7;i++){const day=new Date(start);day.setDate(start.getDate()+i);
    const list=evs.filter(e=>e.d.toDateString()===day.toDateString());
-   body+=`<div class="cal-day${day.toDateString()===todayKey?" today":""}"><span class="c1">${esc(day.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}))}</span><span class="r">Actual</span><span class="r">Forecast</span><span class="r">Prior</span></div>`;
+   body+=`<div class="cal-day${day.toDateString()===todayKey?" today":""}"><span class="c1">${esc(day.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}))}</span><span class="r">Forecast</span><span class="r">Prior</span></div>`;
    if(!list.length)body+='<div class="cal-none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>No events</div>';
    else{let lastT=null;for(const e of list){const first=lastT!==e.d.getTime();lastT=e.d.getTime();
-    body+=`<div class="cal-row"><span class="tm">${first?hhmm(e.d):""}</span><span>${first?FLAG:""}</span><span>${BARS}</span><span class="nm">${esc(e.title)}</span><span class="v a">—</span><span class="v">${esc(e.forecast||"")||"—"}</span><span class="v">${esc(e.previous||"")||"—"}</span></div>`}}
+    body+=`<div class="cal-row"><span class="tm">${first?hhmm(e.d):""}</span><span>${first?FLAG:""}</span><span>${BARS}</span><span class="nm">${esc(e.title)}</span><span class="v">${esc(e.forecast||"")||"—"}</span><span class="v">${esc(e.previous||"")||"—"}</span></div>`}}
   }}
  root.innerHTML=`<div class="cal-card" role="dialog" aria-label="Calendar">
   <div class="cal-top"><div class="cal-ttl"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>Calendar</div><button class="cal-x" id="calClose" title="Đóng (Esc)">×</button></div>
-  <div class="cal-tabs"><span class="cal-pill">Economic</span></div>
-  <div class="cal-bar"><button class="cal-btn" id="calToday">Today</button><button class="cal-btn" id="calPrev" ${weekOff<=0?"disabled":""}>‹</button><button class="cal-btn" id="calNext" ${weekOff>=1?"disabled":""}>›</button><span class="cal-range">${esc(rng)}</span><span class="cal-sp"></span><span class="cal-chip" title="Chỉ hiện tin tác động cao (tin đỏ)">${BARS} High impact</span><span class="cal-chip">${FLAG.replace('id="calUs"','id="calUs2"').replace('#calUs)','#calUs2)')} USD</span><span class="cal-chip">${esc(tzLabel())}</span></div>
+  <div class="cal-tabs"><button class="on" type="button">Economic</button></div>
+  <div class="cal-bar"><button class="cal-btn" id="calToday">Today</button><button class="cal-btn" id="calPrev" ${weekOff<=0?"disabled":""}>‹</button><button class="cal-btn" id="calNext" ${weekOff>=1?"disabled":""}>›</button><span class="cal-range">${esc(rng)}</span><span class="cal-sp"></span><span class="cal-chip imp" title="Chỉ hiện tin tác động cao (tin đỏ)">${BARS} High impact</span><span class="cal-chip">${FLAG.replace('id="calUs"','id="calUs2"').replace('#calUs)','#calUs2)')} USD</span><span class="cal-chip">${esc(tzLabel())}</span></div>
   <div class="cal-body">${body}</div>
-  <div class="cal-foot"><span>Nguồn: Forex Factory (Fair Economy) · chỉ tin đỏ USD</span>${data?`<span>Cập nhật ${esc(fmtT(data.t))}</span>`:""}${loading?"<span>Đang làm mới…</span>":""}${err&&data?`<span class="warn">${esc(err)}</span>`:""}<span>Chưa có số liệu Actual (nguồn miễn phí không cung cấp)</span></div></div>`;
- $("calClose").onclick=close;$("calToday").onclick=()=>{weekOff=0;render()};
+  <div class="cal-foot"><span>Nguồn: Forex Factory (Fair Economy) · chỉ tin đỏ USD</span>${data?`<span>Cập nhật ${esc(fmtT(data.t))}</span>`:""}${loading?"<span>Đang làm mới…</span>":""}${err&&data?`<span class="warn">${esc(err)}</span>`:""}</div></div>`;
+ $("calClose").onclick=close;place();dragInit();$("calToday").onclick=()=>{weekOff=0;render()};
  const pv=$("calPrev"),nx=$("calNext");if(pv)pv.onclick=()=>{if(weekOff>0){weekOff--;render()}};if(nx)nx.onclick=()=>{if(weekOff<1){weekOff++;render()}};
  const rt=$("calRetry");if(rt)rt.onclick=()=>load(true)}
+let pos=null;try{pos=JSON.parse(localStorage.getItem("ns.calendar.pos")||"null")}catch{}
+function place(){const c=document.querySelector("#calBackdrop .cal-card");if(!c)return;const vw=innerWidth,vh=innerHeight,w=c.offsetWidth,h=c.offsetHeight;let x,y;if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)){x=pos.x;y=pos.y}else{x=(vw-w)/2;y=Math.max(8,(vh-h)/2)}x=Math.min(Math.max(x,-w+90),vw-90);y=Math.min(Math.max(y,0),vh-40);c.style.left=Math.round(x)+"px";c.style.top=Math.round(y)+"px"}
+function dragInit(){const c=document.querySelector("#calBackdrop .cal-card");if(!c)return;const h=c.querySelector(".cal-top");h.addEventListener("pointerdown",e=>{if(e.target.closest(".cal-x")||(e.pointerType==="mouse"&&e.button!==0))return;const r=c.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;try{h.setPointerCapture(e.pointerId)}catch{}const mv=ev=>{pos={x:ev.clientX-dx,y:ev.clientY-dy};place()},up=()=>{h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.removeEventListener("pointercancel",up);try{localStorage.setItem("ns.calendar.pos",JSON.stringify(pos))}catch{}};h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up);e.preventDefault()})}
+addEventListener("resize",()=>{if(isOpen)place()});
 function open(){isOpen=true;weekOff=0;$("calBackdrop").classList.add("open");$("calendarBtn").classList.add("active");render();load(false)}
 function close(){isOpen=false;$("calBackdrop").classList.remove("open");$("calendarBtn").classList.remove("active")}
 const bd=document.createElement("div");bd.id="calBackdrop";document.body.appendChild(bd);
 bd.addEventListener("mousedown",e=>{if(e.target===bd)close()});
 $("calendarBtn").onclick=()=>isOpen?close():open();
-window.addEventListener("keydown",e=>{if(!isOpen)return;if(e.key==="Escape")close();e.stopPropagation()},true);
+window.addEventListener("keydown",e=>{if(isOpen&&e.key==="Escape"){close();e.stopPropagation()}},true);
 setInterval(()=>{if(isOpen&&!loading)load(false)},TTL);
 })();
 </script>
