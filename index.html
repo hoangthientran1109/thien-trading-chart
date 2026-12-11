@@ -519,7 +519,7 @@ b,strong,h1,h2,h3,h4,th{font-weight:600}
 .cal-row .nm{padding-right:8px;color:#e8eaee}
 .cal-row .v{text-align:right;color:#cdd1d8}
 .cal-row svg.cal-imp{width:14px;height:14px;fill:#f23645}
-.cal-flag{width:22px;height:22px;display:block}
+.cal-flag{width:22px;height:22px;display:block;border-radius:50%;flex:none}
 .cal-none{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;color:#6c7380;font-size:12px}
 .cal-msg{padding:50px 16px;text-align:center;color:#9aa0aa;font-size:13px;line-height:1.6}
 .cal-foot{padding:8px 14px 10px;border-top:1px solid #2d2e32;color:#6c7380;font-size:11px;display:flex;gap:10px;flex-wrap:wrap;flex:none}
@@ -536,6 +536,19 @@ b,strong,h1,h2,h3,h4,th{font-weight:600}
  .cal-row svg.cal-imp{width:11px;height:11px}.cal-flag{width:16px;height:16px}.cal-chip .cal-flag{width:14px;height:14px}
  .cal-none{height:32px;font-size:11px}.cal-foot{font-size:10px;padding:6px 10px 8px}
 }
+
+/* news popup on chart */
+#newsPop{position:fixed;z-index:690;display:none;width:min(300px,calc(100vw - 16px));max-height:60vh;overflow:auto;box-sizing:border-box;background:#1b1c1f;border:1px solid #3a3c40;border-left:4px solid #f23645;border-radius:10px;box-shadow:0 12px 40px #000c;color:#cdd1d8;padding:14px 16px}
+.np-title{font-size:15px;font-weight:700;color:#f3f4f6;margin-bottom:6px}
+.np-ev{padding:10px 0;border-top:1px solid #2d2e32}.np-title+.np-ev{border-top:0}
+.np-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#9aa0aa}
+.np-meta svg{width:14px;height:14px;fill:#f23645}
+.np-name{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;font-weight:700;color:#f3f4f6}
+.np-name .cal-flag{width:18px;height:18px}
+.np-vals{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;color:#9aa0aa}
+.np-vals b{display:block;margin-top:4px;color:#e8eaee;font-size:12px;font-weight:600}
+.np-all{margin-top:8px;height:30px;padding:0 12px;border:1px solid #3a3c40;border-radius:7px;background:#26272b;color:#e8eaee;font-size:12px;font-weight:600;cursor:pointer}
+.np-all:hover{background:#2f3035}
 </style>
 </head>
 <body>
@@ -897,7 +910,7 @@ function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)retur
    ctx.fillStyle=wick;ctx.fillRect(xc*px,hiP*px,wp*px,Math.max(wp,loP-hiP)*px);
    if(border!==body&&bw>=wp*2+1&&bP-tP>=wp*2+1){ctx.fillStyle=border;ctx.fillRect(lx*px,tP*px,bw*px,(bP-tP)*px);ctx.fillStyle=body;ctx.fillRect((lx+wp)*px,(tP+wp)*px,(bw-2*wp)*px,(bP-tP-2*wp)*px)}
    else{ctx.fillStyle=border!==body&&(bw<wp*2+1||bP-tP<wp*2+1)?border:body;ctx.fillRect(lx*px,tP*px,bw*px,(bP-tP)*px)}})}
-  ctx.restore();drawSimOverlay(w,right,left,plotT,plotB,y,step,offset,start);
+  ctx.restore();drawSimOverlay(w,right,left,plotT,plotB,y,step,offset,start);drawNewsMarks(w,right,left,plotT,plotB,step,offset,start);
  drawPosQueue();
  drawAlerts(y,plotT,plotB,left,w,right);
  const {rs,ema:er,wma:wr}=thienSeries();document.querySelector(".ema-legend").style.display=thien.enabled?"flex":"none";const rsiLegend=document.getElementById("ema20Label"),emaLegend=document.getElementById("ema50Label"),wmaLegend=document.getElementById("smaLabel");rsiLegend.textContent="RSI "+(rs[end-1]?.toFixed(2)??"—");emaLegend.textContent="EMA "+(er[end-1]?.toFixed(2)??"—");wmaLegend.textContent="WMA "+(wr[end-1]?.toFixed(2)??"—");rsiLegend.style.color=rsiColors.rsi;emaLegend.style.color=rsiColors.ema;wmaLegend.style.color=rsiColors.wma;if(thien.enabled){ctx.save();const rBottom=h-8,rPaneTop=h-activeRsiHeight;ctx.beginPath();ctx.rect(0,rPaneTop,w,h-rPaneTop);ctx.clip();const rTop=rPaneTop+8,rH=rBottom-rTop,rMin=50-50/rsiScaleFactor+rsiScalePan,rMax=50+50/rsiScaleFactor+rsiScalePan,ry=v=>rBottom-(v-rMin)/(rMax-rMin)*rH;ctx.fillStyle=rsiColors.bg||"#101724";ctx.fillRect(0,rPaneTop,w,h-rPaneTop);const levels=[[thien.overboughtLevel,rsiColors.overbought],[thien.oversoldLevel,rsiColors.oversold],[thien.extraUpperLevel,rsiColors.extraUpper],[thien.extraLowerLevel,rsiColors.extraLower],[50,"#677184"]];levels.forEach(([v,c],i)=>{ctx.strokeStyle=c;ctx.setLineDash(i<2?rsiDash(thien.overStyle||"solid"):i<4?rsiDash(thien.extraStyle||"dashed"):[3,4]);ctx.beginPath();ctx.moveTo(0,ry(v));ctx.lineTo(w-right,ry(v));ctx.stroke();ctx.fillStyle=c;ctx.font="10px -apple-system,BlinkMacSystemFont,Trebuchet MS,Roboto,Ubuntu,sans-serif";ctx.textAlign="left"});ctx.setLineDash([]);drawRsiZones(rs,start,visible.length,left,step,offset,ry,rTop,rBottom,w-right);[[rs,rsiColors.rsi,Math.max(.5,Math.min(6,Number(thien.rsiWidth)||1))],[er,rsiColors.ema,Math.max(.5,Math.min(6,Number(thien.emaWidth)||2))],[wr,rsiColors.wma,Math.max(.5,Math.min(6,Number(thien.wmaWidth)||2))]].forEach(([series,color,width])=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();let begun=false;for(let i=0;i<visible.length;i++){const v=series[start+i];if(v==null){begun=false;continue}const xx=left+(i+offset+.5)*step,yy=ry(v);if(!begun){ctx.moveTo(xx,yy);begun=true}else ctx.lineTo(xx,yy)}ctx.stroke()});ctx.restore();ctx.beginPath();ctx.moveTo(0,rPaneTop+.5);ctx.lineTo(w,rPaneTop+.5);ctx.strokeStyle="#2a3446";ctx.lineWidth=1;ctx.stroke();ctx.fillStyle="#8d98aa";ctx.font="10px -apple-system,BlinkMacSystemFont,Trebuchet MS,Roboto,Ubuntu,sans-serif";ctx.textAlign="left";for(let i=0;i<=5;i++){const v=rMax-(rMax-rMin)*i/5;ctx.fillText(v.toFixed(0),w-right+7,rTop+rH*i/5)}levels.slice(0,4).forEach(([v,color])=>{const yy=ry(v);if(yy<rTop+8||yy>rBottom-8)return;ctx.fillStyle=color;ctx.fillRect(w-right+1,yy-8,right-1,16);ctx.fillStyle=contrastText(color);ctx.textAlign="left";ctx.fillText(String(v),w-right+7,yy)});const rsiAxis=document.getElementById("rsiAxis"),currentRsi=rs[end-1];if(Number.isFinite(currentRsi)){rsiAxis.textContent=currentRsi.toFixed(2);rsiAxis.style.top=Math.max(rTop,Math.min(rBottom,ry(currentRsi)))+"px";rsiAxis.style.background=rsiColors.rsi;rsiAxis.style.display="block"}else rsiAxis.style.display="none"}else{document.getElementById("rsiAxis").style.display="none";document.getElementById("rsiCrosshairValue").style.display="none"}
@@ -1024,6 +1037,28 @@ function simInit(){const $=id=>document.getElementById(id);$("simShare").onclick
  /* editing SL / TP while a trade is open moves them live */
  ["simSL","simTP"].forEach(id=>$(id).addEventListener("change",()=>{const p=sim.pos;if(!p)return;const sl=simNum($("simSL")),tp=simNum($("simTP"));if(!simValid(p.dir,p.entry,sl,tp)){$("simSL").value=isNaN(p.sl)?"":p.sl;$("simTP").value=isNaN(p.tp)?"":p.tp;return}p.sl=sl;p.tp=tp;p.risk=isNaN(sl)?0:Math.abs(p.entry-sl)*p.lot*simContract();simRender();scheduleDraw()}));
  simRender()}
+/* ===== upcoming USD red-folder news: little flag icons on the chart (click = details) ===== */
+let newsSel=null;window.nsNewsHits=[];
+window.nsNewsGet=()=>newsSel;window.nsNewsClear=()=>{newsSel=null;scheduleDraw()};
+function drawNewsMarks(w,right,left,plotT,plotB,step,offset,start){
+ window.nsNewsHits=[];const evs=window.nsNews?window.nsNews():[];
+ if(!evs.length||!candles.length){if(window.nsNewsPlace)window.nsNewsPlace();return}
+ const groups=new Map();evs.forEach(e=>{const k=e.d.getTime();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e)});
+ const now=Date.now(),cy=plotB-16,r=10;
+ ctx.save();ctx.beginPath();ctx.rect(0,0,w-right,plotB);ctx.clip();
+ groups.forEach((list,k)=>{const x=left+(barPositionAtTime(k/1000)-start+offset+.5)*step;if(x<left-r||x>w-right+r)return;
+  const sel=newsSel===k,past=k<now;
+  if(sel){ctx.strokeStyle="#cdd1d8aa";ctx.setLineDash([3,4]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(Math.round(x)+.5,0);ctx.lineTo(Math.round(x)+.5,cy-r-1);ctx.stroke();ctx.setLineDash([])}
+  ctx.globalAlpha=past&&!sel?.55:1;
+  ctx.save();ctx.beginPath();ctx.arc(x,cy,r-1,0,Math.PI*2);ctx.clip();const sh=2*r/13;ctx.fillStyle="#fff";ctx.fillRect(x-r,cy-r,2*r,2*r);ctx.fillStyle="#d22b3a";for(let i=0;i<7;i++)ctx.fillRect(x-r,cy-r+i*2*sh,2*r,sh);ctx.fillStyle="#2b3f8f";ctx.fillRect(x-r,cy-r,r,7*sh);ctx.restore();
+  ctx.lineWidth=2;ctx.strokeStyle=sel?"#ffffff":"#f23645";ctx.beginPath();ctx.arc(x,cy,r,0,Math.PI*2);ctx.stroke();
+  if(list.length>1){ctx.fillStyle="#1b1c1f";ctx.beginPath();ctx.arc(x+r-1,cy-r+1,6,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="700 9px "+(getComputedStyle(document.body).fontFamily||"sans-serif");ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(list.length),x+r-1,cy-r+1.5)}
+  ctx.globalAlpha=1;window.nsNewsHits.push({x,y:cy,r:r+3,key:k,list})});
+ ctx.restore();if(window.nsNewsPlace)window.nsNewsPlace()}
+function newsHit(e){if(currentTool!=="crosshair"||replayPick)return null;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,pad=e.pointerType==="touch"?8:2;for(const h of window.nsNewsHits||[]){if(Math.hypot(x-h.x,y-h.y)<=h.r+pad)return h}return null}
+window.addEventListener("pointerdown",e=>{if(e.target!==canvas||(e.pointerType==="mouse"&&e.button!==0))return;const h=newsHit(e);if(!h){if(newsSel!==null){newsSel=null;scheduleDraw()}return}e.preventDefault();e.stopPropagation();newsSel=newsSel===h.key?null:h.key;scheduleDraw()},true);
+window.addEventListener("pointermove",e=>{if(e.target!==canvas||e.pointerType==="touch")return;if(newsHit(e))canvas.style.cursor="pointer"});
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&newsSel!==null){newsSel=null;scheduleDraw()}});
 function simLineDefs(){const p=sim.pos,a=[];if(p){if(!isNaN(p.sl))a.push({key:"sl",price:p.sl});if(!isNaN(p.tp))a.push({key:"tp",price:p.tp});return a}const sl=simNum(document.getElementById("simSL")),tp=simNum(document.getElementById("simTP"));if(!isNaN(sl))a.push({key:"sl",price:sl});if(!isNaN(tp))a.push({key:"tp",price:tp});return a}
 function drawSimOverlay(w,right,left,plotT,plotB,y,step,offset,start){if(!replayOpen())return;const p=sim.pos;ctx.save();ctx.beginPath();ctx.rect(0,0,w,plotB);ctx.clip();const rows=[];let ex=left;
  if(p){const f=simFloat();rows.push([p.entry,p.dir>0?"#18ae8b":"#e54861",(p.dir>0?"BUY ":"SELL ")+p.lot.toFixed(2)+"  "+simFmt(f),f>=0?"#18ae8b":"#e54861",""]);ex=left+(Math.round(barPositionAtTime(p.t))-start+offset+.5)*step}
@@ -1626,7 +1661,7 @@ let data=null,weekOff=0,isOpen=false,loading=false,err="";
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const stripes=Array.from({length:7},(_,i)=>`<rect x="0" y="${(i*2*28/13).toFixed(2)}" width="28" height="${(28/13).toFixed(2)}" fill="#d22b3a"/>`).join("");
-const FLAG=`<svg class="cal-flag" viewBox="0 0 28 28"><defs><clipPath id="calUs"><circle cx="14" cy="14" r="14"/></clipPath></defs><g clip-path="url(#calUs)"><rect width="28" height="28" fill="#fff"/>${stripes}<rect width="14" height="15.08" fill="#2b3f8f"/></g></svg>`;
+const FLAG=`<svg class="cal-flag" viewBox="0 0 28 28"><rect width="28" height="28" fill="#fff"/>${stripes}<rect width="14" height="15.08" fill="#2b3f8f"/></svg>`;
 const BARS='<svg class="cal-imp" viewBox="0 0 12 12"><rect x="1" y="7" width="2.4" height="4" rx=".6"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6"/><rect x="8.6" y="1" width="2.4" height="10" rx=".6"/></svg>';
 const tzLabel=()=>{const m=-new Date().getTimezoneOffset(),h=m/60;return "UTC"+(h>=0?"+":"-")+Math.abs(Number.isInteger(h)?h:h.toFixed(1))};
 const hhmm=d=>d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false});
@@ -1635,12 +1670,12 @@ async function getJson(url){const tries=[url,"https://api.allorigins.win/raw?url
 async function getStatic(){const us=["./calendar.json?v="+Math.floor(Date.now()/60000),"https://raw.githubusercontent.com/"+REPO+"/main/calendar.json","https://raw.githubusercontent.com/"+REPO+"/master/calendar.json"];for(const u of us){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)continue;const j=await r.json();if(j&&Array.isArray(j.events))return j}catch{}}return null}
 async function load(force){
  if(loading)return;let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY)||"null")}catch{}
- if(cache&&!force&&Date.now()-cache.t<TTL){data=cache;err="";render();return}
+ if(cache&&!force&&Date.now()-cache.t<TTL){data=cache;err="";render();try{scheduleDraw()}catch{}return}
  loading=true;err="";render();
  try{const st=await getStatic();if(st){data={t:Date.now(),nextOk:!!st.nextOk,events:st.events}}else{const a=await getJson(URLS.thisW);let b=[];try{b=await getJson(URLS.nextW)}catch{}
   data={t:Date.now(),nextOk:b.length>0,events:[...a,...b]}}try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}}
  catch(e){if(cache){data=cache;err="Không tải được dữ liệu mới, đang hiện bản lưu lúc "+fmtT(cache.t)}else{data=null;err="Chưa có dữ liệu lịch tin. Cần bật bộ cập nhật tự động trên GitHub (file calendar.json chưa có trong repo)."}}
- loading=false;render()}
+  loading=false;render();try{scheduleDraw()}catch{}}
 function usdHigh(){const seen=new Set(),out=[];for(const e of (data?.events||[])){if(e.country!=="USD"||e.impact!=="High")continue;const d=new Date(e.date);if(isNaN(d))continue;const k=e.title+"|"+d.getTime();if(seen.has(k))continue;seen.add(k);out.push({d,title:e.title,forecast:e.forecast,previous:e.previous})}return out.sort((x,y)=>x.d-y.d)}
 function render(){
  const root=$("calBackdrop");if(!root||!isOpen)return;
@@ -1663,7 +1698,7 @@ function render(){
  root.innerHTML=`<div class="cal-card" role="dialog" aria-label="Calendar">
   <div class="cal-top"><div class="cal-ttl"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>Calendar</div><button class="cal-x" id="calClose" title="Đóng (Esc)">×</button></div>
   <div class="cal-tabs"><button class="on" type="button">Economic</button></div>
-  <div class="cal-bar"><button class="cal-btn" id="calToday">Today</button><button class="cal-btn" id="calPrev" ${weekOff<=0?"disabled":""}>‹</button><button class="cal-btn" id="calNext" ${weekOff>=1?"disabled":""}>›</button><span class="cal-range">${esc(rng)}</span><span class="cal-sp"></span><span class="cal-chip imp" title="Chỉ hiện tin tác động cao (tin đỏ)">${BARS} High impact</span><span class="cal-chip">${FLAG.replace('id="calUs"','id="calUs2"').replace('#calUs)','#calUs2)')} USD</span><span class="cal-chip">${esc(tzLabel())}</span></div>
+  <div class="cal-bar"><button class="cal-btn" id="calToday">Today</button><button class="cal-btn" id="calPrev" ${weekOff<=0?"disabled":""}>‹</button><button class="cal-btn" id="calNext" ${weekOff>=1?"disabled":""}>›</button><span class="cal-range">${esc(rng)}</span><span class="cal-sp"></span><span class="cal-chip imp" title="Chỉ hiện tin tác động cao (tin đỏ)">${BARS} High impact</span><span class="cal-chip">${FLAG} USD</span><span class="cal-chip">${esc(tzLabel())}</span></div>
   <div class="cal-body">${body}</div>
   <div class="cal-foot"><span>Nguồn: Forex Factory (Fair Economy) · chỉ tin đỏ USD</span>${data?`<span>Cập nhật ${esc(fmtT(data.t))}</span>`:""}${loading?"<span>Đang làm mới…</span>":""}${err&&data?`<span class="warn">${esc(err)}</span>`:""}</div></div>`;
  $("calClose").onclick=close;place();dragInit();$("calToday").onclick=()=>{weekOff=0;render()};
@@ -1673,13 +1708,23 @@ let pos=null;try{pos=JSON.parse(localStorage.getItem("ns.calendar.pos")||"null")
 function place(){const c=document.querySelector("#calBackdrop .cal-card");if(!c)return;const vw=innerWidth,vh=innerHeight,w=c.offsetWidth,h=c.offsetHeight;let x,y;if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)){x=pos.x;y=pos.y}else{x=(vw-w)/2;y=Math.max(8,(vh-h)/2)}x=Math.min(Math.max(x,-w+90),vw-90);y=Math.min(Math.max(y,0),vh-40);c.style.left=Math.round(x)+"px";c.style.top=Math.round(y)+"px"}
 function dragInit(){const c=document.querySelector("#calBackdrop .cal-card");if(!c)return;const h=c.querySelector(".cal-top");h.addEventListener("pointerdown",e=>{if(e.target.closest(".cal-x")||(e.pointerType==="mouse"&&e.button!==0))return;const r=c.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;try{h.setPointerCapture(e.pointerId)}catch{}const mv=ev=>{pos={x:ev.clientX-dx,y:ev.clientY-dy};place()},up=()=>{h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.removeEventListener("pointercancel",up);try{localStorage.setItem("ns.calendar.pos",JSON.stringify(pos))}catch{}};h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up);e.preventDefault()})}
 addEventListener("resize",()=>{if(isOpen)place()});
-function open(){isOpen=true;weekOff=0;$("calBackdrop").classList.add("open");$("calendarBtn").classList.add("active");render();load(false)}
+function open(d){isOpen=true;weekOff=0;if(d){const mon=x=>{const t=new Date(x);t.setHours(0,0,0,0);t.setDate(t.getDate()-((t.getDay()+6)%7));return t.getTime()};weekOff=Math.max(0,Math.min(1,Math.round((mon(d)-mon(Date.now()))/(7*864e5))))}$("calBackdrop").classList.add("open");$("calendarBtn").classList.add("active");render();load(false)}
 function close(){isOpen=false;$("calBackdrop").classList.remove("open");$("calendarBtn").classList.remove("active")}
+let memoFor=null,memo=[];window.nsNews=()=>{if(memoFor!==data){memoFor=data;memo=data?usdHigh():[]}return memo};
 const bd=document.createElement("div");bd.id="calBackdrop";document.body.appendChild(bd);
 bd.addEventListener("mousedown",e=>{if(e.target===bd)close()});
 $("calendarBtn").onclick=()=>isOpen?close():open();
 window.addEventListener("keydown",e=>{if(isOpen&&e.key==="Escape"){close();e.stopPropagation()}},true);
-setInterval(()=>{if(isOpen&&!loading)load(false)},TTL);
+setInterval(()=>{if(!loading)load(false)},TTL);
+/* ---- popup shown when a news icon on the chart is clicked ---- */
+const pop=document.createElement("div");pop.id="newsPop";document.body.appendChild(pop);let popKey=null;
+const dStr=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" '"+String(d.getFullYear()).slice(2);
+function popHtml(list){return '<div class="np-title">Economic events</div>'+list.map(e=>`<div class="np-ev"><div class="np-meta"><span>${esc(dStr(e.d))} · ${esc(hhmm(e.d))}</span>${BARS}</div><div class="np-name">${FLAG}<span>${esc(e.title)}</span></div><div class="np-vals"><div>Forecast<b>${esc(e.forecast||"")||"—"}</b></div><div>Prior<b>${esc(e.previous||"")||"—"}</b></div></div></div>`).join("")+'<button class="np-all" type="button">See all economic events</button>'}
+window.nsNewsPlace=()=>{const k=window.nsNewsGet?window.nsNewsGet():null;if(k==null){pop.style.display="none";popKey=null;return}
+ const hit=(window.nsNewsHits||[]).find(h=>h.key===k);if(!hit){pop.style.display="none";return}
+ if(popKey!==k){popKey=k;pop.innerHTML=popHtml(hit.list);pop.querySelector(".np-all").onclick=()=>{const d=hit.list[0].d;window.nsNewsClear();open(d)}}
+ pop.style.display="block";const r=canvas.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;let x=r.left+hit.x-w/2,y=r.top+hit.y-16-h;x=Math.max(8,Math.min(innerWidth-w-8,x));if(y<8)y=Math.min(innerHeight-h-8,r.top+hit.y+16);pop.style.left=Math.round(x)+"px";pop.style.top=Math.round(y)+"px"};
+load(false);
 })();
 </script>
 </body>
