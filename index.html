@@ -486,6 +486,43 @@ b,strong,h1,h2,h3,h4,th{font-weight:600}
 .chart-text-editor{position:fixed;z-index:80;margin:0;border:0;outline:1px dashed #8bacff;border-radius:3px;resize:none;overflow:hidden;white-space:pre;box-sizing:border-box;caret-color:#fff;min-height:0}
 /* colour settings: no dim layer, so the chart shows its true colours while you pick */
 #settingsBackdrop.settings-backdrop{background:transparent!important;backdrop-filter:none!important}
+
+/* ===== Economic calendar (USD · red-folder news) ===== */
+#calBackdrop{position:fixed;inset:0;z-index:700;display:none;align-items:center;justify-content:center;background:#000a}
+#calBackdrop.open{display:flex}
+.cal-card{width:min(1000px,calc(100vw - 24px));height:min(860px,calc(100vh - 24px));background:#000;border:1px solid #2a2c31;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px #000d;color:#e8eaee}
+.cal-top{display:flex;align-items:center;gap:10px;padding:16px 20px 6px}
+.cal-top .cal-ttl{font-size:14px;font-weight:700;display:flex;align-items:center;gap:10px;flex:1}
+.cal-top .cal-ttl svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cal-x{width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:#c9ced8;font-size:22px;line-height:1;cursor:pointer}
+.cal-x:hover{background:#1c1d21;color:#fff}
+.cal-tabs{padding:6px 20px 14px}
+.cal-pill{display:inline-block;padding:9px 18px;border-radius:999px;background:#fff;color:#000;font-size:14px;font-weight:700}
+.cal-bar{display:flex;align-items:center;gap:10px;padding:6px 20px 14px;flex-wrap:wrap}
+.cal-btn{height:36px;min-width:36px;padding:0 14px;border:1px solid #2f3136;border-radius:8px;background:#0e0f11;color:#e8eaee;font-size:14px;font-weight:700;cursor:pointer;display:grid;place-items:center}
+.cal-btn:hover:not(:disabled){background:#1b1c1f}
+.cal-btn:disabled{opacity:.35;cursor:default}
+.cal-range{font-size:20px;font-weight:700;margin:0 8px}
+.cal-sp{flex:1}
+.cal-chip{display:flex;align-items:center;gap:8px;color:#c9ced8;font-size:14px}
+.cal-chip svg.cal-imp{width:18px;height:18px;fill:#f23645}
+.cal-body{flex:1;overflow:auto;padding:0 20px 10px}
+.cal-day{display:grid;grid-template-columns:72px 46px 34px 1fr 100px 100px 100px;align-items:center;height:44px;background:#161719;color:#b9bec8;font-size:13px;font-weight:700;padding:0 12px;border-left:3px solid transparent;margin-top:8px}
+.cal-day.today{border-left-color:#fff;color:#fff}
+.cal-day .c1{grid-column:1/5}
+.cal-day span.r{text-align:right;font-weight:600;color:#9aa0ab}
+.cal-row{display:grid;grid-template-columns:72px 46px 34px 1fr 100px 100px 100px;align-items:center;min-height:44px;padding:0 12px;border-bottom:1px solid #1d1e22;font-size:14px}
+.cal-row .tm{color:#c9ced8}
+.cal-row .nm{padding-right:10px}
+.cal-row .v{text-align:right;color:#c9ced8}
+.cal-row .v.a{font-weight:700;color:#7d8390}
+.cal-row svg.cal-imp{width:16px;height:16px;fill:#f23645}
+.cal-flag{width:26px;height:26px;display:block}
+.cal-none{display:flex;align-items:center;justify-content:center;gap:8px;height:56px;color:#6c7380;font-size:13px}
+.cal-msg{padding:60px 20px;text-align:center;color:#9aa0ab;font-size:14px;line-height:1.6}
+.cal-foot{padding:10px 20px 14px;border-top:1px solid #17181b;color:#6c7380;font-size:12px;display:flex;gap:12px;flex-wrap:wrap}
+.cal-foot .warn{color:#e0a43a}
+@media(max-width:700px){.cal-day,.cal-row{grid-template-columns:54px 32px 26px 1fr 58px 58px 58px;font-size:12px;padding:0 6px}.cal-range{font-size:16px}.cal-flag{width:20px;height:20px}}
 </style>
 </head>
 <body>
@@ -562,7 +599,7 @@ b,strong,h1,h2,h3,h4,th{font-weight:600}
   </main>
   <aside class="right-tools" aria-label="Bảng chức năng">
     <button class="tool" data-panel="alerts" title="Cảnh báo"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
-    
+    <button class="tool" id="calendarBtn" title="Lịch tin tức"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
     <div class="grow sb-slot"><button class="edge-toggle" id="toggleRight" type="button" aria-label="Ẩn/hiện thanh bên phải"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="tool" data-panel="help" title="Trợ giúp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.7a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7"/><path d="M12 16.9v.1"/></svg></button>
   </aside>
   <section class="panel" id="sidePanel"><div class="panel-head"><span id="panelTitle">Cảnh báo</span><button id="closePanel">×</button></div><div class="panel-sub" id="panelSubtitle">DERIV · PUBLIC MARKET DATA</div><div class="panel-content" id="panelContent"></div></section>
@@ -1569,6 +1606,64 @@ bd.addEventListener("pointerdown",e=>{if(e.target===bd){const c=document.getElem
 
 </script>
 <script type="module" src="sync.js"></script>
+<script>
+(()=>{
+const URLS={thisW:"https://nfs.faireconomy.media/ff_calendar_thisweek.json",nextW:"https://nfs.faireconomy.media/ff_calendar_nextweek.json"},KEY="ns.calendar.v1",TTL=30*60*1000;
+let data=null,weekOff=0,isOpen=false,loading=false,err="";
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const stripes=Array.from({length:7},(_,i)=>`<rect x="0" y="${(i*2*28/13).toFixed(2)}" width="28" height="${(28/13).toFixed(2)}" fill="#d22b3a"/>`).join("");
+const FLAG=`<svg class="cal-flag" viewBox="0 0 28 28"><defs><clipPath id="calUs"><circle cx="14" cy="14" r="14"/></clipPath></defs><g clip-path="url(#calUs)"><rect width="28" height="28" fill="#fff"/>${stripes}<rect width="14" height="15.08" fill="#2b3f8f"/></g></svg>`;
+const BARS='<svg class="cal-imp" viewBox="0 0 12 12"><rect x="1" y="7" width="2.4" height="4" rx=".6"/><rect x="4.8" y="4.5" width="2.4" height="6.5" rx=".6"/><rect x="8.6" y="1" width="2.4" height="10" rx=".6"/></svg>';
+const tzLabel=()=>{const m=-new Date().getTimezoneOffset(),h=m/60;return "UTC"+(h>=0?"+":"-")+Math.abs(Number.isInteger(h)?h:h.toFixed(1))};
+const hhmm=d=>d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false});
+const fmtT=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+async function getJson(url){const tries=[url,"https://api.allorigins.win/raw?url="+encodeURIComponent(url),"https://corsproxy.io/?"+encodeURIComponent(url)];let last;for(const u of tries){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();if(Array.isArray(j))return j;throw new Error("dữ liệu không hợp lệ")}catch(e){last=e}}throw last}
+async function load(force){
+ if(loading)return;let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY)||"null")}catch{}
+ if(cache&&!force&&Date.now()-cache.t<TTL){data=cache;err="";render();return}
+ loading=true;err="";render();
+ try{const a=await getJson(URLS.thisW);let b=[];try{b=await getJson(URLS.nextW)}catch{}
+  data={t:Date.now(),nextOk:b.length>0,events:[...a,...b]};try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}}
+ catch(e){if(cache){data=cache;err="Không tải được dữ liệu mới, đang hiện bản lưu lúc "+fmtT(cache.t)}else{data=null;err="Không tải được lịch tin ("+(e.message||e)+")"}}
+ loading=false;render()}
+function usdHigh(){const seen=new Set(),out=[];for(const e of (data?.events||[])){if(e.country!=="USD"||e.impact!=="High")continue;const d=new Date(e.date);if(isNaN(d))continue;const k=e.title+"|"+d.getTime();if(seen.has(k))continue;seen.add(k);out.push({d,title:e.title,forecast:e.forecast,previous:e.previous})}return out.sort((x,y)=>x.d-y.d)}
+function render(){
+ const root=$("calBackdrop");if(!root||!isOpen)return;
+ const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7)+7*weekOff);
+ const end=new Date(start);end.setDate(end.getDate()+6);
+ const rng=start.toLocaleDateString("en-US",{month:"short",day:"numeric"})+" — "+end.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+ const todayKey=new Date().toDateString(),evs=usdHigh();
+ let body="";
+ if(loading&&!data)body='<div class="cal-msg">Đang tải lịch tin…</div>';
+ else if(!data)body='<div class="cal-msg">'+esc(err)+'<br><button class="cal-btn" id="calRetry" style="margin:14px auto 0">Thử lại</button></div>';
+ else if(weekOff===1&&!data.nextOk)body='<div class="cal-msg">Chưa có dữ liệu tuần sau.<br>Nguồn thường chỉ công bố lịch tuần sau vào cuối tuần.</div>';
+ else{
+  for(let i=0;i<7;i++){const day=new Date(start);day.setDate(start.getDate()+i);
+   const list=evs.filter(e=>e.d.toDateString()===day.toDateString());
+   body+=`<div class="cal-day${day.toDateString()===todayKey?" today":""}"><span class="c1">${esc(day.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}))}</span><span class="r">Actual</span><span class="r">Forecast</span><span class="r">Prior</span></div>`;
+   if(!list.length)body+='<div class="cal-none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>No events</div>';
+   else{let lastT=null;for(const e of list){const first=lastT!==e.d.getTime();lastT=e.d.getTime();
+    body+=`<div class="cal-row"><span class="tm">${first?hhmm(e.d):""}</span><span>${first?FLAG:""}</span><span>${BARS}</span><span class="nm">${esc(e.title)}</span><span class="v a">—</span><span class="v">${esc(e.forecast||"")||"—"}</span><span class="v">${esc(e.previous||"")||"—"}</span></div>`}}
+  }}
+ root.innerHTML=`<div class="cal-card" role="dialog" aria-label="Calendar">
+  <div class="cal-top"><div class="cal-ttl"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>Calendar</div><button class="cal-x" id="calClose" title="Đóng (Esc)">×</button></div>
+  <div class="cal-tabs"><span class="cal-pill">Economic</span></div>
+  <div class="cal-bar"><button class="cal-btn" id="calToday">Today</button><button class="cal-btn" id="calPrev" ${weekOff<=0?"disabled":""}>‹</button><button class="cal-btn" id="calNext" ${weekOff>=1?"disabled":""}>›</button><span class="cal-range">${esc(rng)}</span><span class="cal-sp"></span><span class="cal-chip" title="Chỉ hiện tin tác động cao (tin đỏ)">${BARS} High impact</span><span class="cal-chip">${FLAG.replace('id="calUs"','id="calUs2"').replace('#calUs)','#calUs2)')} USD</span><span class="cal-chip">${esc(tzLabel())}</span></div>
+  <div class="cal-body">${body}</div>
+  <div class="cal-foot"><span>Nguồn: Forex Factory (Fair Economy) · chỉ tin đỏ USD</span>${data?`<span>Cập nhật ${esc(fmtT(data.t))}</span>`:""}${loading?"<span>Đang làm mới…</span>":""}${err&&data?`<span class="warn">${esc(err)}</span>`:""}<span>Chưa có số liệu Actual (nguồn miễn phí không cung cấp)</span></div></div>`;
+ $("calClose").onclick=close;$("calToday").onclick=()=>{weekOff=0;render()};
+ const pv=$("calPrev"),nx=$("calNext");if(pv)pv.onclick=()=>{if(weekOff>0){weekOff--;render()}};if(nx)nx.onclick=()=>{if(weekOff<1){weekOff++;render()}};
+ const rt=$("calRetry");if(rt)rt.onclick=()=>load(true)}
+function open(){isOpen=true;weekOff=0;$("calBackdrop").classList.add("open");$("calendarBtn").classList.add("active");render();load(false)}
+function close(){isOpen=false;$("calBackdrop").classList.remove("open");$("calendarBtn").classList.remove("active")}
+const bd=document.createElement("div");bd.id="calBackdrop";document.body.appendChild(bd);
+bd.addEventListener("mousedown",e=>{if(e.target===bd)close()});
+$("calendarBtn").onclick=()=>isOpen?close():open();
+window.addEventListener("keydown",e=>{if(!isOpen)return;if(e.key==="Escape")close();e.stopPropagation()},true);
+setInterval(()=>{if(isOpen&&!loading)load(false)},TTL);
+})();
+</script>
 </body>
 </html>
 
