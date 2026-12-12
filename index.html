@@ -868,6 +868,8 @@ html[data-theme="light"] .symbol-select{background:#ffffff;color:#131722;border-
 .draw-tool svg{width:23px!important;height:23px!important}
 .draw-grip{height:28px!important}
 }
+/* phones: no Bar Replay feature */
+@media (max-width:600px),(hover:none) and (pointer:coarse){#replayBtn,#replayPickBar,#replayBar,.replay-dock{display:none!important}}
 </style>
 </head>
 <body>
@@ -1560,7 +1562,7 @@ function setReplayCutoff(v){const max=Math.max(0,candles.length-1),nv=Math.max(0
 let replayCoverMode="exit";
 function replayCoverFail(){const d=new Date(candles[0].t*1000).toLocaleDateString("en-GB");if(replayCoverMode==="clamp"){const k=Math.min(candles.length-1,60);replayAnchorT=candles[k].t;replayCoverMode="exit";toast("Dữ liệu khung "+frameName+" chỉ bắt đầu từ "+d+" — mở replay từ nến thứ "+(k+1));return true}toast("Khung "+frameName+" chỉ có dữ liệu từ "+d+", không tới được mốc replay — đã thoát replay");replayExit();return false}
 function replaySync(){if(replayAnchorT==null||replayCutoff<=0||!candles.length)return;if(candles[0].t>replayAnchorT){if(!historyExhausted){if(!olderLoading)loadOlderHistory()}else if(!olderLoading&&!replayCoverFail())return}const prevC=replayCutoff;let i=candles.length-1;while(i>0&&candles[i].t>replayAnchorT)i--;replayCutoff=candles.length-1-i;if(replayCutoff!==prevC)replayLabelUpdate()}
-function replayBeginPick(){replayStop();replayPick=true;pickX=null;pickIdx=-1;pickDown=false;replayBtnState();toast("Replay: di chuột tới nến muốn dừng rồi click để cắt · Esc để hủy");scheduleDraw()}
+function replayBeginPick(){if(matchMedia("(max-width:600px),(hover:none) and (pointer:coarse)").matches)return;replayStop();replayPick=true;pickX=null;pickIdx=-1;pickDown=false;replayBtnState();toast("Replay: di chuột tới nến muốn dừng rồi click để cắt · Esc để hủy");scheduleDraw()}
 function replayExit(){replayStop();simReset();replayPick=false;pickX=null;pickIdx=-1;pickDown=false;replayCutoff=0;replayAnchorT=null;document.getElementById("replayBar").classList.remove("open");replayBtnState();scheduleDraw()}
 function replayStart(){if(replayTimer)return;if(replayCutoff<=0){replayBeginPick();return}document.getElementById("replayPlay").textContent="❚❚";replayTimer=setInterval(()=>setReplayCutoff(replayCutoff-1),replayPlayMs)}
 function pickUpdate(e){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,left=8,right=68,plotW=r.width-left-right;pickX=null;pickIdx=-1;if(!candles.length||x<left||x>=r.width-right||y<0||y>r.height)return false;const {start,end,offset}=viewWindow(),step=plotW/visibleBars;let idx=start+Math.floor((x-left)/step)-offset;idx=Math.max(start,Math.min(idx,end-1,candles.length-2));if(idx<0||idx<start)return false;pickIdx=idx;pickX=Math.round(left+(idx-start+offset+.5)*step);pickY=y;return true}
