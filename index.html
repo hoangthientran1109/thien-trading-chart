@@ -939,7 +939,7 @@ html.pane2 .timeframe-bar::-webkit-scrollbar{display:none}
       <span class="draw-sep"></span>
       <button class="draw-tool" data-tool="priceRange" title="Price range · P" aria-label="Price range · P"><svg viewBox="0 0 28 28"><path d="M6 6.5h16M6 21.5h16"/><path d="M14 7.5v13"/><path d="M11 10.5l3-3 3 3M11 17.5l3 3 3-3"/></svg></button>
       <button class="draw-tool" data-tool="dateRange" title="Date range · D" aria-label="Date range · D"><svg viewBox="0 0 28 28"><path d="M6.5 6v16M21.5 6v16"/><path d="M7.5 14h13"/><path d="M10.5 11l-3 3 3 3M17.5 11l3 3-3 3"/></svg></button>
-      <button class="draw-tool" data-tool="measure" title="Thước đo · hoặc giữ Shift rồi di chuột (click để ghim)" aria-label="Measure"><svg viewBox="0 0 28 28"><path d="M5 19.5 19.5 5l3.5 3.5L8.5 23z"/><path d="M9.5 15.5l2 2M12.5 12.5l1.4 1.4M15.5 9.5l2 2"/></svg></button>
+      <button class="draw-tool" data-tool="measure" title="Thước đo · hoặc giữ Shift rồi click để bắt đầu, click lần nữa để kết thúc" aria-label="Measure"><svg viewBox="0 0 28 28"><path d="M5 19.5 19.5 5l3.5 3.5L8.5 23z"/><path d="M9.5 15.5l2 2M12.5 12.5l1.4 1.4M15.5 9.5l2 2"/></svg></button>
       <button class="draw-tool" data-tool="text" title="Text" aria-label="Text · X"><svg viewBox="0 0 28 28"><path d="M8 8.5V7h12v1.5M14 7v14M11 21h6"/></svg></button>
     </div>
     <div class="reveal-mask" id="revealMask"><div class="reveal-curtain" id="revealCurtain"><i></i></div></div>
@@ -1483,34 +1483,21 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape"&&newsSel!==null){newsS
 function fmtCrossTime(t){const d=new Date(t*1000),p=n=>String(n).padStart(2,"0");return d.toLocaleDateString("en-US",{weekday:"short"})+" "+p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2)+" "+p(d.getHours())+":"+p(d.getMinutes())}
 /* Esc closes the side panel (lot calculator / alerts list) unless a higher dialog is open – those handle Esc themselves */
 window.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const sp=document.getElementById("sidePanel");if(!sp||!sp.classList.contains("open"))return;if(document.querySelector(".settings-backdrop.open,#pnlModal,.cp-pop.open,.ctx-menu.open,#calBackdrop.open,#newsPop[style*='block']"))return;e.preventDefault();e.stopPropagation();const c=document.getElementById("closePanel");if(c)c.click()},true);
-/* ===== Measure tool (ruler): pick it in the toolbar, or just hold Shift and move the mouse (click while holding Shift pins it) ===== */
-let measure=null; /* {a,b,state:"drag"|"pending"|"done"} – anchors are {t,price} so it follows pan / zoom */
+/* ===== Measure tool (ruler): pick it in the toolbar, or hold Shift and click. Click = start, move the mouse (Shift can be released), click again = finish. Click outside the chart or Esc clears it. ===== */
+let measure=null; /* {a,b,state:"drag"|"pending"|"done"} (pending = started, follows the mouse until the next click) – anchors are {t,price} so it follows pan / zoom */
 function measurePoint(e){const r=canvas.getBoundingClientRect();let x=e.clientX-r.left,y=e.clientY-r.top;x=Math.max(8,Math.min(r.width-68,x));y=Math.max(0,Math.min(plotBottomY(),y));return chartAnchorAt(x,y)}
 function measureArea(e){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return x>=8&&x<r.width-68&&y>=0&&y<=plotBottomY()}
 function measureDone(){if(currentTool==="measure"){currentTool="crosshair";document.querySelectorAll(".drawing-toolbar [data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool==="crosshair"))}scheduleDraw()}
-window.addEventListener("pointerdown",e=>{if(e.target!==canvas||(e.pointerType==="mouse"&&e.button!==0))return;
- if(measure&&measure.state==="shift"){measure.b=measurePoint(e);measure.state="done";e.preventDefault();e.stopPropagation();scheduleDraw();return}
- if(measure&&measure.state==="pending"&&currentTool==="measure"){measure.b=measurePoint(e);measure.state="done";e.preventDefault();e.stopPropagation();measureDone();return}
+window.addEventListener("pointerdown",e=>{if(measure&&e.target!==canvas){measure=null;scheduleDraw();return}if(e.target!==canvas||(e.pointerType==="mouse"&&e.button!==0))return;
+ if(measure&&measure.state==="pending"){measure.b=measurePoint(e);measure.state="done";e.preventDefault();e.stopPropagation();measureDone();return}
  const wants=currentTool==="measure"||(e.shiftKey&&e.pointerType==="mouse"&&currentTool==="crosshair");
  if(wants&&!replayPick&&measureArea(e)&&!(currentTool==="crosshair"&&newsHit(e))&&!(typeof simHitLine==="function"&&simHitLine(e))){const a=measurePoint(e);measure={a,b:a,state:"drag",sx:e.clientX,sy:e.clientY,id:e.pointerId};try{canvas.setPointerCapture(e.pointerId)}catch{}e.preventDefault();e.stopPropagation();scheduleDraw();return}
  if(measure){measure=null;scheduleDraw()}},true);
 window.addEventListener("pointermove",e=>{if(!measure||measure.state==="done")return;if(measure.state==="drag"){if(e.pointerId!==measure.id)return;e.stopPropagation()}measure.b=measurePoint(e);scheduleDraw()},true);
 window.addEventListener("pointerup",e=>{if(!measure||measure.state!=="drag"||e.pointerId!==measure.id)return;try{canvas.releasePointerCapture(e.pointerId)}catch{}
- if(Math.hypot(e.clientX-measure.sx,e.clientY-measure.sy)>5){measure.b=measurePoint(e);measure.state="done";measureDone()}else if(currentTool==="measure")measure.state="pending";else measure=null;
+ if(Math.hypot(e.clientX-measure.sx,e.clientY-measure.sy)>5){measure.b=measurePoint(e);measure.state="done";measureDone()}else measure.state="pending";
  e.stopPropagation();scheduleDraw()},true);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&measure){measure=null;scheduleDraw()}});
-/* Shift = live ruler. Anchor = where the mouse is when Shift goes down (or where it first enters the chart while Shift is held). */
-let shiftHeld=false,lastMouse=null;
-const shiftEditing=t=>t instanceof HTMLElement&&(t.isContentEditable||!!t.closest("input,textarea,select,[contenteditable=true]"));
-function shiftRulerStart(pt){
- if(measure||!shiftHeld||currentTool!=="crosshair"||replayPick||drawingStart||dragMode||drawingDrag)return;
- if(document.elementFromPoint(pt.clientX,pt.clientY)!==canvas||!measureArea(pt))return;
- const a=measurePoint(pt);measure={a,b:a,state:"shift"};scheduleDraw()}
-function shiftRulerStop(){shiftHeld=false;if(measure&&measure.state==="shift"){measure=null;scheduleDraw()}}
-window.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;lastMouse={clientX:e.clientX,clientY:e.clientY};if(shiftHeld&&!measure)shiftRulerStart(lastMouse)},true);
-window.addEventListener("keydown",e=>{if(e.key!=="Shift"||e.repeat||shiftEditing(e.target))return;shiftHeld=true;if(lastMouse)shiftRulerStart(lastMouse)});
-window.addEventListener("keyup",e=>{if(e.key==="Shift")shiftRulerStop()});
-window.addEventListener("blur",shiftRulerStop);
 function drawMeasure(w,right,left,plotT,plotB){if(!measure)return;const pa=anchorToCanvas(measure.a),pb=anchorToCanvas(measure.b);if(!pa||!pb||!Number.isFinite(pa.x+pa.y+pb.x+pb.y))return;
  const up=measure.b.price>=measure.a.price,col=up?"#2962ff":"#f23645",L=Math.min(pa.x,pb.x),R=Math.max(pa.x,pb.x),T=Math.min(pa.y,pb.y),B=Math.max(pa.y,pb.y),cx=(pa.x+pb.x)/2,cy=(pa.y+pb.y)/2;
  ctx.save();ctx.beginPath();ctx.rect(0,0,w-right,plotB);ctx.clip();ctx.setLineDash([]);ctx.globalAlpha=.16;ctx.fillStyle=col;ctx.fillRect(L,T,Math.max(1,R-L),Math.max(1,B-T));ctx.globalAlpha=1;ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.lineCap="round";ctx.lineJoin="round";
