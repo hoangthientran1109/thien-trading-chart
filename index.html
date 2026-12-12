@@ -2178,6 +2178,10 @@ const end=()=>{if(!st)return;st=null;tb.classList.remove("dragging");tb.style.wi
 tb.addEventListener("pointerup",end);tb.addEventListener("pointercancel",end);
 if(window.ResizeObserver)new ResizeObserver(()=>{if(!st)place()}).observe(stage);place()})();
 </script>
+<script>
+/* mouse clicks must not leave focus on tool buttons (otherwise Esc reveals a focus ring) */
+document.querySelectorAll(".drawing-toolbar,.left-tools").forEach(el=>el.addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()}));
+</script>
 </body>
 </html>
 
