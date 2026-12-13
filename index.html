@@ -1362,7 +1362,7 @@ const placeFullExit=()=>{const r=document.getElementById("timeframes").getBoundi
 const setFullUI=on=>{document.documentElement.classList.toggle("app-full",on);setTimeout(()=>{try{resize()}catch{}placeFullExit();scheduleDraw()},80)};
 addEventListener("resize",()=>{if(document.documentElement.classList.contains("app-full"))placeFullExit()});
 const inFull=()=>pseudoFull||!!(document.fullscreenElement||document.webkitFullscreenElement);
-function enterFull(){const el=document.querySelector(".app"),rq=el.requestFullscreen||el.webkitRequestFullscreen;if(isIPadOS||!rq){pseudoFull=true;setFullUI(true);return}const pr=rq.call(el);if(pr&&pr.catch)pr.catch(()=>{pseudoFull=true;setFullUI(true)})}
+function enterFull(){const el=document.querySelector(".app"),rq=el.requestFullscreen||el.webkitRequestFullscreen;if(isIPadOS||!rq||matchMedia("(pointer:coarse)").matches){pseudoFull=true;setFullUI(true);return}const pr=rq.call(el);if(pr&&pr.catch)pr.catch(()=>{pseudoFull=true;setFullUI(true)})}
 function exitFull(){if(pseudoFull){pseudoFull=false;setFullUI(false);return}const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex)ex.call(document)}
 document.getElementById("fullBtn").onclick=()=>inFull()?exitFull():enterFull();
 document.getElementById("fullExit").onclick=exitFull;
