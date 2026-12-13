@@ -896,11 +896,12 @@ html.pane2 .timeframe-bar::-webkit-scrollbar{display:none}
 @media(max-width:600px){.drawing-toolbar{max-width:calc(100% - 12px)!important}}
 /* fullscreen (real on PC, CSS-based on iPad): keep only the timeframe bar + chart, exit with the X button */
 .full-exit{display:none}
-html.app-full .topbar,html.app-full .footer,html.app-full .replay-dock,html.app-full #replayPickBar,html.app-full .left-tools,html.app-full .right-tools{display:none!important}
-html.app-full .app{grid-template-rows:auto minmax(0,1fr)!important;min-height:0!important}
+html.app-full .footer,html.app-full .replay-dock,html.app-full #replayPickBar,html.app-full .left-tools,html.app-full .right-tools{display:none!important}
+html.app-full .app{grid-template-rows:auto auto minmax(0,1fr)!important;min-height:0!important}
+html.app-full .topbar{box-sizing:border-box;min-height:calc(44px + env(safe-area-inset-top,0px))}
 html.app-full .workspace{grid-template-columns:minmax(0,1fr)!important}
-html.app-full .timeframe-bar{box-sizing:border-box;min-height:calc(44px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 52px 0 8px}
-html.app-full .full-exit{display:grid;position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;width:32px;height:32px;place-items:center;border:1px solid #3a4152;border-radius:8px;background:#1b2230ee;color:#e6ebf5;font-size:18px;line-height:1;padding:0;cursor:pointer}
+html.app-full .timeframe-bar{padding-right:52px}
+html.app-full .full-exit{display:grid;position:fixed;z-index:60;top:calc(var(--full-top,44px) + (var(--full-h,34px) - 30px)/2);right:8px;width:30px;height:30px;place-items:center;border:1px solid #3a4152;border-radius:8px;background:#1b2230ee;color:#e6ebf5;font-size:18px;line-height:1;padding:0;cursor:pointer}
 html[data-theme="light"].app-full .full-exit{background:#fffffff2;color:#222;border-color:#c9d0de}
 </style>
 <script>if(/[?&]pane=2(&|$)/.test(location.search))document.documentElement.classList.add("pane2")</script>
@@ -1309,7 +1310,9 @@ document.getElementById("closePanel").onclick=()=>{document.getElementById("side
 document.getElementById("indicatorsBtn").onclick=()=>openSettings("rsi");
 const isIPadOS=/iPad/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 let pseudoFull=false;
-const setFullUI=on=>{document.documentElement.classList.toggle("app-full",on);setTimeout(()=>{try{resize()}catch{}scheduleDraw()},80)};
+const placeFullExit=()=>{const r=document.getElementById("timeframes").getBoundingClientRect(),st=document.documentElement.style;st.setProperty("--full-top",r.top+"px");st.setProperty("--full-h",r.height+"px")};
+const setFullUI=on=>{document.documentElement.classList.toggle("app-full",on);setTimeout(()=>{try{resize()}catch{}placeFullExit();scheduleDraw()},80)};
+addEventListener("resize",()=>{if(document.documentElement.classList.contains("app-full"))placeFullExit()});
 const inFull=()=>pseudoFull||!!(document.fullscreenElement||document.webkitFullscreenElement);
 function enterFull(){const el=document.querySelector(".app"),rq=el.requestFullscreen||el.webkitRequestFullscreen;if(isIPadOS||!rq){pseudoFull=true;setFullUI(true);return}const pr=rq.call(el);if(pr&&pr.catch)pr.catch(()=>{pseudoFull=true;setFullUI(true)})}
 function exitFull(){if(pseudoFull){pseudoFull=false;setFullUI(false);return}const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex)ex.call(document)}
