@@ -886,6 +886,22 @@ html.pane2 .app{grid-template-rows:auto minmax(0,1fr)!important;min-height:0!imp
 html.pane2 .workspace{grid-template-columns:minmax(0,1fr)!important}
 html.pane2 .timeframe-bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;min-height:0}
 html.pane2 .timeframe-bar::-webkit-scrollbar{display:none}
+/* timeframe bar: always one row, swipe / scroll sideways like the drawing toolbar */
+.timeframe-bar{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;align-items:center;align-content:center}
+.timeframe-bar .tf{flex:0 0 auto;white-space:nowrap}
+.timeframe-bar.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.timeframe-bar.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.timeframe-bar.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+/* phone drawing toolbar: stay scrollable even after it was dragged to a custom spot */
+@media(max-width:600px){.drawing-toolbar{max-width:calc(100% - 12px)!important}}
+/* fullscreen (real on PC, CSS-based on iPad): keep only the timeframe bar + chart, exit with the X button */
+.full-exit{display:none}
+html.app-full .topbar,html.app-full .footer,html.app-full .replay-dock,html.app-full #replayPickBar,html.app-full .left-tools,html.app-full .right-tools{display:none!important}
+html.app-full .app{grid-template-rows:auto minmax(0,1fr)!important;min-height:0!important}
+html.app-full .workspace{grid-template-columns:minmax(0,1fr)!important}
+html.app-full .timeframe-bar{box-sizing:border-box;min-height:calc(44px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 52px 0 8px}
+html.app-full .full-exit{display:grid;position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;width:32px;height:32px;place-items:center;border:1px solid #3a4152;border-radius:8px;background:#1b2230ee;color:#e6ebf5;font-size:18px;line-height:1;padding:0;cursor:pointer}
+html[data-theme="light"].app-full .full-exit{background:#fffffff2;color:#222;border-color:#c9d0de}
 </style>
 <script>if(/[?&]pane=2(&|$)/.test(location.search))document.documentElement.classList.add("pane2")</script>
 </head>
@@ -911,6 +927,7 @@ html.pane2 .timeframe-bar::-webkit-scrollbar{display:none}
   <button class="icon-button top-actions-hide" id="languageBtn" title="Ngôn ngữ">VI</button>
 </header>
 <nav class="timeframes timeframe-bar" id="timeframes" aria-label="Tất cả khung thời gian"></nav>
+<button class="full-exit" id="fullExit" type="button" aria-label="Thoát toàn màn hình" title="Thoát toàn màn hình">✕</button>
 <div class="workspace">
   <aside class="left-tools" aria-label="Công cụ vẽ">
     <span class="tool-sep"></span>
@@ -1290,7 +1307,15 @@ document.querySelectorAll(".drawing-toolbar [data-tool]").forEach(b=>b.onclick=(
 document.querySelectorAll(".right-tools [data-panel]").forEach(b=>b.onclick=()=>togglePanel(b.dataset.panel));
 document.getElementById("closePanel").onclick=()=>{document.getElementById("sidePanel").classList.remove("open");document.querySelectorAll(".right-tools .tool").forEach(b=>b.classList.remove("active"));showPanel=false};
 document.getElementById("indicatorsBtn").onclick=()=>openSettings("rsi");
-document.getElementById("fullBtn").onclick=()=>{const el=document.getElementById("chartStage");if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()};
+const isIPadOS=/iPad/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let pseudoFull=false;
+const setFullUI=on=>{document.documentElement.classList.toggle("app-full",on);setTimeout(()=>{try{resize()}catch{}scheduleDraw()},80)};
+const inFull=()=>pseudoFull||!!(document.fullscreenElement||document.webkitFullscreenElement);
+function enterFull(){const el=document.querySelector(".app"),rq=el.requestFullscreen||el.webkitRequestFullscreen;if(isIPadOS||!rq){pseudoFull=true;setFullUI(true);return}const pr=rq.call(el);if(pr&&pr.catch)pr.catch(()=>{pseudoFull=true;setFullUI(true)})}
+function exitFull(){if(pseudoFull){pseudoFull=false;setFullUI(false);return}const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex)ex.call(document)}
+document.getElementById("fullBtn").onclick=()=>inFull()?exitFull():enterFull();
+document.getElementById("fullExit").onclick=exitFull;
+["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{if(!pseudoFull)setFullUI(!!(document.fullscreenElement||document.webkitFullscreenElement))}));
 document.getElementById("themeBtn").title="Cài đặt màu chart";document.getElementById("themeBtn").onclick=()=>openSettings("chart");
 document.getElementById("settingsCancel").onclick=closeSettings;document.getElementById("settingsBackdrop").onclick=e=>{if(e.target.id==="settingsBackdrop")closeSettings()};document.getElementById("settingsSave").onclick=()=>{if(settingsMode==="rsi"){const nums=["rsiLength","emaLen","wmaLen","overboughtLevel","oversoldLevel","extraUpperLevel","extraLowerLevel"];for(const k of ["rsiWidth","emaWidth","wmaWidth"]){const width=Number(document.getElementById(k).value);if(!Number.isFinite(width)||width<.5||width>6){toast("Độ dày mỗi đường RSI/MA phải từ 0.5 đến 6");return}thien[k]=width}for(const k of nums){const v=Number(document.getElementById(k).value),isLevel=k.includes("Level"),max=isLevel?100:300;if(!Number.isFinite(v)||v<=0||v>max){toast("Giá trị Thien RSI không hợp lệ");return}thien[k]=v}thien.enabled=document.getElementById("thienEnabled").checked;for(const k of ["rsi","ema","wma"])rsiColors[k]=document.getElementById(k+"LineColor").value;rsiColors.bg=document.getElementById("rsiBgColor").value;for(const [id,key] of [["overboughtColor","overbought"],["oversoldColor","oversold"],["extraUpperColor","extraUpper"],["extraLowerColor","extraLower"]])rsiColors[key]=document.getElementById(id).value;thien.overStyle=document.getElementById("overStyle").value;thien.extraStyle=document.getElementById("extraStyle").value;thien.zones=document.getElementById("rsiZones").checked;rsiColors.band=document.getElementById("rsiBandColor").value;thien.bandOpacity=Math.max(0,Math.min(100,Number(document.getElementById("rsiBandOpacity").value)||0));document.getElementById("indicatorsBtn").classList.toggle("active",thien.enabled)}else{readChartSettings(id=>document.getElementById(id));applyColors()}settingsKeep=true;persist();closeSettings();scheduleDraw()};
 document.getElementById("addFibLevel").onclick=()=>addFibLevelRow({value:0,color:document.getElementById("drawingColor").value,visible:true,label:true});document.getElementById("drawingSettingsCancel").onclick=closeDrawingSettings;document.getElementById("drawingSettingsBackdrop").onclick=e=>{if(e.target.id==="drawingSettingsBackdrop")closeDrawingSettings()};document.getElementById("drawingSettingsSave").onclick=()=>{revertDrawingPreview();const d=drawings[editingDrawing];if(!d)return closeDrawingSettings();const width=Number(document.getElementById("drawingWidth").value),opacity=Number(document.getElementById("drawingOpacity").value);if(!Number.isFinite(width)||width<1||width>8||!Number.isFinite(opacity)||opacity<5||opacity>90){toast("Thông số đối tượng vẽ không hợp lệ");return}saveDrawingStep();d.name=document.getElementById("drawingName").value.trim()||d.type;d.color=document.getElementById("drawingColor").value;d.width=width;d.opacity=opacity;d.lineStyle=document.getElementById("drawingLineStyle").value;if(d.type==="priceRange"||d.type==="dateRange")d.fillColor=document.getElementById("drawingFill").value;if(d.type==="text"||d.type==="horizontalRay"){const g=id=>document.getElementById(id);if(d.type==="horizontalRay"){d.textColor=g("drawingTextColor").value;d.vAlign=g("drawingVAlign").value;d.hAlign=g("drawingHAlign").value}d.text=g("drawingText").value;d.fontSize=Math.max(8,Math.min(96,Number(g("drawingFontSize").value)||(d.type==="text"?14:12)));d.bold=g("drawingBold").checked;d.italic=g("drawingItalic").checked;d.bgOn=g("drawingBgOn").checked;d.bg=g("drawingBg").value}if(d.type==="fib"){const rows=[...document.querySelectorAll(".fib-level-row")];const levels=rows.map(row=>({value:Number(row.querySelector(".fib-value").value),color:row.querySelector(".fib-color").value,visible:row.querySelector(".fib-visible").checked,label:row.querySelector(".fib-label").checked}));if(levels.some(x=>!Number.isFinite(x.value)||Math.abs(x.value)>1000)){toast("Giá trị mức Fibonacci không hợp lệ");return}d.levels=levels;d.extendLeft=document.getElementById("fibExtendLeft").checked;d.extendRight=document.getElementById("fibExtendRight").checked;d.reverse=document.getElementById("fibReverse").checked;d.showPrices=document.getElementById("fibShowPrices").checked}if(isPosType(d.type))applyPosFields(d);rememberDrawingSettings(d);drawKeep=true;persist();closeDrawingSettings();renderPanel();scheduleDraw()};
@@ -1988,7 +2013,7 @@ setTimeout(centerTf,50);
 
 /* --- fullscreen API doesn't exist on iPhone Safari; hide the dead button --- */
 const de=document.documentElement;
-if(!(de.requestFullscreen||de.webkitRequestFullscreen)||navigator.standalone){const f=$("fullBtn");if(f)f.style.display="none"}
+if(!isIPadOS&&(!(de.requestFullscreen||de.webkitRequestFullscreen)||navigator.standalone)){const f=$("fullBtn");if(f)f.style.display="none"}
 
 /* --- phone-friendly first-run zoom --- */
 try{if(innerWidth<600&&!localStorage.getItem(STATE_KEY)){visibleBars=90;scheduleDraw()}}catch{}
@@ -2193,11 +2218,12 @@ load(false);
 /* drag the drawing toolbar anywhere inside the chart */
 (()=>{const tb=document.querySelector(".drawing-toolbar"),stage=document.getElementById("chartStage");if(!tb||!stage)return;const KEY="thien.toolbarPos"+(PANE2?".p2":"");let st=null,pos=null;try{pos=JSON.parse(localStorage.getItem(KEY))}catch{}
 const place=()=>{if(!pos||!stage.clientWidth)return;const x=Math.max(0,Math.min(stage.clientWidth-tb.offsetWidth,pos.x)),y=Math.max(0,Math.min(stage.clientHeight-tb.offsetHeight,pos.y));Object.assign(tb.style,{left:x+"px",top:y+"px",right:"auto",transform:"none"})};
-tb.addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("button"))return;const a=tb.getBoundingClientRect(),b=stage.getBoundingClientRect();tb.style.width=a.width+"px";st={id:e.pointerId,dx:e.clientX-a.left,dy:e.clientY-a.top,b};tb.setPointerCapture(e.pointerId);tb.classList.add("dragging");e.preventDefault()});
+tb.addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("button")||(e.pointerType!=="mouse"&&!e.target.closest(".draw-grip")))return;const a=tb.getBoundingClientRect(),b=stage.getBoundingClientRect();tb.style.width=a.width+"px";st={id:e.pointerId,dx:e.clientX-a.left,dy:e.clientY-a.top,b};tb.setPointerCapture(e.pointerId);tb.classList.add("dragging");e.preventDefault()});
 tb.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;pos={x:e.clientX-st.b.left-st.dx,y:e.clientY-st.b.top-st.dy};place()});
 const end=()=>{if(!st)return;st=null;tb.classList.remove("dragging");tb.style.width="";place();if(pos)try{localStorage.setItem(KEY,JSON.stringify(pos))}catch{}};
 tb.addEventListener("pointerup",end);tb.addEventListener("pointercancel",end);
 if(window.ResizeObserver)new ResizeObserver(()=>{if(!st)place()}).observe(stage);place()})();
+(()=>{const bar=document.getElementById("timeframes");if(!bar)return;const upd=()=>{bar.classList.toggle("fade-l",bar.scrollLeft>4);bar.classList.toggle("fade-r",bar.scrollLeft+bar.clientWidth<bar.scrollWidth-4)};bar.addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);addEventListener("orientationchange",()=>setTimeout(upd,250));if(window.ResizeObserver)new ResizeObserver(upd).observe(bar);bar.addEventListener("wheel",e=>{if(bar.scrollWidth>bar.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){bar.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});bar.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".tf");if(b)setTimeout(()=>b.scrollIntoView({inline:"nearest",block:"nearest",behavior:"smooth"}),0)});setTimeout(upd,0);setTimeout(upd,400)})();
 </script>
 <script>
 /* mouse clicks must not leave focus on tool buttons (otherwise Esc reveals a focus ring) */
