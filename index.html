@@ -1329,7 +1329,7 @@ function drawCts(w,right,left,plotT,plotB,y,step,offset,start){
  if(!cts.enabled||!candles.length)return;
  const r=ctsCompute();if(!r)return;
  const X=k=>left+(k-start+offset+.5)*step,vis=k=>{const x=X(k);return x>=left-14&&x<=w-right+14};
- ctx.save();ctx.beginPath();ctx.rect(0,plotT,w-right,plotB-plotT);ctx.clip();
+ ctx.save();ctx.beginPath();ctx.rect(0,0,w-right,plotB);ctx.clip();
  if(r.show&&cts.style!=="hidden"){
   ctx.strokeStyle=r.show>0?cts.bullColor:cts.bearColor;ctx.lineWidth=cts.width;ctx.setLineDash(rsiDash(cts.style));ctx.lineCap="butt";
   for(const L of [r.r,r.s]){ctx.beginPath();ctx.moveTo(X(L[0]),y(L[1]));ctx.lineTo(X(L[2]),y(L[3]));ctx.stroke()}
