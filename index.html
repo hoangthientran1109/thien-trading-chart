@@ -1016,7 +1016,7 @@ const assets=[
  {id:"BTCUSD",title:"BTCUSD",description:"Bitcoin / US Dollar",icon:"₿",match:x=>/cryBTCUSD/i.test(x.symbol)||/bitcoin.*(usd|dollar)/i.test(x.name)},
 ];
 let current=assets[0],frameSeconds=900,frameName="15m",sourceSeconds=900,activeFrame=timeframeDefs.find(f=>f.name==="15m"),socket,reconnectTimer,reconnectDelay=1000,requestId=0,candleSubscription=null,candleRequestId=null,olderRequestId=null,olderLoading=false,historyExhausted=false,marketsReady=false,candles=[],hoverIndex=-1,hoverX=0,hoverY=0,drawQueued=false,visibleBars=160,viewOffset=0,priceScaleFactor=1,chartPanY=0,currentTool="crosshair",drawings=[],drawingDefaults={},drawingStart=null,dragMode=null,dragX=0,dragY=0,dragLastX=0,dragLastY=0,dragOffset=0,dragPanY=0,scaleStartY=0,scaleStartFactor=1,drawingsHidden=false,showPanel=false,selectedDrawing=-1,drawingDrag=null,thienCacheKey="",thienCache=null;
-const thien={enabled:true,rsiLength:14,emaLen:9,wmaLen:45,overboughtLevel:70,oversoldLevel:30,extraUpperLevel:80,extraLowerLevel:20,overStyle:"solid",extraStyle:"dashed",zones:true,rsiWidth:1,emaWidth:2,wmaWidth:2};const cts={enabled:true,rsiLength:14,emaLen:9,wmaLen:45,zoneN:5,showLabels:true,showMarks:true,bullColor:"#00e676",bearColor:"#f23645",width:2,style:"solid",manR:null,manS:null,sigR:"",sigS:""};let rsiColors={bg:"#101724",rsi:"#9298a2",ema:"#e7c84e",wma:"#4d89e8",overbought:"#e54861",oversold:"#18b694",extraUpper:"#9a5360",extraLower:"#357566"};let colors={bg:"#0e131d",up:"#18ae8b",down:"#e54861",upBorder:"#18ae8b",downBorder:"#e54861",upWick:"#18ae8b",downWick:"#e54861",theme:"dark",grid:"#8190a3",gridOp:10,gridMode:"both"};let rsiPaneHeight=130,rsiScaleFactor=1,rsiScalePan=0,rsiPan=null,resizeRsiStartY=0,resizeRsiStartHeight=130,settingsMode="rsi",editingDrawing=-1,rsiScaleStartPan=0;let alertHover=null,alertDrag=null,audioCtx=null;let replayPlayMs=700;const RSI_GAP=12;let alerts=JSON.parse(localStorage.getItem("northstar.alerts")||"[]"),replayCutoff=0,replayTimer=null,replayPick=false,pickX=null,pickY=0,pickIdx=-1,pickDown=false,replayAnchorT=null,sim={bal:1000,pos:null,trades:[]},undoStack=[],redoStack=[];
+const thien={enabled:true,rsiLength:14,emaLen:9,wmaLen:45,overboughtLevel:70,oversoldLevel:30,extraUpperLevel:80,extraLowerLevel:20,overStyle:"solid",extraStyle:"dashed",zones:true,rsiWidth:1,emaWidth:2,wmaWidth:2};const cts={enabled:true,rsiLength:14,emaLen:9,wmaLen:45,zoneN:5,showLabels:true,showMarks:true,bullColor:"#00e676",bearColor:"#f23645",width:2,style:"solid",man:{}};let rsiColors={bg:"#101724",rsi:"#9298a2",ema:"#e7c84e",wma:"#4d89e8",overbought:"#e54861",oversold:"#18b694",extraUpper:"#9a5360",extraLower:"#357566"};let colors={bg:"#0e131d",up:"#18ae8b",down:"#e54861",upBorder:"#18ae8b",downBorder:"#e54861",upWick:"#18ae8b",downWick:"#e54861",theme:"dark",grid:"#8190a3",gridOp:10,gridMode:"both"};let rsiPaneHeight=130,rsiScaleFactor=1,rsiScalePan=0,rsiPan=null,resizeRsiStartY=0,resizeRsiStartHeight=130,settingsMode="rsi",editingDrawing=-1,rsiScaleStartPan=0;let alertHover=null,alertDrag=null,audioCtx=null;let replayPlayMs=700;const RSI_GAP=12;let alerts=JSON.parse(localStorage.getItem("northstar.alerts")||"[]"),replayCutoff=0,replayTimer=null,replayPick=false,pickX=null,pickY=0,pickIdx=-1,pickDown=false,replayAnchorT=null,sim={bal:1000,pos:null,trades:[]},undoStack=[],redoStack=[];
 const HISTORY_BATCH_SIZE=1000;
 let currentHistoryCount=HISTORY_BATCH_SIZE;
 const quotes=new Map(),canvas=document.getElementById("chart"),ctx=canvas.getContext("2d"),frameNames=Object.fromEntries(timeframeDefs.map(f=>[f.seconds,f.name]));
@@ -1340,10 +1340,13 @@ function ctsCompute(){
  ctsCache.sig=sig;ctsCache.res=res;return res}
 /* CTS trend lines behave like normal trendlines: drag the whole line, or grab either end and move it freely (left/right = shorter/longer, up/down = price).
    The edit is kept until CTS finds a new line (new swing points); "Đặt lại" in the CTS settings puts both lines back. */
+function ctsManKey(id){if(!cts.man||typeof cts.man!=="object")cts.man={};return current.id+"|"+frameSeconds+"|"+id}
 function ctsLines(r){const out=[];for(const [id,L] of [["R",r.r],["S",r.s]]){if(!L||L[0]==null||L[1]==null||L[2]==null||L[3]==null||!candles[L[0]]||!candles[L[2]])continue;
-  const sig=candles[L[0]].t+"-"+candles[L[2]].t;if(cts["sig"+id]!==sig){cts["sig"+id]=sig;cts["man"+id]=null}
-  const m=cts["man"+id],t0=m?m.t0:candles[L[0]].t,p0=m?m.p0:L[1],t1=m?m.t1:candles[L[2]].t,p1=m?m.p1:L[3];
-  out.push({id,t0,p0,t1,p1,b0:m?barPositionAtTime(t0):L[0],b1:m?barPositionAtTime(t1):L[2]})}
+  const sig=candles[L[0]].t+"-"+candles[L[2]].t,end=candles[L[2]].t,mk=ctsManKey(id);let m=cts.man[mk]||null;
+  /* manual edit survives reloads / timeframe switches; dropped only when CTS finds a NEWER swing point */
+  if(m&&m.sig!==sig&&end>m.end){delete cts.man[mk];m=null}
+  const t0=m?m.t0:candles[L[0]].t,p0=m?m.p0:L[1],t1=m?m.t1:candles[L[2]].t,p1=m?m.p1:L[3];
+  out.push({id,sig,end,t0,p0,t1,p1,b0:m?barPositionAtTime(t0):L[0],b1:m?barPositionAtTime(t1):L[2]})}
  return out}
 function ctsSegs(r,X,y){return ctsLines(r).map(l=>({id:l.id,x0:X(l.b0),y0:y(l.p0),x1:X(l.b1),y1:y(l.p1)}))}
 function ctsPointer(e){const st=drawingXState(),dom=priceDomain(),rc=canvas.getBoundingClientRect(),px=e.clientX-rc.left;let py=e.clientY-rc.top;py=Math.max(0,Math.min(canvas.clientHeight,py));return{b:(px-st.left)/st.step-st.offset-.5+st.start,p:dom.max-(py-dom.top)/dom.height*(dom.max-dom.min)}}
@@ -1359,16 +1362,16 @@ function ctsHit(e){if(!cts.enabled||cts.style==="hidden"||currentTool!=="crossha
 let ctsDrag=null,ctsHover=null;
 window.addEventListener("pointerdown",e=>{if(e.target!==canvas||e.shiftKey||(e.pointerType==="mouse"&&e.button!==0))return;const h=ctsHit(e);if(!h)return;if(newsHit(e)||(typeof simHitLine==="function"&&simHitLine(e)))return;
  const r=ctsCompute(),l=r&&ctsLines(r).find(x=>x.id===h.id);if(!l)return;
- e.preventDefault();e.stopPropagation();cts["man"+h.id]={t0:l.t0,p0:l.p0,t1:l.t1,p1:l.p1};
+ e.preventDefault();e.stopPropagation();cts.man[ctsManKey(h.id)]={sig:l.sig,end:l.end,t0:l.t0,p0:l.p0,t1:l.t1,p1:l.p1};
  ctsDrag={id:h.id,part:h.part,pid:e.pointerId,s:ctsPointer(e),b0:l.b0,p0:l.p0,b1:l.b1,p1:l.p1};try{canvas.setPointerCapture(e.pointerId)}catch{}canvas.style.cursor="move";scheduleDraw()},true);
-window.addEventListener("pointermove",e=>{if(!ctsDrag||e.pointerId!==ctsDrag.pid)return;e.preventDefault();e.stopPropagation();const dom=priceDomain();if(!dom||!(dom.height>0))return;const c=ctsPointer(e),d=ctsDrag,m=cts["man"+d.id];if(!m)return;
+window.addEventListener("pointermove",e=>{if(!ctsDrag||e.pointerId!==ctsDrag.pid)return;e.preventDefault();e.stopPropagation();const dom=priceDomain();if(!dom||!(dom.height>0))return;const c=ctsPointer(e),d=ctsDrag,m=cts.man[ctsManKey(d.id)];if(!m)return;
  if(d.part==="a"){m.t0=timeAtBarPosition(c.b);m.p0=c.p}else if(d.part==="b"){m.t1=timeAtBarPosition(c.b);m.p1=c.p}
  else{const db=c.b-d.s.b,dp=c.p-d.s.p;m.t0=timeAtBarPosition(d.b0+db);m.p0=d.p0+dp;m.t1=timeAtBarPosition(d.b1+db);m.p1=d.p1+dp}
  scheduleDraw()},true);
 const ctsEnd=e=>{if(!ctsDrag||e.pointerId!==ctsDrag.pid)return;e.stopPropagation();try{canvas.releasePointerCapture(e.pointerId)}catch{}ctsDrag=null;canvas.style.cursor="crosshair";persist();scheduleDraw()};
 window.addEventListener("pointerup",ctsEnd,true);window.addEventListener("pointercancel",ctsEnd,true);
 window.addEventListener("pointermove",e=>{if(ctsDrag||e.target!==canvas||e.pointerType==="touch")return;const h=ctsHit(e),was=ctsHover;ctsHover=h;if(h)canvas.style.cursor="move";if((h&&h.id)!==(was&&was.id)||(h&&h.part)!==(was&&was.part))scheduleDraw()});
-{const rb=document.getElementById("ctsResetOff");if(rb)rb.onclick=()=>{cts.manR=null;cts.manS=null;persist();scheduleDraw()}}
+{const rb=document.getElementById("ctsResetOff");if(rb)rb.onclick=()=>{ctsManKey("R");delete cts.man[ctsManKey("R")];delete cts.man[ctsManKey("S")];persist();scheduleDraw()}}
 function drawCts(w,right,left,plotT,plotB,y,step,offset,start){
  if(!cts.enabled||!candles.length)return;
  const r=ctsCompute();if(!r)return;
