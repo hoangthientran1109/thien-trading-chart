@@ -1028,7 +1028,7 @@ const thien={enabled:true,rsiLength:14,emaLen:9,wmaLen:45,overboughtLevel:70,ove
 const HISTORY_BATCH_SIZE=1000;
 let currentHistoryCount=HISTORY_BATCH_SIZE;
 /* ===== live crypto feed (REST history + websocket) ===== */
-const BN={sym:"BTCUSDT",rest:["https://api.binance.com","https://data-api.binance.vision"],ws:["wss://stream.binance.com:9443/stream","wss://data-stream.binance.vision/stream"],iv:{60:["1m",60],300:["5m",300],600:["5m",300],900:["15m",900],1800:["30m",1800],3600:["1h",3600],7200:["2h",7200],14400:["4h",14400],28800:["8h",28800],86400:["1d",86400]}};
+const BN={sym:"BTCUSDT",rest:["https://fapi.binance.com"],ws:["wss://fstream.binance.com/stream"],iv:{60:["1m",60],300:["5m",300],600:["5m",300],900:["15m",900],1800:["30m",1800],3600:["1h",3600],7200:["2h",7200],14400:["4h",14400],28800:["8h",28800],86400:["1d",86400]}};
 var bnWs=null,bnHost=0,bnWsHost=0,bnRetry=1000,bnTimerR=0,bnKline="",bnBackoff=0,bnLastMsg=0,bnId=0,bnLastQ=0,bnPend=null,bnT=0,bnWasDown=false,bnHiddenAt=0;
 function bnIv(){return BN.iv[sourceSeconds]||BN.iv[900]}
 function bnStatus(a,b,c){window.__feedSrc="bn";try{setStatus(a,b,c)}finally{window.__feedSrc=""}}
@@ -1044,7 +1044,7 @@ async function bnGet(path){
   catch(e){if(e.rate)throw e;err=e}}
  throw err||new Error("Không kết nối được nguồn dữ liệu")}
 async function bnHistory(count,endSec){const iv=bnIv(),need=Math.ceil(count*sourceSeconds/iv[1]),chunks=[];let end=endSec==null?null:Math.floor(endSec*1000),got=0;
- while(got<need){const lim=Math.min(1000,need-got),arr=await bnGet("/api/v3/klines?symbol="+BN.sym+"&interval="+iv[0]+"&limit="+lim+(end==null?"":"&endTime="+end));if(!Array.isArray(arr)||!arr.length)break;chunks.unshift(arr);got+=arr.length;end=arr[0][0]-1;if(arr.length<lim)break}
+ while(got<need){const lim=Math.min(1000,need-got),arr=await bnGet("/fapi/v1/klines?symbol="+BN.sym+"&interval="+iv[0]+"&limit="+lim+(end==null?"":"&endTime="+end));if(!Array.isArray(arr)||!arr.length)break;chunks.unshift(arr);got+=arr.length;end=arr[0][0]-1;if(arr.length<lim)break}
  return [].concat(...chunks).map(r=>({epoch:r[0]/1000,open:r[1],high:r[2],low:r[3],close:r[4]}))}
 function bnLoad(){const rid=candleRequestId=++requestId;
  bnHistory(currentHistoryCount,null).then(rows=>{if(rid!==candleRequestId)return;bnFeed({msg_type:"candles",req_id:rid,candles:rows})}).catch(e=>{if(rid!==candleRequestId)return;bnFeed({error:{message:(e&&e.message)||"Lỗi tải dữ liệu"},req_id:rid})})}
@@ -1056,18 +1056,21 @@ function bnTick(p,tms){if(!Number.isFinite(p))return;const now=performance.now()
  if(now-bnLastQ>=100){bnLastQ=now;bnPend=null;updateQuote({symbol:BN.sym,quote:p,epoch:tms/1000})}
  else{bnPend=q;if(!bnT)bnT=setTimeout(()=>{bnT=0;if(bnPend){const x=bnPend;bnPend=null;bnLastQ=performance.now();updateQuote({symbol:BN.sym,quote:x[0],epoch:x[1]/1000})}},100)}}
 async function bnPatch(){if(!candles.length||!current||current.src!=="binance")return;
- try{const arr=await bnGet("/api/v3/klines?symbol="+BN.sym+"&interval="+bnIv()[0]+"&limit=200");if(current.src!=="binance")return;
+ try{const arr=await bnGet("/fapi/v1/klines?symbol="+BN.sym+"&interval="+bnIv()[0]+"&limit=200");if(current.src!=="binance")return;
   arr.forEach(r=>{const s=normalizeCandle({epoch:r[0]/1000,open:r[1],high:r[2],low:r[3],close:r[4]});if(!s)return;const c=aggregateCandles([s])[0];if(c)upsertCandle(c)});scheduleDraw()}catch{}}
 function bnConnect(){clearTimeout(bnTimerR);let w;
  try{w=new WebSocket(BN.ws[bnWsHost%BN.ws.length])}catch{bnTimerR=setTimeout(bnConnect,bnRetry);return}
  bnWs=w;
- w.onopen=()=>{bnRetry=1000;bnLastMsg=Date.now();const p=[BN.sym.toLowerCase()+"@trade"];if(bnKline)p.push(bnKline);w.send(JSON.stringify({method:"SUBSCRIBE",params:p,id:++bnId}));if(bnWasDown){bnWasDown=false;bnPatch()}if(current&&current.src==="binance")bnStatus("Live","var(--green)","Live")};
+ w.onopen=()=>{bnRetry=1000;bnLastMsg=Date.now();const p=[BN.sym.toLowerCase()+"@aggTrade"];if(bnKline)p.push(bnKline);w.send(JSON.stringify({method:"SUBSCRIBE",params:p,id:++bnId}));if(bnWasDown){bnWasDown=false;bnPatch()}if(current&&current.src==="binance")bnStatus("Live","var(--green)","Live")};
  w.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch{return}const d=m.data||m;bnLastMsg=Date.now();
-  if(d.e==="trade")bnTick(Number(d.p),Number(d.T));
+  if(d.e==="aggTrade")bnTick(Number(d.p),Number(d.T));
   else if(d.e==="kline"&&d.k){const k=d.k;bnFeed({msg_type:"ohlc",ohlc:{epoch:k.t/1000,open:k.o,high:k.h,low:k.l,close:k.c,symbol:BN.sym}})}};
  w.onclose=()=>{if(bnWs!==w)return;bnWasDown=true;bnWsHost++;if(current&&current.src==="binance")bnStatus("Reconnecting…","var(--gold)","Reconnecting");bnTimerR=setTimeout(bnConnect,bnRetry);bnRetry=Math.min(bnRetry*2,30000)};
  w.onerror=()=>{try{w.close()}catch{}}}
-function bnInit(){bnConnect();
+async function bnPoll(){if(!current||current.src!=="binance"||Date.now()-bnLastMsg<6000)return;
+ try{const t=await bnGet("/fapi/v1/ticker/price?symbol="+BN.sym);if(t&&t.price)bnTick(Number(t.price),Number(t.time)||Date.now());
+  if(candles.length){const arr=await bnGet("/fapi/v1/klines?symbol="+BN.sym+"&interval="+bnIv()[0]+"&limit=2");if(current.src==="binance")arr.forEach(r=>bnFeed({msg_type:"ohlc",ohlc:{epoch:r[0]/1000,open:r[1],high:r[2],low:r[3],close:r[4],symbol:BN.sym}}))}}catch{}}
+function bnInit(){bnConnect();setInterval(bnPoll,2500);
  setInterval(()=>{if(bnWs&&bnWs.readyState===1&&Date.now()-bnLastMsg>20000){try{bnWs.close()}catch{}}},5000);
  document.addEventListener("visibilitychange",()=>{if(document.hidden){bnHiddenAt=Date.now();return}const away=bnHiddenAt?Date.now()-bnHiddenAt:0;bnHiddenAt=0;if(away<8000)return;
   if(!bnWs||bnWs.readyState>1||Date.now()-bnLastMsg>8000){try{if(bnWs){bnWs.onclose=null;bnWs.close()}}catch{}bnWasDown=true;bnConnect()}else bnPatch()});
