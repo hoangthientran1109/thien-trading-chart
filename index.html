@@ -1568,7 +1568,7 @@ function chooseTimeframe(def){window.__tfSwitch=captureTfAnchor();setFrameDefini
 const TF_FAV_KEY="northstar.tfFav",TF_FAV_DEFAULT=["1m","5m","15m","30m","1h","4h","D","w","1M"],
 TF_SECTIONS=[["Minutes",/m$/],["Hours",/h$/],["Days",/^(D|\d+d|w|\d+w|\d+M)$/]];
 let tfFav=(()=>{try{const v=JSON.parse(localStorage.getItem(TF_FAV_KEY));if(Array.isArray(v))return v.filter(n=>timeframeDefs.some(f=>f.name===n))}catch{}return TF_FAV_DEFAULT.slice()})();
-function tfSaveFav(){try{localStorage.setItem(TF_FAV_KEY,JSON.stringify(tfFav))}catch{}}
+function tfSaveFav(){try{localStorage.setItem(TF_FAV_KEY,JSON.stringify(tfFav))}catch{}if(typeof persist==="function"&&typeof current!=="undefined"&&current)persist()}
 const TF_STAR='<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 let tfPop=null;
 function tfPlacePop(){const btn=document.getElementById("tfMore");if(!tfPop||!btn)return;const r=btn.getBoundingClientRect(),w=tfPop.offsetWidth;tfPop.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";tfPop.style.top=(r.bottom+6)+"px"}
