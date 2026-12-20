@@ -625,6 +625,16 @@ html[data-theme="light"].app-full .full-exit{background:#fffffff2;color:#222;bor
 .tf-cell{position:relative;min-width:0}
 .tf-item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .25s,background .15s}
 .tf-item.holding{transform:scale(.93)}
+.tf-ctx-back{position:fixed;inset:0;z-index:1002;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tf-ctx-item{position:fixed;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid #2c2d30;border-radius:8px;background:#232427;color:#e6e8eb;font-size:13px}
+.tf-ctx-item .tf-star.on{color:#f5a524}
+.tf-ctx-item .tf-star{position:absolute;top:-7px;right:-4px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:#f5a524}
+.tf-ctx-item .tf-star svg{width:16px;height:16px;fill:currentColor;stroke:currentColor;stroke-width:1.4}
+.tf-ctx-menu{position:fixed;display:flex;align-items:center;gap:22px;border:0;border-radius:14px;background:#2a2b2e;color:#f1f2f4;font:500 16px -apple-system,BlinkMacSystemFont,Roboto,sans-serif;padding:14px 18px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer}
+.tf-ctx-menu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;flex:none}
+html[data-theme="light"] .tf-ctx-back{background:rgba(255,255,255,.5)}
+html[data-theme="light"] .tf-ctx-item{background:#fff;border-color:#d5d8de;color:#1b1d21}
+html[data-theme="light"] .tf-ctx-menu{background:#fff;color:#1b1d21;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .tf-cell:hover .tf-star,.tf-star.on{opacity:1}
 .tf-star.on{color:#fff}.tf-star.on svg{fill:currentColor}
 @media (hover:none){.tf-star{opacity:1}}
@@ -1574,6 +1584,20 @@ function tfSaveFav(){try{localStorage.setItem(TF_FAV_KEY,JSON.stringify(tfFav))}
 const TF_STAR='<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 let tfPop=null,tfLongFired=false,tfHold=null;
 function tfToggleFav(n){const i=tfFav.indexOf(n);if(i>=0)tfFav.splice(i,1);else tfFav.push(n);tfSaveFav();return i<0}
+const TF_HOLD_MS=500;let tfCtx=null;
+function tfCloseCtx(){if(tfCtx){tfCtx.remove();tfCtx=null}}
+function tfShowCtx(it){
+ tfCloseCtx();const n=it.dataset.frame,fav=tfFav.includes(n),r=it.getBoundingClientRect();
+ const back=document.createElement("div");back.className="tf-ctx-back";
+ back.innerHTML='<div class="tf-ctx-item" style="left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px">'+n+(fav?'<span class="tf-star on" style="opacity:1">'+TF_STAR+'</span>':'')+'</div><button type="button" class="tf-ctx-menu"><span>'+(fav?"Remove from favorites":"Add to favorites")+'</span>'+TF_STAR+'</button>';
+ document.body.appendChild(back);tfCtx=back;
+ const m=back.querySelector(".tf-ctx-menu"),mw=m.offsetWidth,mh=m.offsetHeight;
+ let top=r.top-mh-10;if(top<8)top=r.bottom+10;
+ m.style.top=top+"px";m.style.left=Math.max(8,Math.min(r.right-mw,innerWidth-mw-8))+"px";
+ m.onclick=e=>{e.stopPropagation();tfToggleFav(n);tfCloseCtx();tfBuildPop();renderTimeframeMenu()};
+ back.addEventListener("pointerdown",e=>{if(!e.target.closest(".tf-ctx-menu")){e.preventDefault();tfCloseCtx()}});
+ back.addEventListener("contextmenu",e=>e.preventDefault())}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")tfCloseCtx()});
 function tfHoldCancel(){if(tfHold){clearTimeout(tfHold.timer);if(tfHold.el)tfHold.el.classList.remove("holding");tfHold=null}}
 function tfPlacePop(){const btn=document.getElementById("tfMore");if(!tfPop||!btn)return;const r=btn.getBoundingClientRect(),w=tfPop.offsetWidth;tfPop.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";tfPop.style.top=(r.bottom+6)+"px"}
 function tfClosePop(){if(tfPop)tfPop.classList.remove("show");const b=document.getElementById("tfMore");if(b)b.classList.remove("open")}
@@ -1586,11 +1610,11 @@ function tfBuildPop(){
    const it=e.target.closest(".tf-item");
    if(it){chooseTimeframe(timeframeDefs.find(f=>f.name===it.dataset.frame));tfClosePop()}});
   tfPop.addEventListener("pointerdown",e=>{tfLongFired=false;const it=e.target.closest(".tf-item");if(!it||e.target.closest(".tf-star"))return;tfHoldCancel();it.classList.add("holding");
-   tfHold={el:it,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{const n=it.dataset.frame;tfHold=null;tfLongFired=true;const on=tfToggleFav(n);tfBuildPop();renderTimeframeMenu();try{navigator.vibrate&&navigator.vibrate(35)}catch{}try{toast(on?"★ Đã thêm "+n+" vào yêu thích":"Đã bỏ "+n+" khỏi yêu thích")}catch{}},2000)}});
+   tfHold={el:it,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{tfHold=null;tfLongFired=true;it.classList.remove("holding");try{navigator.vibrate&&navigator.vibrate(30)}catch{}tfShowCtx(it)},TF_HOLD_MS)}});
   tfPop.addEventListener("pointermove",e=>{if(tfHold&&Math.hypot(e.clientX-tfHold.x,e.clientY-tfHold.y)>10)tfHoldCancel()});
   ["pointerup","pointercancel","pointerleave"].forEach(ev=>tfPop.addEventListener(ev,tfHoldCancel));
   tfPop.addEventListener("contextmenu",e=>{if(e.target.closest(".tf-item"))e.preventDefault()});
-  document.addEventListener("pointerdown",e=>{if(!tfPop.classList.contains("show"))return;if(tfPop.contains(e.target)||e.target.closest("#tfMore"))return;tfClosePop()},true);
+  document.addEventListener("pointerdown",e=>{if(!tfPop.classList.contains("show"))return;if(tfPop.contains(e.target)||e.target.closest("#tfMore")||e.target.closest(".tf-ctx-back"))return;tfClosePop()},true);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")tfClosePop()});
   addEventListener("resize",()=>{if(tfPop.classList.contains("show"))tfPlacePop()});
   const tb=document.getElementById("timeframes");if(tb)tb.addEventListener("scroll",tfClosePop,{passive:true})}
