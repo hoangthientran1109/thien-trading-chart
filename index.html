@@ -1312,16 +1312,16 @@ function drawPositionTool(d,env){
   [[yT,bc.tpBg,bc.tpFg,m.T],[yS,bc.slBg,bc.slFg,m.S],[yE,bc.rrBg,bc.rrFg,m.E]].forEach(([y,c,f,v])=>{ctx.fillStyle=c;ctx.fillRect(bx,y-8,bw,16);ctx.fillStyle=f;ctx.fillText(fmt(v),bx+bw/2,y+.5)});
  }
 }
-/* handles: entry (left, moves whole tool) · width (right edge) · target (top-left corner) · stop (bottom-left corner) */
+/* handles: left edge (resize width) · width (right edge) · target (top-left corner) · stop (bottom-left corner) */
 function posHandles(d){
  if(!d.anchorPoints||d.anchorPoints.length<3)return[];
  const p=d.anchorPoints.map(anchorToCanvas),W=canvas.clientWidth,xl=Math.min(p[0].x,p[1].x),xr=Math.max(p[0].x,p[1].x);
  const a=Math.max(xl,8),b=Math.min(xr,W-68),cx=a<=b?(a+b)/2:(xl+xr)/2;
- return[{x:xl,y:p[0].y,part:"entry",cursor:"move"},{x:xr,y:p[0].y,part:"width",cursor:"ew-resize"},{x:xl,y:p[1].y,part:"target",cursor:"ns-resize"},{x:xl,y:p[2].y,part:"stop",cursor:"ns-resize"}].map(h=>({...h,kind:"pos"}))
+ return[{x:xl,y:p[0].y,part:"left",cursor:"ew-resize"},{x:xr,y:p[0].y,part:"width",cursor:"ew-resize"},{x:xl,y:p[1].y,part:"target",cursor:"ns-resize"},{x:xl,y:p[2].y,part:"stop",cursor:"ns-resize"}].map(h=>({...h,kind:"pos"}))
 }
 function posDragApply(base,part,at,dt,dp,start){
- if(part==="entry")return translateAnchoredDrawing(base,dt,dp);
  const m=JSON.parse(JSON.stringify(base)),a=m.anchorPoints,side=m.type==="shortPos"?-1:1,tick=posTick(),E=a[0].price;
+ if(part==="left"){const rp=barPositionAtTime(base.anchorPoints[1].t),lp=barPositionAtTime(base.anchorPoints[0].t)+(barPositionAtTime(at.t)-barPositionAtTime(start.t)),nt=timeAtBarPosition(Math.min(rp-1,lp));a[0].t=nt;a[2].t=nt;return m}
  if(part==="width"){const lp=barPositionAtTime(a[0].t),rp=barPositionAtTime(base.anchorPoints[1].t)+(barPositionAtTime(at.t)-barPositionAtTime(start.t));a[1].t=timeAtBarPosition(Math.max(lp+1,rp));return m}
  if(part==="target"){const raw=base.anchorPoints[1].price+dp;{const k=Math.max(1,Math.round((raw-E)*side/tick));a[1].price=Number((E+side*k*tick).toFixed(precision(current)+2))}return m}
  if(part==="stop"){const raw=base.anchorPoints[2].price+dp;{const k=Math.max(1,Math.round((E-raw)*side/tick));a[2].price=Number((E-side*k*tick).toFixed(precision(current)+2))}return m}
