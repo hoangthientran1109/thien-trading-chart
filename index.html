@@ -607,6 +607,34 @@ html.app-full .full-exit{display:grid;position:fixed;z-index:60;top:calc(var(--f
 html[data-theme="light"].app-full .full-exit{background:#fffffff2;color:#222;border-color:#c9d0de}
 .sd-mini{height:26px;padding:0 12px;border:1px solid #3a3c40;border-radius:6px;background:#26272b;color:#e8eaee;font-size:12px;font-weight:600;cursor:pointer}
 .sd-mini:hover{background:#2f3035}
+/* --- timeframe favorites dropdown --- */
+.tf-more{position:sticky;left:0;z-index:3;flex:0 0 auto;width:28px;height:27px;border:0;border-radius:4px;background:var(--bar,#121314);color:#abb5c5;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.tf-more:hover,.tf-more.open{background:#252628;color:#fff}
+.tf-more svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.tf-more.open svg{transform:rotate(180deg)}
+.tf-pop{position:fixed;z-index:1000;display:none;width:min(340px,calc(100vw - 16px));max-height:min(78vh,640px);overflow-y:auto;background:#151618;border:1px solid #2c2d30;border-radius:10px;padding:12px 12px 14px;box-shadow:0 12px 36px rgba(0,0,0,.55);color:#e6e8eb}
+.tf-pop.show{display:block}
+.tf-pop h4{margin:0 0 10px;font-size:15px;font-weight:600}
+.tf-pop h5{margin:12px 0 7px;font-size:11px;font-weight:600;letter-spacing:.06em;color:#8b8f96;text-transform:uppercase}
+.tf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tf-item{display:block;width:100%;min-width:0;box-sizing:border-box;position:relative;height:32px;border:1px solid #2c2d30;border-radius:8px;background:none;color:#d6d9de;font-size:13px;cursor:pointer;padding:0}
+.tf-item:hover{background:#232427}
+.tf-item.active{background:#f1d11b;color:#111214;border-color:#f1d11b;font-weight:600}
+.tf-star{position:absolute;top:-7px;right:-4px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:#8b8f96;opacity:0;transition:opacity .1s;cursor:pointer;z-index:1}
+.tf-star svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linejoin:round;filter:drop-shadow(0 0 2px #151618)}
+.tf-cell{position:relative;min-width:0}
+.tf-cell:hover .tf-star,.tf-star.on{opacity:1}
+.tf-star.on{color:#fff}.tf-star.on svg{fill:currentColor}
+@media (hover:none){.tf-star{opacity:1}}
+html[data-theme="light"] .tf-more{background:#f8f8f8;color:#555}
+html[data-theme="light"] .tf-more:hover,html[data-theme="light"] .tf-more.open{background:#e6e8ec;color:#111}
+html[data-theme="light"] .tf-pop{background:#fff;border-color:#d5d8de;color:#1b1d21;box-shadow:0 12px 36px rgba(0,0,0,.18)}
+html[data-theme="light"] .tf-pop h5{color:#7b808a}
+html[data-theme="light"] .tf-item{border-color:#d5d8de;color:#25282d}
+html[data-theme="light"] .tf-item:hover{background:#f0f1f4}
+html[data-theme="light"] .tf-item.active{background:#f1d11b;color:#111;border-color:#f1d11b}
+html[data-theme="light"] .tf-star{color:#8b8f96}html[data-theme="light"] .tf-star.on{color:#e0a800}
+html[data-theme="light"] .tf-star svg{filter:drop-shadow(0 0 2px #fff)}
 /* LIGHT-THEME-START (generated) */
 html[data-theme="light"] .app{background:#e2e6f1}
 html[data-theme="light"] .topbar{background:#dfe4ef;border-bottom:1px solid #bec8da}
@@ -916,34 +944,6 @@ html[data-theme="light"] .toast{background:#131722;color:#ffffff}
 html[data-theme="light"] .settings-backdrop{background:transparent}
 html[data-theme="light"] #replayDate,html[data-theme="light"] #replayDatePick{color-scheme:light}
 /* LIGHT-THEME-END */
-/* --- timeframe favorites dropdown --- */
-.tf-more{position:sticky;left:0;z-index:3;flex:0 0 auto;width:28px;height:27px;border:0;border-radius:4px;background:var(--bar,#121314);color:#abb5c5;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
-.tf-more:hover,.tf-more.open{background:#252628;color:#fff}
-.tf-more svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-.tf-more.open svg{transform:rotate(180deg)}
-.tf-pop{position:fixed;z-index:1000;display:none;width:min(340px,calc(100vw - 16px));max-height:min(78vh,640px);overflow-y:auto;background:#151618;border:1px solid #2c2d30;border-radius:10px;padding:12px 12px 14px;box-shadow:0 12px 36px rgba(0,0,0,.55);color:#e6e8eb}
-.tf-pop.show{display:block}
-.tf-pop h4{margin:0 0 10px;font-size:15px;font-weight:600}
-.tf-pop h5{margin:12px 0 7px;font-size:11px;font-weight:600;letter-spacing:.06em;color:#8b8f96;text-transform:uppercase}
-.tf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.tf-item{position:relative;height:32px;border:1px solid #2c2d30;border-radius:8px;background:none;color:#d6d9de;font-size:13px;cursor:pointer;padding:0}
-.tf-item:hover{background:#232427}
-.tf-item.active{background:#f1d11b;color:#111214;border-color:#f1d11b;font-weight:600}
-.tf-star{position:absolute;top:-7px;right:-4px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:#8b8f96;opacity:0;transition:opacity .1s;cursor:pointer;z-index:1}
-.tf-star svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linejoin:round;filter:drop-shadow(0 0 2px #151618)}
-.tf-cell{position:relative}
-.tf-cell:hover .tf-star,.tf-star.on{opacity:1}
-.tf-star.on{color:#fff}.tf-star.on svg{fill:currentColor}
-@media (hover:none){.tf-star{opacity:1}}
-html[data-theme="light"] .tf-more{background:#f8f8f8;color:#555}
-html[data-theme="light"] .tf-more:hover,html[data-theme="light"] .tf-more.open{background:#e6e8ec;color:#111}
-html[data-theme="light"] .tf-pop{background:#fff;border-color:#d5d8de;color:#1b1d21;box-shadow:0 12px 36px rgba(0,0,0,.18)}
-html[data-theme="light"] .tf-pop h5{color:#7b808a}
-html[data-theme="light"] .tf-item{border-color:#d5d8de;color:#25282d}
-html[data-theme="light"] .tf-item:hover{background:#f0f1f4}
-html[data-theme="light"] .tf-item.active{background:#f1d11b;color:#111;border-color:#f1d11b}
-html[data-theme="light"] .tf-star{color:#8b8f96}html[data-theme="light"] .tf-star.on{color:#e0a800}
-html[data-theme="light"] .tf-star svg{filter:drop-shadow(0 0 2px #fff)}
 </style>
 <script>if(/[?&]pane=2(&|$)/.test(location.search))document.documentElement.classList.add("pane2")</script>
 <style id="splitUi">
