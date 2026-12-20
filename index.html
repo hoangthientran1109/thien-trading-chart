@@ -916,6 +916,34 @@ html[data-theme="light"] .toast{background:#131722;color:#ffffff}
 html[data-theme="light"] .settings-backdrop{background:transparent}
 html[data-theme="light"] #replayDate,html[data-theme="light"] #replayDatePick{color-scheme:light}
 /* LIGHT-THEME-END */
+/* --- timeframe favorites dropdown --- */
+.tf-more{position:sticky;left:0;z-index:3;flex:0 0 auto;width:28px;height:27px;border:0;border-radius:4px;background:var(--bar,#121314);color:#abb5c5;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.tf-more:hover,.tf-more.open{background:#252628;color:#fff}
+.tf-more svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.tf-more.open svg{transform:rotate(180deg)}
+.tf-pop{position:fixed;z-index:1000;display:none;width:min(340px,calc(100vw - 16px));max-height:min(78vh,640px);overflow-y:auto;background:#151618;border:1px solid #2c2d30;border-radius:10px;padding:12px 12px 14px;box-shadow:0 12px 36px rgba(0,0,0,.55);color:#e6e8eb}
+.tf-pop.show{display:block}
+.tf-pop h4{margin:0 0 10px;font-size:15px;font-weight:600}
+.tf-pop h5{margin:12px 0 7px;font-size:11px;font-weight:600;letter-spacing:.06em;color:#8b8f96;text-transform:uppercase}
+.tf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tf-item{position:relative;height:32px;border:1px solid #2c2d30;border-radius:8px;background:none;color:#d6d9de;font-size:13px;cursor:pointer;padding:0}
+.tf-item:hover{background:#232427}
+.tf-item.active{background:#f1d11b;color:#111214;border-color:#f1d11b;font-weight:600}
+.tf-star{position:absolute;top:-7px;right:-4px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:#8b8f96;opacity:0;transition:opacity .1s;cursor:pointer;z-index:1}
+.tf-star svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linejoin:round;filter:drop-shadow(0 0 2px #151618)}
+.tf-cell{position:relative}
+.tf-cell:hover .tf-star,.tf-star.on{opacity:1}
+.tf-star.on{color:#fff}.tf-star.on svg{fill:currentColor}
+@media (hover:none){.tf-star{opacity:1}}
+html[data-theme="light"] .tf-more{background:#f8f8f8;color:#555}
+html[data-theme="light"] .tf-more:hover,html[data-theme="light"] .tf-more.open{background:#e6e8ec;color:#111}
+html[data-theme="light"] .tf-pop{background:#fff;border-color:#d5d8de;color:#1b1d21;box-shadow:0 12px 36px rgba(0,0,0,.18)}
+html[data-theme="light"] .tf-pop h5{color:#7b808a}
+html[data-theme="light"] .tf-item{border-color:#d5d8de;color:#25282d}
+html[data-theme="light"] .tf-item:hover{background:#f0f1f4}
+html[data-theme="light"] .tf-item.active{background:#f1d11b;color:#111;border-color:#f1d11b}
+html[data-theme="light"] .tf-star{color:#8b8f96}html[data-theme="light"] .tf-star.on{color:#e0a800}
+html[data-theme="light"] .tf-star svg{filter:drop-shadow(0 0 2px #fff)}
 </style>
 <script>if(/[?&]pane=2(&|$)/.test(location.search))document.documentElement.classList.add("pane2")</script>
 <style id="splitUi">
@@ -1515,7 +1543,31 @@ function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)retur
 drawReplayPick(w,h);}
 document.getElementById("symbolSelect").onchange=e=>chooseAsset(assets.find(a=>a.id===e.target.value));
 function chooseTimeframe(def){window.__tfSwitch=captureTfAnchor();setFrameDefinition(def);document.querySelectorAll("#timeframes .tf").forEach(b=>b.classList.toggle("active",b.dataset.frame===frameName));document.getElementById("chartTitle").innerHTML=current.title;if(replayOpen()&&replayAnchorT!=null&&replayCutoff>0){replayStop();replayCoverMode="exit"}else replayCutoff=0;persist();window.__keepView=false;requestCandles()}
-function renderTimeframeMenu(){const menu=document.getElementById("timeframes");menu.innerHTML=timeframeDefs.map(f=>'<button type="button" class="tf" data-frame="'+f.name+'">'+f.name+'</button>').join("");menu.querySelectorAll("button").forEach(b=>{b.onclick=()=>chooseTimeframe(timeframeDefs.find(f=>f.name===b.dataset.frame));b.classList.toggle("active",b.dataset.frame===frameName)})}
+const TF_FAV_KEY="northstar.tfFav",TF_FAV_DEFAULT=["1m","5m","15m","30m","1h","4h","D","w","1M"],
+TF_SECTIONS=[["Minutes",/m$/],["Hours",/h$/],["Days",/^(D|\d+d|w|\d+w|\d+M)$/]];
+let tfFav=(()=>{try{const v=JSON.parse(localStorage.getItem(TF_FAV_KEY));if(Array.isArray(v))return v.filter(n=>timeframeDefs.some(f=>f.name===n))}catch{}return TF_FAV_DEFAULT.slice()})();
+function tfSaveFav(){try{localStorage.setItem(TF_FAV_KEY,JSON.stringify(tfFav))}catch{}}
+const TF_STAR='<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
+let tfPop=null;
+function tfPlacePop(){const btn=document.getElementById("tfMore");if(!tfPop||!btn)return;const r=btn.getBoundingClientRect(),w=tfPop.offsetWidth;tfPop.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";tfPop.style.top=(r.bottom+6)+"px"}
+function tfClosePop(){if(tfPop)tfPop.classList.remove("show");const b=document.getElementById("tfMore");if(b)b.classList.remove("open")}
+function tfBuildPop(){
+ if(!tfPop){tfPop=document.createElement("div");tfPop.className="tf-pop";document.body.appendChild(tfPop);
+  tfPop.addEventListener("click",e=>{
+   const st=e.target.closest(".tf-star");
+   if(st){e.stopPropagation();const n=st.dataset.frame,i=tfFav.indexOf(n);if(i>=0)tfFav.splice(i,1);else tfFav.push(n);tfSaveFav();tfBuildPop();renderTimeframeMenu();return}
+   const it=e.target.closest(".tf-item");
+   if(it){chooseTimeframe(timeframeDefs.find(f=>f.name===it.dataset.frame));tfClosePop()}});
+  document.addEventListener("pointerdown",e=>{if(!tfPop.classList.contains("show"))return;if(tfPop.contains(e.target)||e.target.closest("#tfMore"))return;tfClosePop()},true);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")tfClosePop()});
+  addEventListener("resize",()=>{if(tfPop.classList.contains("show"))tfPlacePop()});
+  const tb=document.getElementById("timeframes");if(tb)tb.addEventListener("scroll",tfClosePop,{passive:true})}
+ tfPop.innerHTML='<h4>Chart interval</h4>'+TF_SECTIONS.map(([t,re])=>{const list=timeframeDefs.filter(f=>re.test(f.name));if(!list.length)return"";
+  return'<h5>'+t+'</h5><div class="tf-grid">'+list.map(f=>'<div class="tf-cell"><button type="button" class="tf-item'+(f.name===frameName?' active':'')+'" data-frame="'+f.name+'">'+f.name+'</button><span class="tf-star'+(tfFav.includes(f.name)?' on':'')+'" data-frame="'+f.name+'" title="Hiện trên thanh khung thời gian">'+TF_STAR+'</span></div>').join("")+'</div>'}).join("")}
+function renderTimeframeMenu(){const menu=document.getElementById("timeframes");
+ menu.innerHTML='<button type="button" class="tf-more" id="tfMore" title="Tất cả khung thời gian" aria-label="Tất cả khung thời gian"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'+timeframeDefs.filter(f=>tfFav.includes(f.name)).map(f=>'<button type="button" class="tf" data-frame="'+f.name+'">'+f.name+'</button>').join("");
+ menu.querySelectorAll(".tf").forEach(b=>{b.onclick=()=>chooseTimeframe(timeframeDefs.find(f=>f.name===b.dataset.frame));b.classList.toggle("active",b.dataset.frame===frameName)});
+ document.getElementById("tfMore").onclick=e=>{e.stopPropagation();tfBuildPop();const open=!tfPop.classList.contains("show");if(open){tfPop.classList.add("show");tfPlacePop();e.currentTarget.classList.add("open")}else tfClosePop()}}
 
 document.querySelectorAll(".drawing-toolbar [data-tool]").forEach(b=>b.onclick=()=>{if(drawingStart){drawingStart=null;drawings=drawings.filter(d=>!d.preview);scheduleDraw()}selectedDrawing=-1;document.querySelector(".drawing-toolbar .draw-tool.active")?.classList.remove("active");b.classList.add("active");currentTool=b.dataset.tool});window.addEventListener("keydown",e=>{if(e.key==="Escape"&&(drawingStart||currentTool!=="crosshair")&&!(e.target instanceof HTMLElement&&e.target.closest("textarea,input"))){drawingStart=null;drawings=drawings.filter(d=>!d.preview);currentTool="crosshair";document.querySelectorAll(".drawing-toolbar [data-tool]").forEach(b=>b.classList.toggle("active",b.dataset.tool==="crosshair"));scheduleDraw();return}const target=e.target,editing=target instanceof HTMLElement&&(target.isContentEditable||target.closest("input,textarea,select,[contenteditable=true]"));if(editing)return;const modalOpen=document.getElementById("drawingSettingsBackdrop").classList.contains("open"),settingsOpen=document.getElementById("settingsBackdrop").classList.contains("open");if(!modalOpen&&!settingsOpen&&selectedDrawing>=0&&drawings[selectedDrawing]){if(e.key==="Escape"){selectedDrawing=-1;scheduleDraw();return}if(e.key.startsWith("Arrow")&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&Array.isArray(drawings[selectedDrawing].anchorPoints)&&drawings[selectedDrawing].anchorPoints.length){e.preventDefault();moveDrawingByKey(drawings[selectedDrawing],e.key,e.shiftKey?5:1);return}}if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="z"&&!modalOpen&&!settingsOpen){e.preventDefault();document.getElementById(e.shiftKey?"redoBtn":"undoBtn").click();return}if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="y"&&!modalOpen&&!settingsOpen){e.preventDefault();document.getElementById("redoBtn").click();return}if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!modalOpen&&!settingsOpen){const tool={c:"crosshair",b:"brush",t:"trend",h:"horizontalRay",v:"verticalLine",r:"rectangle",f:"fib",p:"priceRange",d:"dateRange",x:"text"}[e.key.toLowerCase()];if(tool){e.preventDefault();document.querySelector('.drawing-toolbar [data-tool="'+tool+'"]')?.click();return}}if((e.key==="Delete"||e.key==="Backspace")&&!modalOpen&&!settingsOpen&&selectedDrawing>=0){e.preventDefault();if(!drawings[selectedDrawing]){selectedDrawing=-1;return}saveDrawingStep();drawings.splice(selectedDrawing,1);selectedDrawing=-1;persist();scheduleDraw()}});
 document.querySelectorAll(".right-tools [data-panel]").forEach(b=>b.onclick=()=>togglePanel(b.dataset.panel));
