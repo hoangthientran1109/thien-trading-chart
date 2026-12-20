@@ -999,7 +999,7 @@ html[data-theme="light"] #replayDate,html[data-theme="light"] #replayDatePick{co
       <button class="draw-tool" data-tool="trend" title="Trendline · T" aria-label="Trendline · T"><svg viewBox="0 0 28 28"><circle cx="6" cy="22" r="2"/><circle cx="22" cy="6" r="2"/><path d="M7.4 20.6 20.6 7.4"/></svg></button>
       <button class="draw-tool" data-tool="horizontalRay" title="Horizontal ray · H" aria-label="Horizontal ray · H"><svg viewBox="0 0 28 28"><circle cx="6" cy="14" r="2"/><path d="M8 14h16"/></svg></button>
       <button class="draw-tool" data-tool="verticalLine" title="Vertical line · V" aria-label="Vertical line · V"><svg viewBox="0 0 28 28"><path d="M14 4v8M14 16v8"/><circle cx="14" cy="14" r="2"/></svg></button>
-      <button class="draw-tool" data-tool="rectangle" title="Rectangle · R" aria-label="Rectangle · R"><svg viewBox="0 0 28 28"><path d="M7.5 8.5h13v11h-13z"/><circle cx="7.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="20.5" cy="19.5" r="1.6" fill="currentColor"/></svg></button>
+      <button class="draw-tool" data-tool="rectangle" title="Rectangle · R" aria-label="Rectangle · R"><svg viewBox="0 0 28 28"><path d="M7 7h14v14H7z"/><circle cx="7" cy="7" r="2" fill="#101010"/><circle cx="21" cy="7" r="2" fill="#101010"/><circle cx="21" cy="21" r="2" fill="#101010"/><circle cx="7" cy="21" r="2" fill="#101010"/></svg></button>
       <button class="draw-tool" data-tool="fib" title="Fibonacci retracement · F" aria-label="Fibonacci retracement · F"><svg viewBox="0 0 28 28"><path d="M5 6h18M5 11h18M5 17h18M5 22h18" stroke-width=".9"/><circle cx="8" cy="22" r="1.8" fill="#101010"/><circle cx="20" cy="6" r="1.8" fill="#101010"/><path d="M9.3 20.7 18.7 7.3"/></svg></button>
       <button class="draw-tool" data-tool="longPos" title="Long position (vị thế mua)" aria-label="Long position"><svg viewBox="0 0 28 28"><rect x="6" y="6.5" width="16" height="8" rx="1"/><rect x="6" y="14.5" width="16" height="7" rx="1"/><path d="M6 14.5h16"/><path d="M14 12V8.9M12.3 10.5 14 8.8l1.7 1.7"/></svg></button>
       <button class="draw-tool" data-tool="shortPos" title="Short position (vị thế bán)" aria-label="Short position"><svg viewBox="0 0 28 28"><rect x="6" y="6.5" width="16" height="7" rx="1"/><rect x="6" y="13.5" width="16" height="8" rx="1"/><path d="M6 13.5h16"/><path d="M14 16v3.1M12.3 17.5 14 19.2l1.7-1.7"/></svg></button>
@@ -1312,12 +1312,12 @@ function drawPositionTool(d,env){
   [[yT,bc.tpBg,bc.tpFg,m.T],[yS,bc.slBg,bc.slFg,m.S],[yE,bc.rrBg,bc.rrFg,m.E]].forEach(([y,c,f,v])=>{ctx.fillStyle=c;ctx.fillRect(bx,y-8,bw,16);ctx.fillStyle=f;ctx.fillText(fmt(v),bx+bw/2,y+.5)});
  }
 }
-/* handles: entry (left, moves whole tool) · width (right edge) · target (top) · stop (bottom) */
+/* handles: entry (left, moves whole tool) · width (right edge) · target (top-left corner) · stop (bottom-left corner) */
 function posHandles(d){
  if(!d.anchorPoints||d.anchorPoints.length<3)return[];
  const p=d.anchorPoints.map(anchorToCanvas),W=canvas.clientWidth,xl=Math.min(p[0].x,p[1].x),xr=Math.max(p[0].x,p[1].x);
  const a=Math.max(xl,8),b=Math.min(xr,W-68),cx=a<=b?(a+b)/2:(xl+xr)/2;
- return[{x:xl,y:p[0].y,part:"entry",cursor:"move"},{x:xr,y:p[0].y,part:"width",cursor:"ew-resize"},{x:cx,y:p[1].y,part:"target",cursor:"ns-resize"},{x:cx,y:p[2].y,part:"stop",cursor:"ns-resize"}].map(h=>({...h,kind:"pos"}))
+ return[{x:xl,y:p[0].y,part:"entry",cursor:"move"},{x:xr,y:p[0].y,part:"width",cursor:"ew-resize"},{x:xl,y:p[1].y,part:"target",cursor:"ns-resize"},{x:xl,y:p[2].y,part:"stop",cursor:"ns-resize"}].map(h=>({...h,kind:"pos"}))
 }
 function posDragApply(base,part,at,dt,dp,start){
  if(part==="entry")return translateAnchoredDrawing(base,dt,dp);
