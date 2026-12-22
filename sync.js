@@ -27,7 +27,7 @@ function buildPayload() {
   return JSON.stringify({
     v: 1,
     drawings: drawings.filter(d => !d.preview).map(cleanDrawing),
-    drawingDefaults, thien, colors, rsiColors, alerts, cts, vwap, tfFav
+    drawingDefaults, thien, colors, rsiColors, alerts, cts, vwap, ema1, ema2, adx, tfFav
   });
 }
 const localHasData = () => (drawings || []).some(d => !d.preview) || (alerts || []).length > 0;
@@ -111,7 +111,7 @@ function renderModal() {
     : status === "syncing" ? '<div class="sync-msg">Đang đồng bộ…</div>'
     : '<div class="sync-msg ok">' + (lastSyncAt ? "Đã đồng bộ lúc " + fmtTime(lastSyncAt) : "Đã kết nối") + '</div>';
   body.innerHTML = '<h3>Đồng bộ đám mây</h3><p>Đang đăng nhập:<br><span class="sync-email">' + esc(user.email || "") + '</span></p>' +
-    '<p>Được đồng bộ: bản vẽ, cảnh báo giá, cài đặt Thien RSI, CTS, VWAP, màu sắc và danh sách khung thời gian yêu thích. Mã/khung giờ đang xem và mức zoom thì mỗi máy giữ riêng.</p>' + line +
+    '<p>Được đồng bộ: bản vẽ, cảnh báo giá, cài đặt Thien RSI, CTS, EMA, VWAP, ADX, màu sắc và danh sách khung thời gian yêu thích. Mã/khung giờ đang xem và mức zoom thì mỗi máy giữ riêng.</p>' + line +
     '<div class="sync-row"><button id="syncNow" class="primary" type="button">Đồng bộ ngay</button><button id="syncOut" type="button">Đăng xuất</button></div>';
   $("syncNow").onclick = () => reconcile(true);
   $("syncOut").onclick = async () => { try { await sdk.signOut(auth); } catch (e) { setStatus("error", errText(e)); } };
@@ -131,13 +131,16 @@ function applyRemote(d) {
     Object.assign(thien, s.thien || {}); Object.assign(colors, s.colors || {}); Object.assign(rsiColors, s.rsiColors || {});
     if (s.cts && typeof s.cts === "object") Object.assign(cts, s.cts);
     if (s.vwap && typeof s.vwap === "object") { Object.assign(vwap, s.vwap); if (vwap.anchor !== "W") vwap.anchor = "D"; }
+    if (s.ema1 && typeof s.ema1 === "object") Object.assign(ema1, s.ema1);
+    if (s.ema2 && typeof s.ema2 === "object") Object.assign(ema2, s.ema2);
+    if (s.adx && typeof s.adx === "object") Object.assign(adx, s.adx);
     if (Array.isArray(s.tfFav)) { tfFav = s.tfFav.filter(n => timeframeDefs.some(f => f.name === n)); try { tfSaveFav(); renderTimeframeMenu(); } catch {} }
     if (Array.isArray(s.alerts)) alerts = s.alerts;
     selectedDrawing = -1;
     applyColors();
     $("indicatorsBtn").classList.toggle("active", thien.enabled);
     $("ctsBtn").classList.toggle("active", cts.enabled !== false);
-    $("vwapBtn").classList.toggle("active", vwap.enabled !== false);
+    updateIndBtns();
     persist(); saveAlerts();
     try { renderPanel(); } catch {}
     scheduleDraw();
