@@ -2696,7 +2696,7 @@ document.querySelectorAll(".drawing-toolbar,.left-tools").forEach(el=>el.addEven
 const ORIGIN=location.origin==="null"?"*":location.origin,SPLIT_KEY="northstar.split",isPhone=()=>matchMedia("(max-width:600px),(hover:none) and (pointer:coarse)").matches;
 const frameEl=()=>document.getElementById("splitFrame");
 const peerWin=()=>PANE2?(window.parent!==window?window.parent:null):(frameEl()?frameEl().contentWindow:null);
-const CMD=["candleType","indicatorsBtn","ctsBtn","undoBtn","redoBtn","goLiveBtn","themeBtn","zoomIn","magnetBtn","lockBtn","hideDrawings","clearDrawings"];
+const CMD=["candleType","indicatorsBtn","ctsBtn","emaBtn","adxBtn","undoBtn","redoBtn","goLiveBtn","themeBtn","zoomIn","magnetBtn","lockBtn","hideDrawings","clearDrawings"];
 const uiState=()=>Object.fromEntries(CMD.map(id=>{const b=document.getElementById(id);return[id,b?[b.className,!!b.disabled]:null]}));
 const putUi=u=>CMD.forEach(id=>{const b=document.getElementById(id);if(b&&u[id]){b.className=u[id][0];b.disabled=u[id][1]}});
 const post=m=>{const w=peerWin();if(!w)return;try{w.postMessage(Object.assign({ns:1},m),ORIGIN)}catch{}};
@@ -2720,7 +2720,7 @@ window.addEventListener("message",e=>{
   if(d.type==="focus"&&!PANE2){setActive(2);return}
   if(d.type==="ui"&&!PANE2){peerUi=d.ui;if(activePane===2)putUi(peerUi);return}
   if(d.type==="ui?"&&PANE2){sendUi(true);return}
-  if(d.type==="cmd"&&PANE2){if(CMD.includes(d.id)){const b=document.getElementById(d.id);if(b){b.click();setTimeout(()=>sendUi(),0)}}return}
+  if(d.type==="cmd"&&PANE2){if(CMD.includes(d.id)){const b=document.getElementById(d.id);if(b){if(d.toggle&&typeof toggleInd==="function")toggleInd(d.id);else b.click();setTimeout(()=>sendUi(),0)}}return}
   if(d.type==="frame"&&!PANE2){peerSec=Number(d.sec)||peerSec;lastReplay="";scheduleDraw();return}
   if(d.type==="replay"&&PANE2){
     const was=window.__rpFeed;
@@ -2752,7 +2752,9 @@ if(!PANE2){
   document.addEventListener("click",e=>{
     if(activePane!==2||!frameEl())return;
     const b=e.target.closest&&e.target.closest(CMD.map(id=>"#"+id).join(","));if(!b)return;
-    e.preventDefault();e.stopImmediatePropagation();post({type:"cmd",id:b.id});
+    const tg=!!e.target.closest(".ind-tog");
+    e.preventDefault();e.stopImmediatePropagation();post({type:"cmd",id:b.id,toggle:tg});
+    if(!tg){const m=document.getElementById("indMenu");if(m){m.classList.remove("show");const ib=document.getElementById("indMenuBtn");if(ib)ib.classList.remove("open")}}
   },true);
   ["chartStage","timeframes"].forEach(id=>document.getElementById(id).addEventListener("pointerdown",()=>setActive(1),true));
 }
