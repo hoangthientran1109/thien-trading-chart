@@ -301,8 +301,8 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .topbar::-webkit-scrollbar,.timeframe-bar::-webkit-scrollbar,.left-tools::-webkit-scrollbar{display:none}
 
 @media(max-width:920px){
-  .app{min-height:0;grid-template-rows:calc(48px + env(safe-area-inset-top)) 44px minmax(0,1fr) calc(24px + env(safe-area-inset-bottom)) auto}
-  .topbar{height:auto;padding-top:env(safe-area-inset-top);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:2px;padding-left:6px;padding-right:6px}
+  .app{min-height:0;grid-template-rows:calc(48px + var(--sat)) 44px minmax(0,1fr) calc(24px + env(safe-area-inset-bottom)) auto}
+  .topbar{height:auto;padding-top:var(--sat);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:2px;padding-left:6px;padding-right:6px}
   .topbar>*{flex:0 0 auto}
   .topbar .top-spacer{flex:1 0 0;min-width:0}
   .brand{display:none}
@@ -372,7 +372,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 }
 /* iPhone landscape: very little height, so compact everything */
 @media(max-height:500px) and (max-width:1000px){
-  .app{grid-template-rows:calc(40px + env(safe-area-inset-top)) 38px minmax(0,1fr) 0 auto}
+  .app{grid-template-rows:calc(40px + var(--sat)) 38px minmax(0,1fr) 0 auto}
   .footer{display:none}
   .app{padding-bottom:env(safe-area-inset-bottom)}
   .icon-button,.top-button{height:34px}
@@ -399,7 +399,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .lot-info b{font-weight:600}.lot-warn{color:#f0a63a}
 
 /* lot-size calculator = popup, same look as the settings dialogs */
-.lot-backdrop{position:fixed;inset:0;z-index:600;display:none;align-items:center;justify-content:center;background:#0000003d;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px)}
+.lot-backdrop{position:fixed;inset:0;z-index:600;display:none;align-items:center;justify-content:center;background:#0000003d;padding:calc(var(--sat) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px)}
 .lot-backdrop:has(#sidePanel.open){display:flex}
 #sidePanel.lot-mode{position:relative;right:auto;left:auto;top:auto;bottom:auto;flex:none;width:min(360px,calc(100vw - 16px));height:auto;max-height:calc(100dvh - 16px);overflow:hidden;background:#1b1c1f;border:1px solid #3a3c40;border-radius:10px;box-shadow:0 12px 40px #000c;z-index:auto}
 #sidePanel.lot-mode.open{display:flex;flex-direction:column}
@@ -415,7 +415,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 #sidePanel.lot-mode .lot-result input{height:42px;border-color:#6e611a;background:#211f10;color:#f4d827;font-size:20px;font-weight:600}
 #sidePanel.lot-mode .lot-info{border-top-color:#2d2e32;color:#aab0ba}
 /* on phones keep the popup in the upper part so the keyboard never covers a field and nothing has to move */
-@media(max-width:600px){.lot-backdrop{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 56px)}}
+@media(max-width:600px){.lot-backdrop{align-items:flex-start;padding-top:calc(var(--sat) + 56px)}}
 
 /* ===== Long/Short position tool + scrollable drawing toolbar ===== */
 .drawing-toolbar{overscroll-behavior-x:contain;touch-action:pan-x}
@@ -450,7 +450,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .replay-dock #replayLabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
 .replay-dock #replayClose{margin-left:auto;font-size:19px}
 @media(max-width:920px) and (min-height:501px){
-  .app:has(.replay-dock.open){grid-template-rows:calc(48px + env(safe-area-inset-top)) 44px minmax(0,1fr) 24px auto}
+  .app:has(.replay-dock.open){grid-template-rows:calc(48px + var(--sat)) 44px minmax(0,1fr) 24px auto}
   .app:has(.replay-dock.open) .footer{padding-bottom:0}
   .replay-dock{padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:5px}
   .replay-dock button{height:36px;min-width:38px}.replay-dock select{height:36px;font-size:16px}
@@ -697,6 +697,9 @@ html[data-theme="light"] .tab-add{color:#5b616b}html[data-theme="light"] .tab-ad
 html[data-theme="light"] .tab-menu{background:#fff;border-color:#d5d8de;box-shadow:0 14px 40px rgba(0,0,0,.18)}
 html[data-theme="light"] .tab-menu button{color:#1b1d21}html[data-theme="light"] .tab-menu button:hover{background:#f0f1f4}
 html[data-theme="light"] .tab-frame{background:#fff}
+:root{--sat:env(safe-area-inset-top,0px)}
+/* chart nằm trong iframe (tab / chart 2) không tự chừa tai thỏ nữa: trang ngoài đã chừa rồi */
+html.intab,html.pane2{--sat:0px}
 /* LIGHT-THEME-START (generated) */
 html[data-theme="light"] .app{background:#e2e6f1}
 html[data-theme="light"] .topbar{background:#dfe4ef;border-bottom:1px solid #bec8da}
@@ -2501,7 +2504,10 @@ addEventListener("orientationchange",()=>setTimeout(rz,250));
 /* --- keep the active timeframe visible in the scrolling bar --- */
 const tfBar=$("timeframes");
 const centerTf=()=>{const a=tfBar.querySelector(".tf.active");if(a)tfBar.scrollLeft=a.offsetLeft-(tfBar.clientWidth-a.offsetWidth)/2};
-new MutationObserver(centerTf).observe(tfBar,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+let tfUser=0;["pointerdown","touchstart","wheel"].forEach(ev=>tfBar.addEventListener(ev,()=>{tfUser=Date.now()},{passive:true}));
+tfBar.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".tf"))tfUser=0},true);
+/* chỉ căn giữa khi bar được vẽ lại hoặc khung đang chọn đổi, và không giật lại khi người dùng đang vuốt (kể cả đà trượt) */
+new MutationObserver(recs=>{if(Date.now()-tfUser<1500)return;if(recs.some(r=>r.type==="childList"||(r.attributeName==="class"&&r.target.classList&&r.target.classList.contains("tf"))))centerTf()}).observe(tfBar,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
 setTimeout(centerTf,50);
 
 /* --- fullscreen API doesn't exist on iPhone Safari; hide the dead button --- */
@@ -2878,12 +2884,12 @@ const list=bar.querySelector("#tabList"),addBtn=bar.querySelector("#tabAdd"),fra
 const menu=document.createElement("div");menu.className="tab-menu";document.body.appendChild(menu);
 const mainTitle=()=>{try{return current.id+" "+frameName}catch{return"Chart"}};
 const titleOf=t=>t.id==="0"?mainTitle():(t.title||"Chart");
-function render(){
+function render(scroll){
   list.innerHTML="";
   st.list.forEach(t=>{const el=document.createElement("div");el.className="tab"+(t.id===st.active?" active":"");el.dataset.id=t.id;
     el.innerHTML='<span class="tab-t"></span>'+(t.id==="0"?"":'<button class="tab-x" type="button" title="Đóng tab" aria-label="Đóng tab">×</button>');
     el.querySelector(".tab-t").textContent=titleOf(t);list.appendChild(el)});
-  const a=list.querySelector(".tab.active");if(a&&a.scrollIntoView)a.scrollIntoView({block:"nearest",inline:"nearest"})}
+  if(scroll){const a=list.querySelector(".tab.active");if(a&&a.scrollIntoView)a.scrollIntoView({block:"nearest",inline:"nearest"})}}
 function ensureFrame(id){
   if(frames[id])return frames[id];
   const f=document.createElement("iframe");f.className="tab-frame";f.title="Tab "+id;f.setAttribute("allow","fullscreen");
@@ -2893,7 +2899,7 @@ function activate(id){
   Object.entries(frames).forEach(([k,f])=>f.classList.toggle("show",k===id));
   if(id!=="0"){const f=ensureFrame(id);f.classList.add("show");setTimeout(()=>{try{f.contentWindow.focus()}catch{}},50)}
   else{try{window.focus();if(typeof scheduleDraw==="function")scheduleDraw()}catch{}}
-  render()}
+  render(true)}
 function seedState(sym){
   let base={};try{if(typeof persist==="function")persist();base=JSON.parse(localStorage.getItem("northstar.state")||"{}")}catch{}
   const seed={symbol:sym,frameSeconds:base.frameSeconds||900};
