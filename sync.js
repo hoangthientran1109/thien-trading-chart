@@ -1,4 +1,6 @@
 /* Thien Trading · đồng bộ bản vẽ / cảnh báo / cài đặt RSI qua Firebase (Auth email+mật khẩu + Firestore) */
+/* Chỉ chart chính đồng bộ cloud. Các tab tài sản (?tab=) và chart 2 (?pane=2) chạy trong iframe và có dữ liệu riêng nên không đẩy lên cloud. */
+if (!/[?&](tab|pane)=/.test(location.search)) (() => {
 const CFG = window.THIEN_FIREBASE || {};
 const FB_VER = "12.11.0";
 const configured = !!(CFG.apiKey && CFG.projectId && CFG.authDomain);
@@ -246,3 +248,4 @@ async function init() {
   addEventListener("online", () => { if (user) reconcile(); });
 }
 init();
+})();
