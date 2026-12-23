@@ -29,7 +29,7 @@ function buildPayload() {
   return JSON.stringify({
     v: 1,
     drawings: drawings.filter(d => !d.preview).map(cleanDrawing),
-    drawingDefaults, thien, colors, rsiColors, alerts, cts, vwap, ema1, ema2, adx, tfFav
+    drawingDefaults, thien, colors, rsiColors, alerts, cts, vwap, ema1, ema2, base1, base2, adx, tfFav
   });
 }
 const localHasData = () => (drawings || []).some(d => !d.preview) || (alerts || []).length > 0;
@@ -135,6 +135,8 @@ function applyRemote(d) {
     if (s.vwap && typeof s.vwap === "object") { Object.assign(vwap, s.vwap); if (vwap.anchor !== "W") vwap.anchor = "D"; }
     if (s.ema1 && typeof s.ema1 === "object") Object.assign(ema1, s.ema1);
     if (s.ema2 && typeof s.ema2 === "object") Object.assign(ema2, s.ema2);
+    if (s.base1 && typeof s.base1 === "object") Object.assign(base1, s.base1);
+    if (s.base2 && typeof s.base2 === "object") Object.assign(base2, s.base2);
     if (s.adx && typeof s.adx === "object") Object.assign(adx, s.adx);
     if (Array.isArray(s.tfFav)) { tfFav = s.tfFav.filter(n => timeframeDefs.some(f => f.name === n)); try { tfSaveFav(); renderTimeframeMenu(); } catch {} }
     if (Array.isArray(s.alerts)) alerts = s.alerts;
