@@ -29,7 +29,8 @@ function buildPayload() {
   return JSON.stringify({
     v: 1,
     drawings: drawings.filter(d => !d.preview).map(cleanDrawing),
-    drawingDefaults, thien, colors, rsiColors, alerts, cts, vwap, ema1, ema2, base1, base2, adx, tfFav
+    drawingDefaults, thien, colors, rsiColors, alerts, cts, vwap, ema1, ema2, base1, base2, adx, tfFav,
+    tabs: (window.nsTabsApi ? window.nsTabsApi.snapshot() : undefined)
   });
 }
 const localHasData = () => (drawings || []).some(d => !d.preview) || (alerts || []).length > 0;
@@ -113,7 +114,7 @@ function renderModal() {
     : status === "syncing" ? '<div class="sync-msg">Đang đồng bộ…</div>'
     : '<div class="sync-msg ok">' + (lastSyncAt ? "Đã đồng bộ lúc " + fmtTime(lastSyncAt) : "Đã kết nối") + '</div>';
   body.innerHTML = '<h3>Đồng bộ đám mây</h3><p>Đang đăng nhập:<br><span class="sync-email">' + esc(user.email || "") + '</span></p>' +
-    '<p>Được đồng bộ: bản vẽ, cảnh báo giá, cài đặt Thien RSI, CTS, EMA, VWAP, ADX, màu sắc và danh sách khung thời gian yêu thích. Mã/khung giờ đang xem và mức zoom thì mỗi máy giữ riêng.</p>' + line +
+    '<p>Được đồng bộ: bản vẽ, cảnh báo giá, cài đặt Thien RSI, CTS, EMA, VWAP, ADX, màu sắc và danh sách khung thời gian yêu thích và các tab tài sản (tên, thứ tự, nét vẽ, chỉ báo, cảnh báo của từng tab). Mã/khung giờ đang xem ở mỗi tab và mức zoom thì mỗi máy giữ riêng.</p>' + line +
     '<div class="sync-row"><button id="syncNow" class="primary" type="button">Đồng bộ ngay</button><button id="syncOut" type="button">Đăng xuất</button></div>';
   $("syncNow").onclick = () => reconcile(true);
   $("syncOut").onclick = async () => { try { await sdk.signOut(auth); } catch (e) { setStatus("error", errText(e)); } };
@@ -141,6 +142,7 @@ function applyRemote(d) {
     if (Array.isArray(s.tfFav)) { tfFav = s.tfFav.filter(n => timeframeDefs.some(f => f.name === n)); try { tfSaveFav(); renderTimeframeMenu(); } catch {} }
     if (Array.isArray(s.alerts)) alerts = s.alerts;
     selectedDrawing = -1;
+    if (s.tabs && window.nsTabsApi) { try { window.nsTabsApi.apply(s.tabs); } catch (e) { console.warn("tabs apply failed", e); } }
     applyColors();
     $("indicatorsBtn").classList.toggle("active", thien.enabled);
     $("ctsBtn").classList.toggle("active", cts.enabled !== false);
@@ -236,6 +238,8 @@ async function init() {
     window[name] = function (...a) { const r = f.apply(this, a); noteLocalChange(); return r; };
   }
   lastSig = buildPayload();
+  addEventListener("ns-tabs", () => noteLocalChange());
+  setInterval(() => { if (user && docRef && !applying) noteLocalChange(); }, 3000);
   if (!configured) return;
   try {
     const base = "https://www.gstatic.com/firebasejs/" + FB_VER + "/";
