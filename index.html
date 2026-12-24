@@ -682,6 +682,9 @@ html.app-full body.has-tabs .app{height:100dvh;margin-top:0}
 .tab .tab-x:hover{background:#ffffff22;opacity:1}
 .tab-add{flex:0 0 auto;width:28px;height:28px;margin:0 0 1px 4px;border:0;border-radius:6px;background:transparent;color:#9aa0aa;font-size:20px;line-height:1;cursor:pointer}
 .tab-add:hover{background:#202226;color:#fff}
+.tab-shield{position:fixed;inset:0;z-index:1000;display:none;background:transparent}
+.tab-shield.show{display:block}
+.tab-menu:focus{outline:none}
 .tab-menu{position:fixed;z-index:1001;display:none;min-width:150px;padding:6px;background:#1a1c20;border:1px solid #33363d;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
 .tab-menu.show{display:block}
 .tab-menu .tm-h{padding:4px 8px 6px;font:600 11px -apple-system,BlinkMacSystemFont,Roboto,sans-serif;color:#7c828c;text-transform:uppercase;letter-spacing:.04em}
@@ -717,6 +720,7 @@ html.intab,html.pane2{--sat:0px}
 .tab{position:relative;gap:7px;padding:0 8px 0 12px}
 .tab-dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
 .tab-dir{font-style:normal;font-size:9px;flex:none;line-height:1}
+.tab-dir:empty{display:none}
 .tab-dir.up{color:#2ecc9a}.tab-dir.down{color:#f6465d}
 .tab-rename{width:118px;height:20px;border:1px solid #f1d11b;border-radius:4px;background:#0f1013;color:#fff;font:600 12px -apple-system,BlinkMacSystemFont,Roboto,sans-serif;padding:0 6px;outline:none}
 .tab.dragging{z-index:6;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.5);transition:none;cursor:grabbing}
@@ -1521,7 +1525,7 @@ function drawObjectList(list,env){const {w,right,left,plotT,plotB,step,offset,st
  else if(d.type==="text"){drawTextObject(d,x1,y1)} else {ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}ctx.restore()})}
 function thienSeries(){const last=candles[candles.length-1],key=[current.id,frameSeconds,candles.length,last?.t,last?.c,thien.rsiLength,thien.emaLen,thien.wmaLen].join(":");if(key!==thienCacheKey){const rs=rsi(candles.map(c=>c.c),thien.rsiLength);thienCache={rs,ema:ema(rs,thien.emaLen),wma:wma(rs,thien.wmaLen)};thienCacheKey=key}return thienCache}
 let bqLast={id:"",p:NaN,cls:""};
-function updateBrandQuote(){if(!current||!candles.length||(window.__rpFeed&&!window.__rpDrawing))return;const rc=candles[Math.max(0,candles.length-1-(replayCutoff||0))],price=replayCutoff?rc.c:(quotes.get(current.id)?.price??candles[candles.length-1].c);if(!Number.isFinite(price))return;if(bqLast.id!==current.id){bqLast={id:current.id,p:price,cls:rc.c>=rc.o?"up":"down"}}else if(price!==bqLast.p){bqLast.cls=price>bqLast.p?"up":"down";bqLast.p=price}const t=current.id+" "+fmt(price)+" "+(bqLast.cls==="up"?"▲":"▼");if(document.title!==t)document.title=t}
+function updateBrandQuote(){if(!current||!candles.length||(window.__rpFeed&&!window.__rpDrawing))return;const rc=candles[Math.max(0,candles.length-1-(replayCutoff||0))],price=replayCutoff?rc.c:(quotes.get(current.id)?.price??candles[candles.length-1].c);if(!Number.isFinite(price))return;if(bqLast.id!==current.id){bqLast={id:current.id,p:price,cls:rc.c>=rc.o?"up":"down"}}else if(price!==bqLast.p){bqLast.cls=price>bqLast.p?"up":"down";bqLast.p=price}const t=current.id+" "+fmt(price)+" "+(bqLast.cls==="up"?"▲":"▼");window.__bq=t;if(NS_TAB&&window.parent!==window&&window.__bqSent!==t&&Date.now()-(window.__bqAt||0)>200){window.__bqSent=t;window.__bqAt=Date.now();try{parent.postMessage({ns:2,type:"qt",tab:NS_TAB,title:t},"*")}catch{}}if(!window.__tabTitle&&document.title!==t)document.title=t}
 /* ===== CTS V3 (cấu trúc sóng): RSI + EMA/WMA cross -> vùng giá quanh RSI cực trị -> trendline kháng cự/hỗ trợ ===== */
 const ctsCache={sig:"",res:null};
 function readCts($,strict){const num=(id,min,max)=>{const v=Number($(id).value);return Number.isFinite(v)&&v>=min&&v<=max?v:null};const r=num("ctsRsiLength",1,200),e=num("ctsEmaLen",1,200),wl=num("ctsWmaLen",1,300),zn=num("ctsZone",0,100),wd=num("ctsWidth",.5,6);if(strict&&(r==null||e==null||wl==null||zn==null||wd==null)){toast("Giá trị CTS không hợp lệ");return false}if(r!=null)cts.rsiLength=r;if(e!=null)cts.emaLen=e;if(wl!=null)cts.wmaLen=wl;if(zn!=null)cts.zoneN=Math.round(zn);if(wd!=null)cts.width=wd;cts.enabled=$("ctsEnabled").checked;cts.bullColor=$("ctsBullColor").value;cts.bearColor=$("ctsBearColor").value;cts.style=$("ctsStyle").value;document.getElementById("ctsBtn").classList.toggle("active",cts.enabled);return true}
@@ -1643,7 +1647,7 @@ function jmaVals(slot,o){const n=candles.length-replayCutoff;if(n<1)return null;
 function drawEma(w,right,left,plotT,plotB,y,step,offset,start){
  if(!candles.length)return;const n=candles.length-replayCutoff;const lo=Math.max(0,Math.floor(start-offset-1)),hi=Math.min(n-1,Math.ceil(start-offset+(w-right-left)/step+1));if(hi<lo)return;
  for(const [slot,o,kind] of [["e1",ema1,"ema"],["e2",ema2,"ema"],["b1",base1,"jma"],["b2",base2,"jma"]]){if(o.show===false)continue;const arr=kind==="jma"?jmaVals(slot,o):emaVals(slot,Math.max(1,Math.round(o.len)));if(!arr)continue;
-  ctx.save();ctx.beginPath();ctx.rect(0,plotT,w-right,plotB-plotT);ctx.clip();ctx.strokeStyle=o.color;ctx.lineWidth=o.width;ctx.setLineDash(rsiDash(o.style));ctx.lineJoin="round";ctx.beginPath();let on=false;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,w-right,plotB);ctx.clip();ctx.strokeStyle=o.color;ctx.lineWidth=o.width;ctx.setLineDash(rsiDash(o.style));ctx.lineJoin="round";ctx.beginPath();let on=false;
   for(let k=lo;k<=hi;k++){const v=arr[k];if(!Number.isFinite(v)){on=false;continue}const px=left+(k-start+offset+.5)*step,py=y(v);if(on)ctx.lineTo(px,py);else{ctx.moveTo(px,py);on=true}}
   ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;ctx.restore()}}
 function drawIndLegend(left,plotT){
@@ -1651,7 +1655,7 @@ function drawIndLegend(left,plotT){
  if(base1.show!==false)items.push(["Baseline "+Math.round(base1.len),base1.color]);if(base2.show!==false)items.push(["Slow Baseline "+Math.round(base2.len),base2.color]);
  if(vwap.enabled!==false&&candles.length&&vwapCompute())items.push(["VWAP "+vwap.anchor,vwap.color]);
  if(!items.length)return;ctx.save();ctx.font="600 11px -apple-system,BlinkMacSystemFont,Trebuchet MS,Roboto,Ubuntu,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";
- items.forEach((it,i)=>{const y0=plotT+16+i*15;ctx.fillStyle=it[1];ctx.beginPath();ctx.arc(left+11,y0,3.5,0,Math.PI*2);ctx.fill();ctx.fillText(it[0],left+20,y0)});ctx.restore()}
+ items.forEach((it,i)=>{const y0=13+i*15;ctx.fillStyle=it[1];ctx.beginPath();ctx.arc(left+11,y0,3.5,0,Math.PI*2);ctx.fill();ctx.fillText(it[0],left+20,y0)});ctx.restore()}
 /* ===== ADX (Average Directional Index, Wilder / RMA như TradingView) ===== */
 const ADX_PANE_H=110,adxCache={sig:"",res:null};
 function inRsiY(y){if(!thien.enabled)return false;const h=canvas.clientHeight,rh=Math.min(rsiPaneHeight,Math.max(70,(h-78-24)*.65)),pb=h-24-rh-adxH();return y>=pb&&y<pb+rh}
@@ -1700,7 +1704,7 @@ function vwapCompute(){
 function drawVwap(w,right,left,plotT,plotB,y,step,offset,start){
  if(vwap.enabled===false||!candles.length)return;const r=vwapCompute();if(!r)return;
  const lo=Math.max(0,Math.floor(start-offset-1)),hi=Math.min(r.n-1,Math.ceil(start-offset+(w-right-left)/step+1));if(hi<lo)return;
- ctx.save();ctx.beginPath();ctx.rect(0,plotT,w-right,plotB-plotT);ctx.clip();
+ ctx.save();ctx.beginPath();ctx.rect(0,0,w-right,plotB);ctx.clip();
  ctx.strokeStyle=vwap.color;ctx.lineWidth=vwap.width;ctx.setLineDash(rsiDash(vwap.style));ctx.lineJoin="round";ctx.beginPath();
  for(let k=lo;k<=hi;k++){const v=r.vals[k];if(!Number.isFinite(v))continue;const px=left+(k-start+offset+.5)*step,py=y(v);if(k>lo&&r.sess[k]===r.sess[k-1])ctx.lineTo(px,py);else ctx.moveTo(px,py)}
  ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;ctx.restore()}
@@ -1790,6 +1794,7 @@ function tfBuildPop(){
   const tb=document.getElementById("timeframes");if(tb)tb.addEventListener("scroll",tfClosePop,{passive:true})}
  const sc=tfPop.scrollTop;tfPop.innerHTML='<h4>Chart interval</h4>'+TF_SECTIONS.map(([t,re])=>{const list=timeframeDefs.filter(f=>re.test(f.name));if(!list.length)return"";
   return'<h5>'+t+'</h5><div class="tf-grid">'+list.map(f=>'<div class="tf-cell"><button type="button" class="tf-item'+(f.name===frameName?' active':'')+'" data-frame="'+f.name+'">'+f.name+'</button><span class="tf-star'+(tfFav.includes(f.name)?' on':'')+'" data-frame="'+f.name+'" title="Hiện trên thanh khung thời gian">'+TF_STAR+'</span></div>').join("")+'</div>'}).join("");tfPop.scrollTop=sc}
+addEventListener("storage",e=>{if(e.key!==TF_FAV_KEY)return;try{const v=JSON.parse(e.newValue);if(!Array.isArray(v))return;tfFav=v.filter(n=>timeframeDefs.some(f=>f.name===n));renderTimeframeMenu();if(tfPop&&tfPop.classList.contains("show"))tfBuildPop();if(!NS_TAB&&typeof persist==="function"&&typeof current!=="undefined"&&current)persist()}catch{}});
 function renderTimeframeMenu(){const menu=document.getElementById("timeframes");
  menu.innerHTML='<button type="button" class="tf-more" id="tfMore" title="Tất cả khung thời gian" aria-label="Tất cả khung thời gian"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'+timeframeDefs.filter(f=>tfFav.includes(f.name)).map(f=>'<button type="button" class="tf" data-frame="'+f.name+'">'+f.name+'</button>').join("");
  menu.querySelectorAll(".tf").forEach(b=>{b.onclick=()=>chooseTimeframe(timeframeDefs.find(f=>f.name===b.dataset.frame));b.classList.toggle("active",b.dataset.frame===frameName)});
@@ -2098,9 +2103,12 @@ function pnlCardCanvas(t){const W=1080,H=1350,c=document.createElement("canvas")
  const num=(win?"+":"−")+Math.abs(t.pnl).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
  let size=176;g.font="600 "+size+"px "+F;while(g.measureText(num).width>W-144&&size>60){size-=4;g.font="600 "+size+"px "+F}
  text(num,72,668,size,tone,600);
- text("Entry price",72,840,38,"#9aa4b2");text(price(t.entry),72,912,60,"#ffffff",600);
- text("Exit price",72,1014,38,"#9aa4b2");text(price(t.exit),72,1086,60,"#ffffff",600);
- drawMoneyBag(g,780,1000,1.08);
+ const tz=(()=>{const o=-new Date().getTimezoneOffset()/60;return"UTC"+(o>=0?"+":"−")+Math.abs(o)})(),
+  tm=v=>Number.isFinite(v)?new Date(v*1000).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).replace(",",""):"—";
+ text("Entry price",72,840,38,"#9aa4b2");text(price(t.entry),72,912,60,"#ffffff",600);text("Opened  "+tm(t.t0),72,964,34,"#7d8794");
+ text("Exit price",72,1058,38,"#9aa4b2");text(price(t.exit),72,1130,60,"#ffffff",600);text("Closed  "+tm(t.t1),72,1182,34,"#7d8794");
+ text("Times in "+tz,72,1268,28,"#5f6875");
+ drawMoneyBag(g,780,1040,1.08);
  return c}
 async function openPnlCard(){const t=sim.trades[sim.trades.length-1];if(!t)return;replayStop();
  try{await Promise.all([document.fonts.load("500 40px -apple-system,BlinkMacSystemFont,Trebuchet MS,Roboto,Ubuntu,sans-serif"),document.fonts.load("600 40px -apple-system,BlinkMacSystemFont,Trebuchet MS,Roboto,Ubuntu,sans-serif")])}catch{}
@@ -2940,7 +2948,7 @@ setActive(1);
 const TABS_KEY="northstar.tabs",STATE_BASE=["northstar.state","northstar.alerts","northstar.alertLog","northstar.split"],
  COLORS={XAUUSD:"#f5c518",BTCUSD:"#ff9800",US100:"#29b6f6"},DEVKEYS=["frameSeconds","visibleBars","chartPanY","priceScaleFactor","rsiScaleFactor","rsiScalePan"];
 /* xanh/đỏ: giá hiện tại so với giá mở cửa của ngày (UTC); khung ≥ 1 ngày thì so với nến hiện tại */
-const dirOf=()=>{try{const n=candles.length-replayCutoff;if(n<1)return"";const last=candles[n-1];let ref=last.o;if(frameSeconds<86400){const d0=Math.floor(last.t/86400)*86400;for(let i=n-1;i>=0&&candles[i].t>=d0;i--)ref=candles[i].o}return last.c>=ref?"up":"down"}catch{return""}};
+const dirOf=()=>{try{return bqLast&&bqLast.id===current.id?bqLast.cls:""}catch{return""}};
 if(NS_TAB&&!PANE2&&window.parent!==window){   /* đang chạy BÊN TRONG một tab: báo tiêu đề + chiều tăng/giảm cho thanh tab */
   let last="";setInterval(()=>{try{const m={ns:2,tab:NS_TAB,title:current.id+" "+frameName,sym:current.id,dir:dirOf()},k=m.title+"|"+m.dir;if(k!==last){last=k;parent.postMessage(m,"*")}}catch{}},800);return}
 if(PANE2)return;
@@ -2952,8 +2960,12 @@ const bar=document.createElement("div");bar.className="tabbar";bar.id="tabBar";
 bar.innerHTML='<div class="tab-list" id="tabList"></div><button class="tab-add" id="tabAdd" type="button" title="Mở tab tài sản mới">+</button>';
 document.body.insertBefore(bar,document.querySelector(".app"));document.body.classList.add("has-tabs");
 const list=bar.querySelector("#tabList"),addBtn=bar.querySelector("#tabAdd"),frames={};
-const menu=document.createElement("div");menu.className="tab-menu";document.body.appendChild(menu);
-let mainDir="",renaming=false,drag=null,suppress=false,lastClick=0;
+const menu=document.createElement("div");menu.className="tab-menu";menu.tabIndex=-1;document.body.appendChild(menu);
+const shield=document.createElement("div");shield.className="tab-shield";document.body.insertBefore(shield,menu);
+shield.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();menu.classList.remove("show");menu.dataset.kind="";setTimeout(()=>shield.classList.remove("show"),350)});
+shield.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();shield.classList.remove("show")});
+shield.addEventListener("contextmenu",e=>{e.preventDefault();menu.classList.remove("show");menu.dataset.kind="";shield.classList.remove("show")});
+let mainDir="",renaming=false,drag=null,suppress=false,lastClick=0;const qt={};
 const softRender=()=>{const w=700-(Date.now()-lastClick);if(w>0)setTimeout(()=>render(),w);else render()};
 const mainTitle=()=>{try{return current.id+" "+frameName}catch{return"Chart"}};
 const titleOf=t=>t.id==="0"?mainTitle():(t.title||"Chart");
@@ -2964,15 +2976,17 @@ function render(scroll){
   st.list.forEach(t=>{const el=document.createElement("div");el.className="tab"+(t.id===st.active?" active":"");el.dataset.id=t.id;
     el.innerHTML='<i class="tab-dot"></i><span class="tab-t"></span><i class="tab-dir"></i>'+(t.id==="0"?"":'<button class="tab-x" type="button" title="Đóng tab" aria-label="Đóng tab">×</button>');
     el.querySelector(".tab-dot").style.background=COLORS[symOf(t)]||"#8e939c";
-    const dir=t.id==="0"?mainDir:t.dir,d=el.querySelector(".tab-dir");if(dir){d.textContent=dir==="up"?"▲":"▼";d.className="tab-dir "+dir}else d.remove();
+    const dir=t.id==="0"?mainDir:t.dir,d=el.querySelector(".tab-dir");d.className="tab-dir"+(dir?" "+dir:"");d.textContent=dir==="up"?"▲":dir==="down"?"▼":"";
     el.querySelector(".tab-t").textContent=t.name||titleOf(t);list.appendChild(el)});
   if(scroll){const a=list.querySelector(".tab.active");if(a&&a.scrollIntoView)a.scrollIntoView({block:"nearest",inline:"nearest"})}}
+function updateDirs(){st.list.forEach(t=>{const el=list.querySelector('.tab[data-id="'+t.id+'"]');if(!el)return;const d=el.querySelector(".tab-dir"),dir=t.id==="0"?mainDir:t.dir;if(!d)return;d.className="tab-dir"+(dir?" "+dir:"");d.textContent=dir==="up"?"▲":dir==="down"?"▼":""})}
 function ensureFrame(id){
   if(frames[id])return frames[id];
   const f=document.createElement("iframe");f.className="tab-frame";f.title="Tab "+id;f.setAttribute("allow","fullscreen");
   f.src=location.pathname+"?tab="+id;f.addEventListener("load",()=>{try{window.__barsPush&&window.__barsPush()}catch{}});document.body.appendChild(f);frames[id]=f;return f}
 function activate(id,light){
   if(!st.list.some(t=>t.id===id))id="0";st.active=id;save();
+  if(id==="0"){window.__tabTitle=false;if(window.__bq)document.title=window.__bq}else{window.__tabTitle=true;document.title=qt[id]||titleOf(st.list.find(t=>t.id===id)||{id})}
   Object.entries(frames).forEach(([k,f])=>f.classList.toggle("show",k===id));
   if(id!=="0"){const f=ensureFrame(id);f.classList.add("show");setTimeout(()=>{if(!renaming){try{f.contentWindow.focus()}catch{}}},50)}
   else{try{window.focus();if(typeof scheduleDraw==="function")scheduleDraw()}catch{}}
@@ -3010,8 +3024,8 @@ function startRename(id){
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")commit(true);else if(e.key==="Escape")commit(false);e.stopPropagation()});
   inp.addEventListener("blur",()=>commit(true));["pointerdown","click","dblclick"].forEach(ev=>inp.addEventListener(ev,e=>e.stopPropagation()))}
 /* --- menu: + (tab mới) và chuột phải / giữ lâu (đổi tên, nhân đôi, đóng) --- */
-function closeMenu(){menu.classList.remove("show");menu.dataset.kind=""}
-function placeMenu(r){menu.style.top=(r.bottom+6)+"px";menu.style.left=Math.max(8,Math.min(r.left,innerWidth-menu.offsetWidth-8))+"px"}
+function closeMenu(){menu.classList.remove("show");menu.dataset.kind="";shield.classList.remove("show")}
+function placeMenu(r){menu.style.top=(r.bottom+6)+"px";menu.style.left=Math.max(8,Math.min(r.left,innerWidth-menu.offsetWidth-8))+"px";shield.classList.add("show");try{window.focus();menu.focus({preventScroll:true})}catch{}}
 addBtn.addEventListener("click",e=>{
   e.stopPropagation();if(menu.classList.contains("show")&&menu.dataset.kind==="new"){closeMenu();return}
   const ids=(typeof assets!=="undefined"?assets.map(a=>a.id):["XAUUSD"]);
@@ -3064,10 +3078,12 @@ list.addEventListener("touchmove",e=>{if(drag&&drag.active)e.preventDefault()},{
 window.addEventListener("message",e=>{
   const d=e.data;if(!d||d.ns!==2||!d.tab)return;
   const f=frames[d.tab];if(!f||e.source!==f.contentWindow)return;
+  if(d.type==="qt"){qt[d.tab]=d.title;if(st.active===d.tab)document.title=d.title;const tq=st.list.find(x=>x.id===d.tab);if(tq){const nd=d.title.endsWith("▲")?"up":d.title.endsWith("▼")?"down":tq.dir;if(nd!==tq.dir){tq.dir=nd;updateDirs()}}return}
   const t=st.list.find(x=>x.id===d.tab);if(!t)return;let ch=false;
-  if(t.title!==d.title){t.title=String(d.title).slice(0,40);ch=true}if(d.sym&&t.sym!==d.sym){t.sym=d.sym;ch=true}if((t.dir||"")!==(d.dir||"")){t.dir=d.dir||"";ch=true}
+  if(t.title!==d.title){t.title=String(d.title).slice(0,40);ch=true}if(d.sym&&t.sym!==d.sym){t.sym=d.sym;ch=true}if(d.dir&&(t.dir||"")!==d.dir){t.dir=d.dir;updateDirs()}
   if(ch){save();softRender()}});
-let lastMain="";setInterval(()=>{const m=mainTitle(),dd=dirOf();if(m!==lastMain||dd!==mainDir){lastMain=m;mainDir=dd;softRender()}},1000);
+let lastMain="";setInterval(()=>{const m=mainTitle();if(m!==lastMain){lastMain=m;softRender()}},1000);
+setInterval(()=>{const dd=dirOf();if(dd!==mainDir){mainDir=dd;updateDirs()}},400);
 /* --- API cho sync.js: đồng bộ danh sách tab + dữ liệu từng tab giữa các thiết bị --- */
 const readJson=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}};
 window.nsTabsApi={
