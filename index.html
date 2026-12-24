@@ -1054,7 +1054,7 @@ html[data-theme="light"] #replayDate,html[data-theme="light"] #replayDatePick{co
 #replayMenu{display:none;position:fixed;z-index:1000;min-width:160px;padding:4px;border-radius:8px;background:#1b1d22;border:1px solid #363a45;box-shadow:0 8px 24px #0008}
 #replayMenu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:6px;background:none;color:#e6e8ee;cursor:pointer;font-size:13px}
 #replayMenu button:hover{background:#ffffff1a}
-.chart-stage.pane-active::after{content:"";position:absolute;inset:0;border:2px solid #f5d000;pointer-events:none;z-index:40}
+.chart-stage.pane-active::after{content:"";position:absolute;inset:0;border:2px solid #f5d000;pointer-events:none;z-index:24}
 .workspace>.split-frame.pane-active{border:2px solid #f5d000!important}
 </style>
 </head>
@@ -1160,7 +1160,7 @@ const thien={enabled:true,rsiLength:14,emaLen:9,wmaLen:45,overboughtLevel:70,ove
 const HISTORY_BATCH_SIZE=1000;
 let currentHistoryCount=HISTORY_BATCH_SIZE;
 /* ===== live crypto feed (REST history + websocket) ===== */
-const BN={sym:"BTCUSDT",rest:["https://fapi.binance.com"],ws:["wss://fstream.binance.com/stream"],iv:{60:["1m",60],300:["5m",300],600:["5m",300],900:["15m",900],1800:["30m",1800],3600:["1h",3600],7200:["2h",7200],14400:["4h",14400],28800:["8h",28800],86400:["1d",86400]}};
+const BN={sym:"BTCUSDT",rest:["https://fapi.binance.com"],ws:["wss://fstream.binance.com/market/stream"],iv:{60:["1m",60],300:["5m",300],600:["5m",300],900:["15m",900],1800:["30m",1800],3600:["1h",3600],7200:["2h",7200],14400:["4h",14400],28800:["8h",28800],86400:["1d",86400]}};
 var bnWs=null,bnHost=0,bnWsHost=0,bnRetry=1000,bnTimerR=0,bnKline="",bnBackoff=0,bnLastMsg=0,bnId=0,bnLastQ=0,bnPend=null,bnT=0,bnWasDown=false,bnHiddenAt=0;
 function bnIv(){return BN.iv[sourceSeconds]||BN.iv[900]}
 function bnStatus(a,b,c){window.__feedSrc="bn";try{setStatus(a,b,c)}finally{window.__feedSrc=""}}
@@ -3097,6 +3097,7 @@ setInterval(()=>{const dd=dirOf();if(dd!==mainDir){mainDir=dd;updateDirs()}},400
 /* --- API cho sync.js: đồng bộ danh sách tab + dữ liệu từng tab giữa các thiết bị --- */
 const readJson=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}};
 window.nsTabsApi={
+  busy(){return Object.values(frames).some(f=>{try{const w=f.contentWindow;return !!(w.eval("dragMode||drawingStart"))}catch{return false}})},
   snapshot(){
     const out={order:st.list.map(t=>t.id),tabs:{}};
     st.list.forEach(t=>{if(t.id==="0")return;flush(t.id);const state=readJson("northstar.state.t"+t.id)||{};DEVKEYS.forEach(k=>delete state[k]);
@@ -3116,12 +3117,16 @@ window.nsTabsApi={
       const before=JSON.stringify(local||null)+JSON.stringify(readJson("northstar.alerts.t"+id));
       try{localStorage.setItem("northstar.state.t"+id,JSON.stringify(merged));localStorage.setItem("northstar.alerts.t"+id,JSON.stringify(r.alerts||[]))}catch{}
       const after=JSON.stringify(merged)+JSON.stringify(r.alerts||[]);
-      if(frames[id]&&before!==after){const fw=frames[id].contentWindow;const reload=()=>{try{if(fw.dragMode||fw.drawingStart){setTimeout(reload,800);return}fw.location.reload()}catch{try{frames[id].src=frames[id].src}catch{}}};reload()}}
+      if(frames[id]&&before!==after){frames[id].remove();delete frames[id]}}
     const order=remote.order,pos=id=>order.indexOf(id);st.list.sort((a,b)=>pos(a.id)-pos(b.id));
     if(!st.list.some(t=>t.id===st.active))st.active="0";
     try{localStorage.setItem(TABS_KEY,JSON.stringify({list:st.list.map(t=>({id:t.id,title:t.title,name:t.name,sym:t.sym})),active:st.active}))}catch{}
     activate(st.active)}};
 render();activate(st.active);
+/* tab có cảnh báo chưa báo thì nạp sẵn (ẩn) để cảnh báo vẫn chạy */
+st.list.forEach(t=>{if(t.id==="0")return;try{if(JSON.parse(localStorage.getItem("northstar.alerts.t"+t.id)||"[]").some(a=>!a.done))ensureFrame(t.id)}catch{}});
+/* đang ở tab phụ thì phím tắt không được tác động lên chart gốc đang bị che */
+window.addEventListener("keydown",e=>{if(st.active!=="0"&&e.key!=="Escape"&&!(e.target instanceof Element&&e.target.closest("input,textarea,button")))e.stopImmediatePropagation()},true);
 })();
 </script>
 <script>

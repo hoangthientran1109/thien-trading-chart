@@ -18,11 +18,11 @@ let lastSig = "", sigTimer = 0, uploadTimer = 0, applying = false, lastSyncAt = 
 let status = configured ? "signedout" : "off", statusMsg = "";
 
 /* ---------- what gets synced ---------- */
-const STRIP = ["x1", "y1", "x2", "y2", "points", "hidden", "locked", "_index", "preview"];
+const STRIP = ["x1", "y1", "x2", "y2", "points", "hidden", "_index", "preview"];
 function cleanDrawing(d) {
   const c = {};
   const hasAnchors = d.anchorPoints && d.anchorPoints.length;
-  for (const k in d) { if (hasAnchors && STRIP.includes(k)) continue; if (k === "preview" || k === "hidden" || k === "locked" || k === "_index") continue; c[k] = d[k]; }
+  for (const k in d) { if (hasAnchors && STRIP.includes(k)) continue; if (k === "preview" || k === "hidden" || k === "_index") continue; c[k] = d[k]; }
   return c;
 }
 function buildPayload() {
@@ -33,7 +33,7 @@ function buildPayload() {
     tabs: (window.nsTabsApi ? window.nsTabsApi.snapshot() : undefined)
   });
 }
-const localHasData = () => (drawings || []).some(d => !d.preview) || (alerts || []).length > 0;
+const localHasData = () => (drawings || []).some(d => !d.preview) || (alerts || []).length > 0 || (window.nsTabsApi?.snapshot().order.length || 0) > 1;
 
 /* ---------- UI ---------- */
 const css = document.createElement("style");
@@ -122,7 +122,7 @@ function renderModal() {
 
 /* ---------- applying remote data ---------- */
 function applyRemote(d) {
-  if (typeof dragMode !== "undefined" && (dragMode || drawingStart)) { setTimeout(() => applyRemote(d), 800); return; }
+  if (typeof dragMode !== "undefined" && (dragMode || drawingStart) || window.nsTabsApi?.busy?.()) { setTimeout(() => applyRemote(d), 800); return; }
   applying = true;
   try {
     const s = JSON.parse(d.payload);
