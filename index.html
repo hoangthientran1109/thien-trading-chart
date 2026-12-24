@@ -2980,13 +2980,23 @@ function render(scroll){
     el.querySelector(".tab-t").textContent=t.name||titleOf(t);list.appendChild(el)});
   if(scroll){const a=list.querySelector(".tab.active");if(a&&a.scrollIntoView)a.scrollIntoView({block:"nearest",inline:"nearest"})}}
 function updateDirs(){st.list.forEach(t=>{const el=list.querySelector('.tab[data-id="'+t.id+'"]');if(!el)return;const d=el.querySelector(".tab-dir"),dir=t.id==="0"?mainDir:t.dir;if(!d)return;d.className="tab-dir"+(dir?" "+dir:"");d.textContent=dir==="up"?"▲":dir==="down"?"▼":""})}
+/* tiêu đề tab trình duyệt cho tab phụ: lấy giá ngay tại trang chính (đang nhận giá mọi mã), không phụ thuộc iframe gửi lên */
+const tabPx={};
+function tabTitle(id){
+  const t=st.list.find(x=>x.id===id)||{id},sym=symOf(t),a=assets.find(x=>x.id===sym),q=quotes.get(sym);
+  if(!a||!q)return qt[id]||titleOf(t);
+  const p=tabPx[sym]||(tabPx[sym]={p:q.price,up:!/▼$/.test(qt[id]||"")});
+  if(q.price!==p.p){p.up=q.price>p.p;p.p=q.price}
+  return sym+" "+fmt(q.price,a)+" "+(p.up?"▲":"▼")}
+function syncTitle(){if(st.active==="0")return;const v=tabTitle(st.active);if(document.title!==v)document.title=v}
+setInterval(syncTitle,300);
 function ensureFrame(id){
   if(frames[id])return frames[id];
   const f=document.createElement("iframe");f.className="tab-frame";f.title="Tab "+id;f.setAttribute("allow","fullscreen");
   f.src=location.pathname+"?tab="+id;f.addEventListener("load",()=>{try{window.__barsPush&&window.__barsPush()}catch{}});document.body.appendChild(f);frames[id]=f;return f}
 function activate(id,light){
   if(!st.list.some(t=>t.id===id))id="0";st.active=id;save();
-  if(id==="0"){window.__tabTitle=false;if(window.__bq)document.title=window.__bq}else{window.__tabTitle=true;document.title=qt[id]||titleOf(st.list.find(t=>t.id===id)||{id})}
+  if(id==="0"){window.__tabTitle=false;if(window.__bq)document.title=window.__bq}else{window.__tabTitle=true;document.title=tabTitle(id)}
   Object.entries(frames).forEach(([k,f])=>f.classList.toggle("show",k===id));
   if(id!=="0"){const f=ensureFrame(id);f.classList.add("show");setTimeout(()=>{if(!renaming){try{f.contentWindow.focus()}catch{}}},50)}
   else{try{window.focus();if(typeof scheduleDraw==="function")scheduleDraw()}catch{}}
@@ -3078,7 +3088,7 @@ list.addEventListener("touchmove",e=>{if(drag&&drag.active)e.preventDefault()},{
 window.addEventListener("message",e=>{
   const d=e.data;if(!d||d.ns!==2||!d.tab)return;
   const f=frames[d.tab];if(!f||e.source!==f.contentWindow)return;
-  if(d.type==="qt"){qt[d.tab]=d.title;if(st.active===d.tab)document.title=d.title;const tq=st.list.find(x=>x.id===d.tab);if(tq){const nd=d.title.endsWith("▲")?"up":d.title.endsWith("▼")?"down":tq.dir;if(nd!==tq.dir){tq.dir=nd;updateDirs()}}return}
+  if(d.type==="qt"){qt[d.tab]=d.title;if(st.active===d.tab)syncTitle();const tq=st.list.find(x=>x.id===d.tab);if(tq){const nd=d.title.endsWith("▲")?"up":d.title.endsWith("▼")?"down":tq.dir;if(nd!==tq.dir){tq.dir=nd;updateDirs()}}return}
   const t=st.list.find(x=>x.id===d.tab);if(!t)return;let ch=false;
   if(t.title!==d.title){t.title=String(d.title).slice(0,40);ch=true}if(d.sym&&t.sym!==d.sym){t.sym=d.sym;ch=true}if(d.dir&&(t.dir||"")!==d.dir){t.dir=d.dir;updateDirs()}
   if(ch){save();softRender()}});
