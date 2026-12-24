@@ -3210,22 +3210,24 @@ drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){geo={w,rig
 function mark(g,m){if(!geo||m.t==null)return;const x=geo.left+(Math.round(barPositionAtTime(m.t))-geo.start+geo.offset+.5)*geo.step,yy=geo.y(m.price)+28;
   if(!(x>=geo.left&&x<=geo.w-geo.right&&yy>=geo.plotT+28&&yy<=geo.plotB+28))return;
   const d=m.up?1:-1;
-  g.save();g.fillStyle="#00c853";g.beginPath();g.moveTo(x,yy+d*5);g.lineTo(x+8,yy+d*19);g.lineTo(x-8,yy+d*19);g.closePath();g.fill();g.restore()}
-function snap(title,marks=[]){return new Promise(done=>setTimeout(()=>{try{
-  draw();
+  g.save();g.fillStyle="#00c853";g.font="22px sans-serif";g.textAlign="center";g.textBaseline=d>0?"top":"bottom";g.fillText(d>0?"▲":"▼",x,yy+d*3);g.restore()}
+const hiRes=S=>{const old=Object.getOwnPropertyDescriptor(window,"devicePixelRatio");Object.defineProperty(window,"devicePixelRatio",{value:S,configurable:true});resize();
+  return()=>{if(old)Object.defineProperty(window,"devicePixelRatio",old);else delete window.devicePixelRatio;resize()}};
+function snap(title,marks=[],extra=[]){return new Promise(done=>setTimeout(()=>{let back;try{
+  const S=Math.max(window.devicePixelRatio||1,Math.min(3,3600/canvas.clientWidth));back=hiRes(S);
   const cr=canvas.getBoundingClientRect(),ax=document.getElementById("priceAxis"),els=ax?[ax,...ax.querySelectorAll("*")]:[];
   const texts=els.flatMap(el=>[...el.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>({el,s:n.textContent.trim(),r:el.getBoundingClientRect()}))).filter(t=>t.r.width);
-  const W=Math.max(cr.width,...texts.map(t=>t.r.right-cr.left)),H=cr.height+28,k=Math.min(1.5,1600/W);
+  const W=Math.max(cr.width,...texts.map(t=>t.r.right-cr.left)),T=28+extra.length*18,H=cr.height+T,k=S;
   const c=document.createElement("canvas"),g=c.getContext("2d");c.width=W*k;c.height=H*k;g.scale(k,k);
   const light=document.documentElement.dataset.theme==="light";
   let bg="";for(let e=canvas;e&&!bg;e=e.parentElement){const v=getComputedStyle(e).backgroundColor;if(v!=="rgba(0, 0, 0, 0)"&&v!=="transparent")bg=v}
   g.fillStyle=bg||(light?"#fff":"#121316");g.fillRect(0,0,W,H);
-  g.drawImage(canvas,0,28,cr.width,cr.height);
-  g.fillStyle=light?"#131722":"#e8eaee";g.textBaseline="middle";g.font="600 13px sans-serif";g.fillText(title,8,14);
-  g.font="11px sans-serif";texts.forEach(t=>g.fillText(t.s,t.r.left-cr.left+3,t.r.top-cr.top+28+t.r.height/2));
-  marks.forEach(m=>mark(g,m));
-  done(c.toDataURL("image/jpeg",.85))
-}catch(e){console.warn(e);done(null)}},60))}
+  g.drawImage(canvas,0,T,cr.width,cr.height);
+  g.fillStyle=light?"#131722":"#e8eaee";g.textBaseline="middle";g.font="600 13px sans-serif";g.fillText(title,8,14);g.font="12px sans-serif";extra.forEach((l,i)=>g.fillText(l,8,37+i*18));
+  g.font="11px sans-serif";texts.forEach(t=>g.fillText(t.s,t.r.left-cr.left+3,t.r.top-cr.top+T+t.r.height/2));
+  g.save();g.translate(0,T-28);marks.forEach(m=>mark(g,m));g.restore();
+  done(c.toDataURL("image/png"))
+}catch(e){console.warn(e);done(null)}finally{if(back)back()}},60))}
 
 const when=t=>t?new Date(t*1000).toLocaleString("vi-VN"):"";
 const head=j=>j.sym+" · "+(j.dir>0?"BUY":"SELL")+" @ "+j.entry+" · "+when(j.t0)+" · "+(j.pnl>=0?"+":"−")+"$"+Math.abs(j.pnl).toFixed(2)+(j.rr!=null?" ("+j.rr+"R)":"");
@@ -3236,7 +3238,7 @@ const info=j=>["Giá Entry: "+price2(j.entry),"Giá SL: "+price2(j.sl),"Giá TP:
 function modal(title){const d=document.createElement("dialog");d.className="jd";d.innerHTML="<header><span></span><button type=button>Đóng</button></header>";d.querySelector("span").textContent=title;d.querySelector("button").onclick=()=>d.close();d.addEventListener("keydown",e=>e.stopPropagation());d.addEventListener("close",()=>d.remove());document.body.appendChild(d);d.showModal();return d}
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 async function download(j){const pics=await Promise.all((await Promise.all(["in","out"].map(s=>j.id?get(j.id+s):null))).filter(Boolean).map(load));
-  const c=document.createElement("canvas"),g=c.getContext("2d"),W=Math.max(900,...pics.map(i=>i.width)),fs=Math.round(W/70),lh=fs*1.5;
+  const c=document.createElement("canvas"),g=c.getContext("2d"),W=Math.max(1600,...pics.map(i=>i.width)),fs=Math.round(W/70),lh=fs*1.5;
   g.font=fs+"px sans-serif";
   const lines=[[head(j),true],...info(j).map(t=>[t])];
   FIELDS.forEach(([key,label])=>{lines.push([label+":",true]);(j[key]||"(chưa ghi)").split("\n").forEach(par=>{let l="";[...par].forEach(ch=>{if(g.measureText(l+ch).width>W-40){const k=l.lastIndexOf(" ");lines.push([k>0?l.slice(0,k):l]);l=k>0?l.slice(k+1):""}l+=ch});lines.push([l])})});
@@ -3245,11 +3247,17 @@ async function download(j){const pics=await Promise.all((await Promise.all(["in"
   lines.forEach(([t,b],n)=>{g.font=(b?"700 ":"")+fs+"px sans-serif";g.fillText(t,20,15+n*lh)});
   let y=th;pics.forEach(i=>{const h=i.height*W/i.width;g.drawImage(i,0,y,W,h);y+=h+8});
   const a=document.createElement("a"),d=new Date(j.t0*1000),z=n=>String(n).padStart(2,"0");
-  a.download=j.sym.replace(/\W+/g,"")+"_"+(j.dir>0?"BUY":"SELL")+"_"+d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"_"+z(d.getHours())+z(d.getMinutes())+".jpg";
-  a.href=c.toDataURL("image/jpeg",.9);document.body.appendChild(a);a.click();a.remove()}
+  a.download=j.sym.replace(/\W+/g,"")+"_"+(j.dir>0?"BUY":"SELL")+"_"+d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"_"+z(d.getHours())+z(d.getMinutes())+".png";
+  a.href=c.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove()}
 /* ghi chú tự lưu ngay khi gõ */
+function zoom(src){const d=modal("Cuộn chuột để phóng to, kéo để di chuyển"),v=document.createElement("div"),i=new Image();
+  d.style.cssText="width:98vw;max-width:98vw;height:96vh;max-height:96vh";v.style.cssText="height:calc(100% - 46px);overflow:auto;cursor:grab;touch-action:none";
+  i.src=src;i.draggable=false;i.style.cssText="width:100%;max-width:none;border-radius:0;cursor:inherit";v.appendChild(i);d.appendChild(v);let z=1,at;
+  v.onwheel=e=>{e.preventDefault();const r=v.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,n=Math.min(8,Math.max(1,z*(e.deltaY<0?1.2:1/1.2))),f=n/z,sx=(v.scrollLeft+x)*f-x,sy=(v.scrollTop+y)*f-y;z=n;i.style.width=z*100+"%";v.scrollLeft=sx;v.scrollTop=sy};
+  v.onpointerdown=e=>{at=[e.clientX,e.clientY];v.setPointerCapture(e.pointerId)};v.onpointerup=v.onpointercancel=()=>at=null;
+  v.onpointermove=e=>{if(!at)return;v.scrollLeft-=e.clientX-at[0];v.scrollTop-=e.clientY-at[1];at=[e.clientX,e.clientY]}}
 function body(box,j){const facts=document.createElement("div");facts.style.cssText="white-space:pre-line;line-height:1.6;margin-top:6px";facts.textContent=info(j).join("\n");box.appendChild(facts);const imgs=document.createElement("div");imgs.className="jimg";box.appendChild(imgs);
-  Promise.all(["in","out"].map(s=>j.id?get(j.id+s):null)).then(a=>a.forEach(src=>{if(!src)return;const i=new Image();i.src=src;i.alt="Ảnh chart";i.onclick=()=>i.classList.toggle("big");imgs.appendChild(i)}));
+  Promise.all(["in","out"].map(s=>j.id?get(j.id+s):null)).then(a=>a.forEach(src=>{if(!src)return;const i=new Image();i.src=src;i.alt="Ảnh chart";i.onclick=()=>zoom(src);imgs.appendChild(i)}));
   FIELDS.forEach(([key,label])=>{const l=document.createElement("label"),t=document.createElement("textarea");l.textContent=label;t.rows=2;t.value=j[key]||"";t.oninput=()=>{j[key]=t.value;journalSave()};l.appendChild(t);box.appendChild(l)});
   const b=document.createElement("button");b.type="button";b.textContent="Tải ảnh kèm ghi chú";b.style.marginTop="10px";b.onclick=()=>download(j).catch(()=>toast("Không tạo được ảnh để tải"));box.appendChild(b)}
 
@@ -3260,7 +3268,7 @@ const close0=simClosePos;
 simClosePos=function(price,why,t){const p=sim.pos;if(!p)return;const n=journal.length;close0(price,why,t);if(journal.length<=n)return;
   replayStop();
   const j=journal[journal.length-1];j.exit=price;const tp=p.tp0??p.tp;j.tpSet=Number.isFinite(tp)?tp:null;j.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);journalSave();
-  const out=snap("Đóng lệnh ("+why+") @ "+fmt(price)+" · "+when(t),[{t,price,up:p.dir<0}]);
+  const out=snap("Đóng lệnh ("+why+") @ "+fmt(price)+" · "+when(t),[{t,price,up:p.dir<0}],(()=>{const a=info(j);return[a.slice(0,4).join("   |   "),a.slice(4).join("   |   ")]})());
   Promise.all([p.shot,out]).then(async([a,b])=>{await put(j.id+"in",a);await put(j.id+"out",b);body(modal(head(j)),j)})};
 
 function show(){const d=modal("Nhật ký lệnh ("+journal.length+")");
