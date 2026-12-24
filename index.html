@@ -1968,7 +1968,7 @@ async function journalExport(){if(!journal.length){toast("Chưa có lệnh đã 
  ws.columns=head.map((h,i)=>({header:h,width:width[i]}));
  /* Excel has no time zone: shift so the cell shows local time */
  const day=t=>t?new Date((t-new Date(t*1000).getTimezoneOffset()*60)*1000):null;
- journal.forEach((j,i)=>{const r=i+2,row=ws.addRow([i+1,day(j.t0),j.sym,j.dir>0?"Buy":"Sell",day(j.t1),j.entry,j.sl,j.tp,null,null,null,null,j.rr,j.pnl]);
+ journal.forEach((j,i)=>{const r=i+2,row=ws.addRow([i+1,day(j.t0),j.sym,j.dir>0?"Buy":"Sell",day(j.t1),j.entry,j.sl,j.tp,null,null,null,null,j.rr,j.pnl,j.noteIn||"",j.noteOut||"",j.lesson||""]);
   row.getCell(12).value={formula:`IF(N${r}="","",IF(N${r}>0,"Win",IF(N${r}<0,"Loss","Hòa")))`,result:j.pnl>0?"Win":j.pnl<0?"Loss":"Hòa"};
   row.getCell(2).numFmt=row.getCell(5).numFmt="dd/mm/yyyy hh:mm";row.getCell(13).numFmt="0.00";row.getCell(14).numFmt="#,##0.00"});
  const hr=ws.getRow(1);hr.height=22;hr.eachCell(c=>{c.font={bold:true};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFF1D11B"}};c.alignment={vertical:"middle",horizontal:"center"}});
@@ -3182,6 +3182,71 @@ function show(){
   box.querySelector("#rsSym").onchange=e=>{sym=e.target.value;show()};box.querySelector("#rsDir").onchange=e=>{dir=e.target.value;show()};
 }
 btn.onclick=show;
+})();
+</script>
+<style>
+.jd{width:min(860px,94vw);max-height:90vh;padding:16px;border:1px solid #363a45;border-radius:10px;background:#1b1d22;color:#e8eaee;font:13px -apple-system,"Trebuchet MS",Roboto,sans-serif;overflow:auto}
+.jd::backdrop{background:#000a}
+.jd header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:15px;font-weight:600}
+.jd button{padding:7px 14px;border:1px solid #3a3c40;border-radius:6px;background:#26272b;color:inherit;cursor:pointer}
+.jd label{display:block;margin-top:8px}
+.jd textarea{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:8px;border:1px solid #3a3c40;border-radius:6px;background:#121316;color:inherit;font:inherit;resize:vertical}
+.jd .jimg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:8px}
+.jd img{width:100%;border-radius:6px;cursor:zoom-in}.jd img.big{grid-column:1/-1;cursor:zoom-out}
+.jd details{border-top:1px solid #363a45;padding:9px 0}.jd summary{cursor:pointer}
+html[data-theme="light"] .jd,html[data-theme="light"] .jd textarea,html[data-theme="light"] .jd button{background:#f8f8f8;color:#131722;border-color:#d7d7d7}
+</style>
+<script>
+/* ---------- nhật ký ảnh: chụp chart lúc vào/đóng lệnh replay ---------- */
+(()=>{
+let dbp;
+const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open("thien.shots",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const tx=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction("s",mode),r=fn(t.objectStore("s"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
+const put=(k,v)=>v&&tx("readwrite",s=>s.put(v,k)).catch(()=>toast("Không lưu được ảnh chart"));
+const get=k=>tx("readonly",s=>s.get(k)).catch(()=>null);
+
+function snap(title){return new Promise(done=>setTimeout(()=>{try{
+  draw();
+  const cr=canvas.getBoundingClientRect(),ax=document.getElementById("priceAxis"),els=ax?[ax,...ax.querySelectorAll("*")]:[];
+  const texts=els.flatMap(el=>[...el.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>({el,s:n.textContent.trim(),r:el.getBoundingClientRect()}))).filter(t=>t.r.width);
+  const W=Math.max(cr.width,...texts.map(t=>t.r.right-cr.left)),H=cr.height+28,k=Math.min(1.5,1600/W);
+  const c=document.createElement("canvas"),g=c.getContext("2d");c.width=W*k;c.height=H*k;g.scale(k,k);
+  const light=document.documentElement.dataset.theme==="light";
+  let bg="";for(let e=canvas;e&&!bg;e=e.parentElement){const v=getComputedStyle(e).backgroundColor;if(v!=="rgba(0, 0, 0, 0)"&&v!=="transparent")bg=v}
+  g.fillStyle=bg||(light?"#fff":"#121316");g.fillRect(0,0,W,H);
+  g.drawImage(canvas,0,28,cr.width,cr.height);
+  g.fillStyle=light?"#131722":"#e8eaee";g.textBaseline="middle";g.font="600 13px sans-serif";g.fillText(title,8,14);
+  g.font="11px sans-serif";texts.forEach(t=>g.fillText(t.s,t.r.left-cr.left+3,t.r.top-cr.top+28+t.r.height/2));
+  done(c.toDataURL("image/jpeg",.85))
+}catch(e){console.warn(e);done(null)}},60))}
+
+const when=t=>t?new Date(t*1000).toLocaleString("vi-VN"):"";
+const head=j=>j.sym+" · "+(j.dir>0?"BUY":"SELL")+" @ "+j.entry+" · "+when(j.t0)+" · "+(j.pnl>=0?"+":"−")+"$"+Math.abs(j.pnl).toFixed(2)+(j.rr!=null?" ("+j.rr+"R)":"");
+const FIELDS=[["noteIn","Lý do vào lệnh"],["noteOut","Lý do chốt"],["lesson","Kinh nghiệm rút ra"]];
+
+function modal(title){const d=document.createElement("dialog");d.className="jd";d.innerHTML="<header><span></span><button type=button>Đóng</button></header>";d.querySelector("span").textContent=title;d.querySelector("button").onclick=()=>d.close();d.addEventListener("keydown",e=>e.stopPropagation());d.addEventListener("close",()=>d.remove());document.body.appendChild(d);d.showModal();return d}
+/* ghi chú tự lưu ngay khi gõ */
+function body(box,j){const imgs=document.createElement("div");imgs.className="jimg";box.appendChild(imgs);
+  Promise.all(["in","out"].map(s=>j.id?get(j.id+s):null)).then(a=>a.forEach(src=>{if(!src)return;const i=new Image();i.src=src;i.alt="Ảnh chart";i.onclick=()=>i.classList.toggle("big");imgs.appendChild(i)}));
+  FIELDS.forEach(([key,label])=>{const l=document.createElement("label"),t=document.createElement("textarea");l.textContent=label;t.rows=2;t.value=j[key]||"";t.oninput=()=>{j[key]=t.value;journalSave()};l.appendChild(t);box.appendChild(l)})}
+
+const open0=simOpen;
+simOpen=function(dir){const had=sim&&sim.pos;open0(dir);const p=sim.pos;if(!had&&p)p.shot=snap("Vào lệnh "+(p.dir>0?"BUY":"SELL")+" "+p.sym+" @ "+fmt(p.entry)+" · "+when(p.t))};
+
+const close0=simClosePos;
+simClosePos=function(price,why,t){const p=sim.pos;if(!p)return;const n=journal.length;close0(price,why,t);if(journal.length<=n)return;
+  replayStop();
+  const j=journal[journal.length-1];j.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);journalSave();
+  const out=snap("Đóng lệnh ("+why+") @ "+fmt(price)+" · "+when(t));
+  Promise.all([p.shot,out]).then(async([a,b])=>{await put(j.id+"in",a);await put(j.id+"out",b);body(modal(head(j)),j)})};
+
+function show(){const d=modal("Nhật ký lệnh ("+journal.length+")");
+  if(!journal.length)d.append("Chưa có lệnh nào. Đóng một lệnh replay để ghi nhật ký.");
+  journal.slice().reverse().forEach(j=>{const x=document.createElement("details"),s=document.createElement("summary");s.textContent=head(j);x.appendChild(s);x.addEventListener("toggle",()=>{if(x.open&&x.children.length===1)body(x,j)});d.appendChild(x)})}
+
+const xl=document.getElementById("simXlsx"),clr=document.getElementById("simClearJ");
+if(xl){const b=document.createElement("button");b.type="button";b.id="simJournal";b.textContent="Xem nhật ký";b.onclick=show;xl.before(b)}
+if(clr)clr.addEventListener("click",()=>{if(!journal.length)tx("readwrite",s=>s.clear()).catch(()=>{})});
 })();
 </script>
 </body>
