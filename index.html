@@ -3349,7 +3349,7 @@ function tab(t){d.dataset.tab=t;d.querySelectorAll("[data-tab-btn]").forEach(b=>
 function open(t="cal"){if(d?.open){tab(t);return}d=document.createElement("dialog");d.className="jd cal";d.innerHTML='<header><div class="tabs"><button type="button" data-tab-btn="cal">Lịch P&L</button><button type="button" data-tab-btn="stats">Thống kê</button></div><button type="button" data-a="x">Đóng</button></header><div class="pane-cal"></div><div class="pane-stats"></div>';d.addEventListener("close",e=>{if(e.target===d)d.remove()});d.addEventListener("keydown",e=>e.stopPropagation());
   d.onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;if(b.dataset.tabBtn)return tab(b.dataset.tabBtn);if(a==="card")return card();if(b.dataset.day)day=+b.dataset.day;else if(a==="x")return d.close();else if(a==="last")latest();else if(a){const t=new Date(y,m+(a==="next"?1:-1),1);y=t.getFullYear();m=t.getMonth();day=0}else return;render()};
   d.onchange=e=>{const k=e.target.dataset.f;if(!k)return;if(k==="sym")sym=e.target.value;else dir=e.target.value;render()};
-  latest();document.body.append(d);render();d.showModal();tab(t)}
+  latest();document.body.append(d);render();d.tabIndex=-1;d.showModal();d.focus();tab(t)}
 document.getElementById("openCal").onclick=()=>open("cal");
 document.getElementById("simStats")?.addEventListener("click",e=>{if(e.isTrusted){if(d?.open)tab("stats");else{open("stats")}}});
 new MutationObserver(()=>{const x=document.querySelector("body>#rStats");if(x&&d?.open)d.querySelector(".pane-stats").replaceChildren(x)}).observe(document.body,{childList:true});
@@ -3563,6 +3563,7 @@ drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){draw0.appl
 .jd.cal #rStats .eq-tip{font-size:13px;color:#8b9097;text-align:center;min-height:18px}
 @media(max-width:600px){.jd.cal .grid em.bd{font-size:9px;top:2px;right:1px}}
 </style>
+<style>.jd.cal:focus{outline:none}</style>
 </body>
 </html>
 
