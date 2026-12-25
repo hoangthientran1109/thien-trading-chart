@@ -2,6 +2,13 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300..800&display=swap">
+<script>/* chữ trên canvas dùng cùng font với giao diện */
+(()=>{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,"font");if(!d?.set)return;
+Object.defineProperty(P,"font",{configurable:true,enumerable:true,get:d.get,set(v){d.set.call(this,String(v).replace(/(\d(?:\.\d+)?px(?:\/[\d.]+(?:px)?)?)\s+.+$/,'$1 "Roboto Condensed","Arial Narrow",sans-serif'))}});
+document.fonts?.load('14px "Roboto Condensed"').then(()=>window.dispatchEvent(new Event("resize")),()=>{})})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111722">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e99937'/%3E%3Cpath d='M17 18h30v8H36v22h-8V26H17z' fill='%23151b24'/%3E%3C/svg%3E">
@@ -3439,6 +3446,29 @@ html[data-theme="light"] .jd.cal .up strong,html[data-theme="light"] .jd.cal str
 .jd.cal .grid small,.jd.cal .grid .wk b{font-size:10px}
 }
 </style>
+<style>
+body,body *{font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif!important}
+.jd.cal{background:#0a0e13;border-color:#2a2e35}
+.jd.cal .grid{border:0}
+.jd.cal .grid>b{border:0;border-bottom:1px solid #45484d;font-size:14px;font-weight:400}
+.jd.cal .grid>button,.jd.cal .grid>.wk,.jd.cal .grid>i{border-color:#45484d}
+.jd.cal .grid>:nth-child(8n+1):not(b){border-left:1px solid #45484d}
+.jd.cal .grid>i{background:#111312;opacity:.45}
+.jd.cal .grid>button.up,.jd.cal .grid>button.dn{border-color:#45484d}
+.jd.cal .grid>button.up{background:#0c230f}.jd.cal .grid>button.dn{background:#250c10}
+.jd.cal .grid>button.on{outline:2px solid #3fa9d8}.jd.cal .grid>button.on.up{background:#0b3a10}
+.jd.cal .up strong,.jd.cal strong.up{color:#52d95f}.jd.cal .dn strong,.jd.cal strong.dn{color:#e0525c}
+.jd.cal .grid small{font-size:14px}.jd.cal .grid>button.up,.jd.cal .grid>button.dn{color:#e8eaee}html[data-theme="light"] .jd.cal .grid>button.up,html[data-theme="light"] .jd.cal .grid>button.dn{color:#131722}
+html[data-theme="light"] .jd.cal{background:#fff;border-color:#d7d7d7}
+html[data-theme="light"] .jd.cal .grid>i{background:#eee}
+html[data-theme="light"] .jd.cal .grid>button.up,html[data-theme="light"] .jd.cal .grid>button.on.up{background:#dcf3e1}html[data-theme="light"] .jd.cal .grid>button.dn{background:#fbe1e3}
+@media(max-width:600px){.jd.cal .grid strong{font-size:13.5px}.jd.cal .grid small{font-size:11px}.jd.cal .grid>b{font-size:12px}}
+</style>
+<script>/* khung tuần hiển thị W viết hoa (tên bên trong vẫn là w để giữ cài đặt cũ) */
+(()=>{const re=/^(\s*(?:\S+ (?:· )?)?\d*)w(\s*)$/;
+const fix=n=>{if(n.nodeType===3){if(re.test(n.nodeValue)&&!n.parentElement?.closest("textarea,script,style,.jd"))n.nodeValue=n.nodeValue.replace(re,"$1W$2")}else n.childNodes.forEach(fix)};
+new MutationObserver(l=>l.forEach(m=>m.type==="characterData"?fix(m.target):m.addedNodes.forEach(fix))).observe(document.body,{subtree:true,childList:true,characterData:true});fix(document.body)})();
+</script>
 </body>
 </html>
 
