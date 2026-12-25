@@ -3469,6 +3469,12 @@ html[data-theme="light"] .jd.cal .grid>button.up,html[data-theme="light"] .jd.ca
 const fix=n=>{if(n.nodeType===3){if(re.test(n.nodeValue)&&!n.parentElement?.closest("textarea,script,style,.jd"))n.nodeValue=n.nodeValue.replace(re,"$1W$2")}else n.childNodes.forEach(fix)};
 new MutationObserver(l=>l.forEach(m=>m.type==="characterData"?fix(m.target):m.addedNodes.forEach(fix))).observe(document.body,{subtree:true,childList:true,characterData:true});fix(document.body)})();
 </script>
+<style>
+.jd.cal .grid .wk b{color:#fff;opacity:1}
+.jd.cal .grid>button.up:not(.today) small.d,.jd.cal .grid>button.dn:not(.today) small.d{color:#8b9097;opacity:1}
+.jd.cal .grid>button small:not(.d),.jd.cal .grid>.wk small,.jd.cal .grid>button.up small:not(.d),.jd.cal .grid>button.dn small:not(.d){color:#8b9097;opacity:1}
+html[data-theme="light"] .jd.cal .grid .wk b{color:#131722}
+</style>
 </body>
 </html>
 
