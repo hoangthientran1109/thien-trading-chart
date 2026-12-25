@@ -1095,8 +1095,7 @@ html[data-theme="light"] #replayDate,html[data-theme="light"] #replayDatePick{co
     <button class="tool" id="magnetBtn" title="Magnet mode"><svg viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M10 4v8a2 2 0 0 0 4 0V4"/><path d="M6 4h4M14 4h4M6 8h4M14 8h4"/></svg></button>
     <button class="tool" id="lockBtn" title="Lock drawings"><svg viewBox="0 0 24 24" class="off-only"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.6-1.6"/></svg><svg viewBox="0 0 24 24" class="on-only"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></button>
     <button class="tool" id="hideDrawings" title="Ẩn bản vẽ"><svg viewBox="0 0 24 24" class="off-only"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><svg viewBox="0 0 24 24" class="on-only"><path d="M9.6 6.1A9.6 9.6 0 0 1 12 5.8c6 0 9.5 6.2 9.5 6.2a15.6 15.6 0 0 1-2.6 3.3M6.3 7.9A15.4 15.4 0 0 0 2.5 12S6 18.2 12 18.2c1.6 0 3-.4 4.2-1M9.9 9.9a2.8 2.8 0 0 0 4 4"/><path d="M4 4l16 16"/></svg></button>
-    <button class="tool" id="openStats" type="button" title="Bảng thống kê" aria-label="Bảng thống kê"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
-    <button class="tool" id="openCal" type="button" title="Lịch P&L" aria-label="Lịch P&L"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></button>
+    <button class="tool" id="openCal" type="button" title="Lịch P&L và Thống kê" aria-label="Lịch P&L và Thống kê"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></button>
     <button class="tool" id="openSync" type="button" title="Đồng bộ PC ↔ điện thoại" aria-label="Đồng bộ PC và điện thoại"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></svg></button>
     <div class="grow sb-slot"><button class="edge-toggle" id="toggleLeft" type="button" aria-label="Ẩn/hiện thanh công cụ trái"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <button class="tool" id="clearDrawings" title="Xóa tất cả bản vẽ" aria-label="Xóa tất cả bản vẽ"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg></button>
@@ -3179,7 +3178,7 @@ const clear=document.getElementById("simClearJ");if(!clear)return;
 const btn=document.createElement("button");btn.type="button";btn.id="simStats";btn.textContent="Thống kê";btn.className=clear.className;clear.before(btn);
 const css=document.createElement("style");css.textContent="#rStats{position:fixed;inset:0;z-index:500;background:#0009;display:flex;align-items:center;justify-content:center;padding:12px}#rStats>div{background:#16181d;color:#e6e8ee;border:1px solid #333;border-radius:12px;padding:16px;width:min(520px,100%);max-height:90dvh;overflow:auto}#rStats table{width:100%;border-collapse:collapse;margin:10px 0}#rStats td{padding:5px 0;border-bottom:1px solid #2a2d35}#rStats td+td{text-align:right;font-weight:600}#rStats select,#rStats button{margin-bottom:6px;background:#222;color:inherit;border:1px solid #444;border-radius:6px;padding:5px 8px;margin-right:6px}#rStats svg{width:100%;height:140px}#rStats .rs-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}#rStats .rs-tiles div{border:1px solid #333;border-radius:8px;padding:10px;text-align:center;background:#1e2128}#rStats .rs-tiles small{display:block;opacity:.7}#rStats .rs-tiles b{font-size:18px}#rStats .rs-bk{display:flex;gap:6px;justify-content:flex-end}#rStats .rs-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}#rStats .rs-bar select{flex:1 1 auto;width:auto;min-width:0;margin:0}#rStats .rs-bar button{flex:none;width:auto;margin:0;white-space:nowrap}";document.head.appendChild(css);
 let sym="",dir="",mon="",yr="";
-const when=t=>new Date((t.t1||t.t0)*1000);
+const when=k=>{const u=new Date(((k.t1||k.t0)+25200)*1000);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate(),u.getUTCHours(),u.getUTCMinutes())};
 const r=v=>v==null?"—":(v>0?"+":"")+(+v.toFixed(2))+"R",sum=a=>a.reduce((x,y)=>x+y,0),avg=a=>a.length?sum(a)/a.length:null;
 function show(){
   document.getElementById("rStats")?.remove();
@@ -3326,7 +3325,7 @@ if(saved){let told=false;const timer=setInterval(()=>{if(!saved){clearInterval(t
 <script>/* lịch P&L theo ngày (theo giờ đóng lệnh trên chart) */
 (()=>{
 let y,m,sym="",dir="",day=0,d;
-const when=j=>new Date((j.t1||j.t0)*1000);
+const when=k=>{const u=new Date(((k.t1||k.t0)+25200)*1000);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate(),u.getUTCHours(),u.getUTCMinutes())},today=()=>when({t1:Date.now()/1000});
 const money=v=>(v<-.004?"-":"")+"$"+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const amt=v=>`<span class="f">${money(v)}</span><span class="s">${(v>0?"+":v<0?"−":"")+(Math.abs(v)>=999.5?+(Math.abs(v)/1000).toFixed(1)+"k":Math.round(Math.abs(v)))}</span>`;
 const cls=(v,n)=>!n?"":v>0?"up":v<0?"dn":"";
@@ -3337,20 +3336,42 @@ function render(){
   const by={};month.forEach(j=>(by[when(j).getDate()]??=[]).push(j));
   const lead=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();let h=["T2","T3","T4","T5","T6","T7","CN","Tuần"].map(t=>`<b>${t}</b>`).join("");
   for(let w=0;w*7<lead+days;w++){let week=[];for(let i=0;i<7;i++){const n=w*7+i-lead+1,a=by[n]||[];if(n<1||n>days){h+=`<i>${new Date(y,m,n).getDate()}</i>`;continue}week.push(...a);const v=add(a);
-      h+=`<button type="button" data-day="${n}" class="${cls(v,a.length)}${n===day?" on":""}${new Date(y,m,n).toDateString()===new Date().toDateString()?" today":""}"><small class="d">${n}</small>${a.length?`<strong>${amt(v)}</strong><small>${a.length}<span class="f"> lệnh</span><span class="s">L</span></small>`:""}</button>`}
+      h+=`<button type="button" data-day="${n}" class="${cls(v,a.length)}${n===day?" on":""}${new Date(y,m,n).toDateString()===today().toDateString()?" today":""}"><small class="d">${n}</small>${a.length?`<strong>${amt(v)}</strong><small>${a.length}<span class="f"> lệnh</span><span class="s">L</span></small>`:""}</button>`}
     const v=add(week);h+=`<div class="wk ${cls(v,week.length)}"><b>Tuần ${w+1}</b><strong>${amt(v)}</strong><small>${week.length}<span class="f"> lệnh</span><span class="s">L</span></small></div>`}
   const syms=[...new Set(journal.map(j=>String(j.sym).replace(/[^\w.]/g,"")))],o=(v,l,c)=>`<option value="${v}"${v===c?" selected":""}>${l}</option>`,total=add(month);
-  d.innerHTML=`<header><span>Lịch P&L</span><button type="button" data-a="x">Đóng</button></header>
-<div class="nav"><button type="button" data-a="prev">◀</button><b>Tháng ${m+1}/${y}</b><button type="button" data-a="next">▶</button><button type="button" data-a="last">Gần nhất</button><select data-f="sym">${o("","Tất cả mã",sym)}${syms.map(v=>o(v,v,sym)).join("")}</select><select data-f="dir">${o("","Buy và Sell",dir)}${o("1","Buy",dir)}${o("-1","Sell",dir)}</select></div>
+  d.querySelector(".pane-cal").innerHTML=`<div class="nav"><button type="button" data-a="prev">◀</button><b>Tháng ${m+1}/${y}</b><button type="button" data-a="next">▶</button><button type="button" data-a="last">Gần nhất</button><button type="button" data-a="card">Thẻ tuần</button><select data-f="sym">${o("","Tất cả mã",sym)}${syms.map(v=>o(v,v,sym)).join("")}</select><select data-f="dir">${o("","Buy và Sell",dir)}${o("1","Buy",dir)}${o("-1","Sell",dir)}</select></div>
 <p>Cả tháng: <strong class="${cls(total,month.length)}">${money(total)}</strong> · ${month.length} lệnh</p><div class="grid">${h}</div><div class="list"></div>`;
   const box=d.querySelector(".list");(by[day]||[]).forEach(j=>{const x=document.createElement("details"),t=document.createElement("summary");t.textContent=jView.head(j);x.append(t);x.addEventListener("toggle",()=>{if(x.open&&x.children.length===1)jView.body(x,j)});box.append(x)});
 }
-function open(){d=document.createElement("dialog");d.className="jd cal";d.addEventListener("close",e=>{if(e.target===d)d.remove()});d.addEventListener("keydown",e=>e.stopPropagation());
-  d.onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;if(b.dataset.day)day=+b.dataset.day;else if(a==="x")return d.close();else if(a==="last")latest();else if(a){const t=new Date(y,m+(a==="next"?1:-1),1);y=t.getFullYear();m=t.getMonth();day=0}else return;render()};
+function tab(t){d.dataset.tab=t;d.querySelectorAll("[data-tab-btn]").forEach(b=>b.classList.toggle("on",b.dataset.tabBtn===t));if(t==="stats")document.getElementById("simStats").click()}
+function open(t="cal"){if(d?.open){tab(t);return}d=document.createElement("dialog");d.className="jd cal";d.innerHTML='<header><div class="tabs"><button type="button" data-tab-btn="cal">Lịch P&L</button><button type="button" data-tab-btn="stats">Thống kê</button></div><button type="button" data-a="x">Đóng</button></header><div class="pane-cal"></div><div class="pane-stats"></div>';d.addEventListener("close",e=>{if(e.target===d)d.remove()});d.addEventListener("keydown",e=>e.stopPropagation());
+  d.onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;if(b.dataset.tabBtn)return tab(b.dataset.tabBtn);if(a==="card")return card();if(b.dataset.day)day=+b.dataset.day;else if(a==="x")return d.close();else if(a==="last")latest();else if(a){const t=new Date(y,m+(a==="next"?1:-1),1);y=t.getFullYear();m=t.getMonth();day=0}else return;render()};
   d.onchange=e=>{const k=e.target.dataset.f;if(!k)return;if(k==="sym")sym=e.target.value;else dir=e.target.value;render()};
-  latest();document.body.append(d);render();d.showModal()}
-document.getElementById("openCal").onclick=open;
-document.getElementById("openStats").onclick=()=>document.getElementById("simStats")?.click();
+  latest();document.body.append(d);render();d.showModal();tab(t)}
+document.getElementById("openCal").onclick=()=>open("cal");
+document.getElementById("simStats")?.addEventListener("click",e=>{if(e.isTrusted){if(d?.open)tab("stats");else{open("stats")}}});
+new MutationObserver(()=>{const x=document.querySelector("body>#rStats");if(x&&d?.open)d.querySelector(".pane-stats").replaceChildren(x)}).observe(document.body,{childList:true});
+/* thẻ tổng kết tuần (thứ 2 đến chủ nhật) */
+function card(){
+  const list=journal.filter(j=>(!sym||j.sym===sym)&&(!dir||String(j.dir)===dir)),inM=list.filter(j=>when(j).getFullYear()===y&&when(j).getMonth()===m);
+  if(!day&&!inM.length){toast("Tháng này chưa có lệnh để làm thẻ");return}
+  const ref=day?new Date(y,m,day):new Date(Math.max(...inM.map(j=>+when(j)))),mon=new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()-(ref.getDay()+6)%7);
+  const days=Array.from({length:7},(_,i)=>{const t=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),a=list.filter(j=>when(j).toDateString()===t.toDateString());return{t,a,v:add(a)}}),all=days.flatMap(x=>x.a);
+  if(!all.length){toast("Tuần này chưa có lệnh");return}
+  const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const g=cv.getContext("2d");
+  const text=(t,x,y_,px,col="#e8eaee",w=400,al="center")=>{g.font=w+" "+px+"px sans-serif";g.fillStyle=col;g.textAlign=al;g.fillText(t,x,y_)};
+  const box=(x,y_,w,h,fill,line)=>{g.beginPath();g.roundRect(x,y_,w,h,18);g.fillStyle=fill;g.fill();if(line){g.strokeStyle=line;g.lineWidth=2;g.stroke()}};
+  const col=v=>v>0?"#52d95f":v<0?"#e0525c":"#e8eaee",dm=t=>String(t.getDate()).padStart(2,"0")+"/"+String(t.getMonth()+1).padStart(2,"0");
+  g.fillStyle="#0a0e13";g.fillRect(0,0,1080,1350);
+  box(70,70,90,90,"#f5d000");text("T",115,136,60,"#111",800);text("Thien Trading",185,132,48,"#fff",700,"left");
+  text("TỔNG KẾT TUẦN",540,280,70,"#fff",800);text(dm(mon)+" – "+dm(days[6].t)+"/"+days[6].t.getFullYear()+(sym?" · "+sym:"")+(dir?" · "+(dir==="1"?"Buy":"Sell"):""),540,335,36,"#8b9097");
+  const total=add(all);text(money(total),540,500,130,col(total),800);
+  const rr=all.filter(j=>Number.isFinite(j.rr)),tr=rr.reduce((a,j)=>a+j.rr,0);
+  [["Số lệnh",all.length],["Winrate",Math.round(all.filter(j=>j.pnl>0).length/all.length*100)+"%"],["Tổng R",rr.length?(tr>0?"+":"")+tr.toFixed(2)+"R":"—"]].forEach(([k,v],i)=>{const x=70+i*320;box(x,570,300,160,"#12161d","#45484d");text(k,x+150,625,32,"#8b9097");text(String(v),x+150,696,54,"#fff",700)});
+  days.forEach((x,i)=>{const top=770+i*72;box(70,top,940,62,!x.a.length?"#10141a":x.v>0?"#0c230f":x.v<0?"#250c10":"#12161d");text(["T2","T3","T4","T5","T6","T7","CN"][i]+"  "+dm(x.t),100,top+42,32,"#e8eaee",500,"left");text(x.a.length?x.a.length+" lệnh":"",620,top+42,30,"#8b9097");text(x.a.length?money(x.v):"—",980,top+43,36,x.a.length?col(x.v):"#8b9097",700,"right")});
+  const p=document.createElement("dialog");p.className="jd card";const url=cv.toDataURL("image/png");
+  p.innerHTML='<header><a class="dl">Tải ảnh</a><button type="button">Đóng</button></header><img alt="Thẻ tổng kết tuần">';p.querySelector("img").src=url;const a=p.querySelector("a");a.href=url;a.download="tong-ket-tuan-"+dm(mon).replace("/","-")+".png";
+  p.querySelector("button").onclick=()=>p.close();p.addEventListener("close",()=>p.remove());p.addEventListener("keydown",e=>e.stopPropagation());document.body.append(p);p.showModal()}
 const c=document.createElement("style");c.textContent=".jd.cal .nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.jd.cal select{padding:6px;border-radius:6px;background:#26272b;color:inherit;border:1px solid #3a3c40}.jd.cal .grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;text-align:center}.jd.cal .grid>button,.jd.cal .wk{min-height:58px;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #3a3c40;border-radius:6px;overflow:hidden}.jd.cal .grid small{opacity:.7;font-size:10px}.jd.cal .grid>button.up,.jd.cal .wk.up{background:#18ae8b33;border-color:#18ae8b}.jd.cal .grid>button.dn,.jd.cal .wk.dn{background:#e5486133;border-color:#e54861}.jd.cal .grid>button.on{outline:2px solid #f5d000}.jd.cal strong.up{color:#18ae8b}.jd.cal strong.dn{color:#e54861}@media(max-width:600px){.jd.cal{width:100vw;max-width:100vw;padding:8px}.jd.cal .grid{gap:2px;font-size:11px}#rStats .rs-bar{flex-wrap:wrap!important}#rStats .rs-bar select{flex:1 1 40%!important}}";document.head.append(c);
 })();
 </script>
@@ -3474,6 +3495,26 @@ new MutationObserver(l=>l.forEach(m=>m.type==="characterData"?fix(m.target):m.ad
 .jd.cal .grid>button.up:not(.today) small.d,.jd.cal .grid>button.dn:not(.today) small.d{color:#8b9097;opacity:1}
 .jd.cal .grid>button small:not(.d),.jd.cal .grid>.wk small,.jd.cal .grid>button.up small:not(.d),.jd.cal .grid>button.dn small:not(.d){color:#8b9097;opacity:1}
 html[data-theme="light"] .jd.cal .grid .wk b{color:#131722}
+</style>
+<style>
+.jd.cal .tabs{display:flex;gap:4px}
+.jd.cal .tabs button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:16px;opacity:.6}
+.jd.cal .tabs button.on{opacity:1;border-bottom-color:#38a9e0}
+.jd.cal[data-tab="cal"] .pane-stats,.jd.cal[data-tab="stats"] .pane-cal{display:none}
+.jd.cal #rStats{position:static;inset:auto;background:none;padding:0;display:block}
+.jd.cal #rStats>div{box-sizing:border-box;width:100%;max-width:none;max-height:none;overflow:visible;background:none;border:0;box-shadow:none;padding:0;color:inherit;font-size:15px}
+.jd.cal #rsClose{display:none}
+.jd.cal #rStats .rs-bar select{max-width:220px;background:#26272b;color:inherit;border:1px solid #3a3c40}
+.jd.cal #rStats .rs-tiles{gap:0;border-top:1px solid #45484d;border-left:1px solid #45484d}
+.jd.cal #rStats .rs-tiles div{background:none;border:0;border-right:1px solid #45484d;border-bottom:1px solid #45484d;border-radius:0}
+.jd.cal #rStats .rs-tiles b{font-size:clamp(14px,4vw,24px)}
+.jd.cal #rStats table{width:100%;border-collapse:collapse;margin:10px 0}
+.jd.cal #rStats td{border-bottom:1px solid #45484d;padding:8px 2px}
+.jd.cal #rStats td:first-child{color:#8b9097}
+.jd.card{width:min(440px,94vw)}
+.jd.card img{width:100%;max-height:74vh;object-fit:contain}
+.jd.card .dl{color:#38a9e0;font-size:16px;cursor:pointer}
+html[data-theme="light"] .jd.cal #rStats .rs-bar select{background:#fff}
 </style>
 </body>
 </html>
