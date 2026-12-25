@@ -3167,7 +3167,7 @@ window.addEventListener("message",e=>{const d=e.data;if(!d||d.ns!==2)return;
 (()=>{
 const clear=document.getElementById("simClearJ");if(!clear)return;
 const btn=document.createElement("button");btn.type="button";btn.id="simStats";btn.textContent="Thống kê";btn.className=clear.className;clear.before(btn);
-const css=document.createElement("style");css.textContent="#rStats{position:fixed;inset:0;z-index:500;background:#0009;display:flex;align-items:center;justify-content:center;padding:12px}#rStats>div{background:#16181d;color:#e6e8ee;border:1px solid #333;border-radius:12px;padding:16px;width:min(520px,100%);max-height:90dvh;overflow:auto}#rStats table{width:100%;border-collapse:collapse;margin:10px 0}#rStats td{padding:5px 0;border-bottom:1px solid #2a2d35}#rStats td+td{text-align:right;font-weight:600}#rStats select,#rStats button{margin-bottom:6px;background:#222;color:inherit;border:1px solid #444;border-radius:6px;padding:5px 8px;margin-right:6px}#rStats svg{width:100%;height:140px}#rStats .rs-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}#rStats .rs-bar select{flex:1 1 auto;width:auto;min-width:0;margin:0}#rStats .rs-bar button{flex:none;width:auto;margin:0;white-space:nowrap}";document.head.appendChild(css);
+const css=document.createElement("style");css.textContent="#rStats{position:fixed;inset:0;z-index:500;background:#0009;display:flex;align-items:center;justify-content:center;padding:12px}#rStats>div{background:#16181d;color:#e6e8ee;border:1px solid #333;border-radius:12px;padding:16px;width:min(520px,100%);max-height:90dvh;overflow:auto}#rStats table{width:100%;border-collapse:collapse;margin:10px 0}#rStats td{padding:5px 0;border-bottom:1px solid #2a2d35}#rStats td+td{text-align:right;font-weight:600}#rStats select,#rStats button{margin-bottom:6px;background:#222;color:inherit;border:1px solid #444;border-radius:6px;padding:5px 8px;margin-right:6px}#rStats svg{width:100%;height:140px}#rStats .rs-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}#rStats .rs-tiles div{border:1px solid #333;border-radius:8px;padding:10px;text-align:center;background:#1e2128}#rStats .rs-tiles small{display:block;opacity:.7}#rStats .rs-tiles b{font-size:18px}#rStats .rs-bk{display:flex;gap:6px;justify-content:flex-end}#rStats .rs-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}#rStats .rs-bar select{flex:1 1 auto;width:auto;min-width:0;margin:0}#rStats .rs-bar button{flex:none;width:auto;margin:0;white-space:nowrap}";document.head.appendChild(css);
 let sym="",dir="",mon="",yr="";
 const when=t=>new Date((t.t1||t.t0)*1000);
 const r=v=>v==null?"—":(v>0?"+":"")+(+v.toFixed(2))+"R",sum=a=>a.reduce((x,y)=>x+y,0),avg=a=>a.length?sum(a)/a.length:null;
@@ -3177,10 +3177,11 @@ function show(){
   const pnl=Math.round(sum(list.map(t=>+t.pnl||0))*100)/100,money=`<span style="color:${pnl>0?"#18ae8b":pnl<0?"#e54861":"inherit"}">${pnl>0?"+":pnl<0?"−":""}$${Math.abs(pnl).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}</span>`;
   let streak=0,worst=0;list.forEach(t=>{streak=t.pnl<0?streak+1:0;worst=Math.max(worst,streak)});
   let acc=0;const c=[0,...R.map(v=>acc+=v)],lo=Math.min(...c),span=Math.max(...c)-lo||1,y=v=>130-(v-lo)/span*120;
-  const rows=[["Tổng P&L",list.length?money:"—"],["Số lệnh",list.length],["Lệnh không có R",list.length-R.length],["Winrate",list.length?Math.round(list.filter(t=>t.pnl>0).length/list.length*100)+"%":"—"],["Tổng R",R.length?r(sum(R)):"—"],["R trung bình mỗi lệnh",r(avg(R))],["Lệnh thắng trung bình",r(avg(R.filter(v=>v>0)))],["Lệnh thua trung bình",r(avg(R.filter(v=>v<0)))],["Chuỗi thua dài nhất",worst+" lệnh"]];
+  const win=list.length?Math.round(list.filter(t=>t.pnl>0).length/list.length*100)+"%":"—",tiles=[["Tổng P&L",list.length?money:"—"],["Winrate",win],["Tổng R",R.length?r(sum(R)):"—"]];
+  const rows=[["Số lệnh",list.length],["Lệnh không có R",list.length-R.length],["R trung bình mỗi lệnh",r(avg(R))],["Lệnh thắng trung bình",r(avg(R.filter(v=>v>0)))],["Lệnh thua trung bình",r(avg(R.filter(v=>v<0)))],["Chuỗi thua dài nhất",worst+" lệnh"]];
   const opt=(v,l,s)=>`<option value="${v}"${v===s?" selected":""}>${l}</option>`;
   const box=document.createElement("div");box.id="rStats";
-  box.innerHTML=`<div><div class="rs-bar"><select id="rsSym">${opt("","Tất cả mã",sym)}${[...new Set(journal.map(t=>t.sym))].map(s=>opt(String(s).replace(/[^\w.]/g,""),String(s).replace(/[^\w.]/g,""),sym)).join("")}</select><select id="rsDir">${opt("","Buy và Sell",dir)}${opt("1","Buy",dir)}${opt("-1","Sell",dir)}</select><select id="rsMon">${opt("","Mọi tháng",mon)}${Array.from({length:12},(_,i)=>opt(String(i+1),"Tháng "+(i+1),mon)).join("")}</select><select id="rsYr">${opt("","Mọi năm",yr)}${[...new Set(journal.map(t=>String(when(t).getFullYear())))].sort().map(v=>opt(v,v,yr)).join("")}</select><button id="rsClose">Đóng</button></div><table>${rows.map(([a,b])=>`<tr><td>${a}<td>${b}`).join("")}</table>${R.length?`<div>Đường R cộng dồn</div><svg viewBox="0 0 400 140" preserveAspectRatio="none"><line x1="0" x2="400" y1="${y(0)}" y2="${y(0)}" stroke="#666" stroke-dasharray="4"/><polyline fill="none" stroke="#f5d000" stroke-width="2" points="${c.map((v,i)=>i/(c.length-1)*400+","+y(v)).join(" ")}"/></svg>`:""}</div>`;
+  box.innerHTML=`<div><div class="rs-bar"><select id="rsSym">${opt("","Tất cả mã",sym)}${[...new Set(journal.map(t=>t.sym))].map(s=>opt(String(s).replace(/[^\w.]/g,""),String(s).replace(/[^\w.]/g,""),sym)).join("")}</select><select id="rsDir">${opt("","Buy và Sell",dir)}${opt("1","Buy",dir)}${opt("-1","Sell",dir)}</select><select id="rsMon">${opt("","Mọi tháng",mon)}${Array.from({length:12},(_,i)=>opt(String(i+1),"Tháng "+(i+1),mon)).join("")}</select><select id="rsYr">${opt("","Mọi năm",yr)}${[...new Set(journal.map(t=>String(when(t).getFullYear())))].sort().map(v=>opt(v,v,yr)).join("")}</select><button id="rsClose">Đóng</button></div><div class="rs-tiles">${tiles.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join("")}</div><table>${rows.map(([a,b])=>`<tr><td>${a}<td>${b}`).join("")}</table>${R.length?`<div>Đường R cộng dồn</div><svg viewBox="0 0 400 140" preserveAspectRatio="none"><line x1="0" x2="400" y1="${y(0)}" y2="${y(0)}" stroke="#666" stroke-dasharray="4"/><polyline fill="none" stroke="#f5d000" stroke-width="2" points="${c.map((v,i)=>i/(c.length-1)*400+","+y(v)).join(" ")}"/></svg>`:""}</div>`;
   document.body.appendChild(box);
   box.onclick=e=>{if(e.target===box||e.target.id==="rsClose")box.remove()};
   box.querySelector("#rsSym").onchange=e=>{sym=e.target.value;show()};box.querySelector("#rsDir").onchange=e=>{dir=e.target.value;show()};box.querySelector("#rsMon").onchange=e=>{mon=e.target.value;show()};box.querySelector("#rsYr").onchange=e=>{yr=e.target.value;show()};
@@ -3282,6 +3283,33 @@ function show(){const d=modal("Nhật ký lệnh ("+journal.length+")");
 const xl=document.getElementById("simXlsx"),clr=document.getElementById("simClearJ");
 if(xl){const b=document.createElement("button");b.type="button";b.id="simJournal";b.textContent="Xem nhật ký";b.onclick=show;xl.before(b)}
 if(clr)clr.addEventListener("click",()=>{if(!journal.length)tx("readwrite",s=>s.clear()).catch(()=>{})});
+})();
+</script>
+<script>/* sao lưu / khôi phục nhật ký, giữ lệnh replay đang mở */
+(()=>{
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open("thien.shots",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const io=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction("s",mode),q=fn(t.objectStore("s"));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=t.onabort=()=>no(t.error)})};
+const sig=j=>[j.sym,j.dir,j.t0,j.t1,j.pnl].join("|");
+async function backup(){const shots={};for(const j of journal)if(j.id)for(const k of[j.id+"in",j.id+"out"]){const v=await io("readonly",x=>x.get(k)).catch(()=>null);if(typeof v==="string")shots[k]=v}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({type:"thien-journal",journal,shots})],{type:"application/json"}));a.download="nhat-ky-"+new Date().toLocaleDateString("sv")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function restoreFile(){const i=document.createElement("input");i.type="file";i.accept=".json";i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(d.type!=="thien-journal"||!Array.isArray(d.journal))throw 0;
+  const have=new Set(journal.map(sig)),add=d.journal.filter(j=>j&&!have.has(sig(j)));journal.push(...add);journal.sort((a,b)=>(a.t1||0)-(b.t1||0));journalSave();
+  for(const[k,v]of Object.entries(d.shots||{}))if(typeof v==="string"&&v.startsWith("data:image/"))await io("readwrite",x=>x.put(v,k));
+  document.getElementById("rStats")?.remove();toast("Đã khôi phục thêm "+add.length+" lệnh")}catch{toast("File sao lưu không hợp lệ")}};i.click()}
+new MutationObserver(()=>{const box=document.querySelector("#rStats>div");if(!box||box.querySelector(".rs-bk"))return;const w=document.createElement("div");w.className="rs-bk";
+  for(const[t,f]of[["Sao lưu",backup],["Khôi phục",restoreFile]]){const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=f;w.append(b)}box.append(w)}).observe(document.body,{childList:true});
+
+if(/[?&]pane=2(&|$)/.test(location.search))return;
+const KEY="thien.openpos";let saved=null;
+try{saved=JSON.parse(localStorage.getItem(KEY),(k,v)=>v===null&&["sl","tp","sl0","tp0"].includes(k)?NaN:v)}catch{}
+if(!saved?.sim?.pos)saved=null;
+function save(){try{const p=sim&&sim.pos;if(p){p.csym=p.csym||current.id;if(p.csym!==current.id||!candles.length)return;saved=null;
+  localStorage.setItem(KEY,JSON.stringify({sym:p.csym,at:replayAnchorT??candles[candles.length-1].t,sim},(k,v)=>k==="shot"?undefined:v))}else if(!saved)localStorage.removeItem(KEY)}catch{}}
+const render0=simRender;simRender=function(){render0();save()};
+addEventListener("pagehide",save);addEventListener("pointerup",()=>setTimeout(save));
+if(saved){let told=false;const timer=setInterval(()=>{if(!saved){clearInterval(timer);return}if(!candles.length||!document.getElementById("simInfo"))return;
+  if(current.id!==saved.sym){if(!told){told=true;toast("Có lệnh replay đang dở ở mã "+saved.sym+" — chuyển sang mã đó để chạy tiếp")}return}
+  clearInterval(timer);sim=saved.sim;replayAnchorT=saved.at;replayCutoff=1;saved=null;document.getElementById("replayBar").classList.add("open");replaySync();replayLabelUpdate();replayBtnState();simRender();scheduleDraw();toast("Đã mở lại lệnh replay đang dở")},500)}
 })();
 </script>
 </body>
