@@ -3320,7 +3320,8 @@ if(saved){let told=false;const timer=setInterval(()=>{if(!saved){clearInterval(t
 (()=>{
 let y,m,sym="",dir="",day=0,d;
 const when=j=>new Date((j.t1||j.t0)*1000);
-const money=v=>(v>0?"+":v<0?"−":"")+"$"+(Math.abs(v)>=1000?(Math.abs(v)/1000).toFixed(1)+"k":Math.round(Math.abs(v)*100)/100);
+const money=v=>(v<-.004?"-":"")+"$"+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const amt=v=>`<span class="f">${money(v)}</span><span class="s">${(v>0?"+":v<0?"−":"")+(Math.abs(v)>=999.5?+(Math.abs(v)/1000).toFixed(1)+"k":Math.round(Math.abs(v)))}</span>`;
 const cls=(v,n)=>!n?"":v>0?"up":v<0?"dn":"";
 const add=a=>a.reduce((x,j)=>x+(+j.pnl||0),0);
 const latest=()=>{const t=journal.length?new Date(Math.max(...journal.map(j=>+when(j)))):new Date();y=t.getFullYear();m=t.getMonth();day=0};
@@ -3328,12 +3329,12 @@ function render(){
   const list=journal.filter(j=>(!sym||j.sym===sym)&&(!dir||String(j.dir)===dir)),month=list.filter(j=>when(j).getFullYear()===y&&when(j).getMonth()===m);
   const by={};month.forEach(j=>(by[when(j).getDate()]??=[]).push(j));
   const lead=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();let h=["T2","T3","T4","T5","T6","T7","CN","Tuần"].map(t=>`<b>${t}</b>`).join("");
-  for(let w=0;w*7<lead+days;w++){let week=[];for(let i=0;i<7;i++){const n=w*7+i-lead+1,a=by[n]||[];if(n<1||n>days){h+="<i></i>";continue}week.push(...a);const v=add(a);
-      h+=`<button type="button" data-day="${n}" class="${cls(v,a.length)}${n===day?" on":""}"><small>${n}</small>${a.length?`<strong>${money(v)}</strong><small>${a.length} lệnh</small>`:""}</button>`}
-    const v=add(week);h+=`<div class="wk ${cls(v,week.length)}">${week.length?`<strong>${money(v)}</strong><small>${week.length} lệnh</small>`:"—"}</div>`}
+  for(let w=0;w*7<lead+days;w++){let week=[];for(let i=0;i<7;i++){const n=w*7+i-lead+1,a=by[n]||[];if(n<1||n>days){h+=`<i>${new Date(y,m,n).getDate()}</i>`;continue}week.push(...a);const v=add(a);
+      h+=`<button type="button" data-day="${n}" class="${cls(v,a.length)}${n===day?" on":""}${new Date(y,m,n).toDateString()===new Date().toDateString()?" today":""}"><small class="d">${n}</small>${a.length?`<strong>${amt(v)}</strong><small>${a.length}<span class="f"> lệnh</span><span class="s">L</span></small>`:""}</button>`}
+    const v=add(week);h+=`<div class="wk ${cls(v,week.length)}"><b>Tuần ${w+1}</b><strong>${amt(v)}</strong><small>${week.length}<span class="f"> lệnh</span><span class="s">L</span></small></div>`}
   const syms=[...new Set(journal.map(j=>String(j.sym).replace(/[^\w.]/g,"")))],o=(v,l,c)=>`<option value="${v}"${v===c?" selected":""}>${l}</option>`,total=add(month);
   d.innerHTML=`<header><span>Lịch P&L</span><button type="button" data-a="x">Đóng</button></header>
-<div class="nav"><button type="button" data-a="prev">◀</button><b>Tháng ${m+1}/${y}</b><button type="button" data-a="next">▶</button><button type="button" data-a="last">Tháng có lệnh gần nhất</button><select data-f="sym">${o("","Tất cả mã",sym)}${syms.map(v=>o(v,v,sym)).join("")}</select><select data-f="dir">${o("","Buy và Sell",dir)}${o("1","Buy",dir)}${o("-1","Sell",dir)}</select></div>
+<div class="nav"><button type="button" data-a="prev">◀</button><b>Tháng ${m+1}/${y}</b><button type="button" data-a="next">▶</button><button type="button" data-a="last">Gần nhất</button><select data-f="sym">${o("","Tất cả mã",sym)}${syms.map(v=>o(v,v,sym)).join("")}</select><select data-f="dir">${o("","Buy và Sell",dir)}${o("1","Buy",dir)}${o("-1","Sell",dir)}</select></div>
 <p>Cả tháng: <strong class="${cls(total,month.length)}">${money(total)}</strong> · ${month.length} lệnh</p><div class="grid">${h}</div><div class="list"></div>`;
   const box=d.querySelector(".list");(by[day]||[]).forEach(j=>{const x=document.createElement("details"),t=document.createElement("summary");t.textContent=jView.head(j);x.append(t);x.addEventListener("toggle",()=>{if(x.open&&x.children.length===1)jView.body(x,j)});box.append(x)});
 }
@@ -3386,6 +3387,58 @@ document.getElementById("openSync").onclick=setup;
 later();
 })();
 </script>
+<style>
+.jd.cal .grid .s{display:none}
+@media(max-width:600px){
+.jd.cal{box-sizing:border-box;width:calc(100vw - 12px);max-width:calc(100vw - 12px);padding:8px}
+.jd.cal .nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.jd.cal .nav>*{grid-column:span 2;min-width:0;width:100%;padding:7px 4px}
+.jd.cal .nav>b{text-align:center;white-space:nowrap}
+.jd.cal .nav>[data-a=prev],.jd.cal .nav>[data-a=next]{grid-column:span 2}
+.jd.cal .grid{gap:2px}
+.jd.cal .grid>button,.jd.cal .wk{min-width:0;min-height:52px;padding:2px 0}
+.jd.cal .grid strong{font-size:11px;letter-spacing:-.3px;white-space:nowrap}
+.jd.cal .grid .f{display:none}.jd.cal .grid .s{display:inline}
+#rStats{padding:6px}
+#rStats>div{box-sizing:border-box;padding:10px}
+#rStats .rs-bar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+#rStats .rs-bar select{width:100%!important;max-width:none!important}
+#rStats .rs-bar button{order:-1;grid-column:2;justify-self:end}
+#rStats .rs-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#rStats .rs-tiles div{padding:8px 2px;min-width:0}
+#rStats .rs-tiles b{font-size:clamp(12px,3.8vw,16px);white-space:nowrap}
+#rStats table{font-size:13px}
+}
+</style>
+<style>
+.jd.cal{width:min(1200px,96vw);max-height:94vh;font-family:inherit;font-size:14px}
+.jd.cal button,.jd.cal select{font-family:inherit}
+.jd.cal p{font-size:17px;margin:10px 0}
+.jd.cal .grid{gap:0;border-top:1px solid #444850;border-left:1px solid #444850;font-variant-numeric:tabular-nums}
+.jd.cal .grid>b{padding:8px 0;font-weight:500;opacity:.75;border-right:1px solid #444850;border-bottom:1px solid #444850}
+.jd.cal .grid>button,.jd.cal .grid>.wk,.jd.cal .grid>i{box-sizing:border-box;min-height:clamp(72px,11.5vh,108px);margin:0;border:0;border-right:1px solid #444850;border-bottom:1px solid #444850;border-radius:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;font-style:normal}
+.jd.cal .grid>button{padding:20px 2px 4px}
+.jd.cal .grid>i{justify-content:flex-start;padding-top:6px;opacity:.3}
+.jd.cal .grid small{font-size:13px;opacity:.65}
+.jd.cal .grid small.d{position:absolute;top:5px;left:50%;transform:translateX(-50%);min-width:20px;line-height:20px;border-radius:10px}
+.jd.cal .grid>.today small.d{background:#1e9be0;color:#fff;opacity:1}
+.jd.cal .grid strong{font-size:clamp(15px,1.7vw,23px);font-weight:700;white-space:nowrap}
+.jd.cal .grid .wk b{font-size:13px}
+.jd.cal .grid>button.up{background:#0f2e18}.jd.cal .grid>button.dn{background:#2c0f13}
+.jd.cal .grid>.wk.up,.jd.cal .grid>.wk.dn{background:transparent}
+.jd.cal .up strong,.jd.cal strong.up{color:#4fd964}.jd.cal .dn strong,.jd.cal strong.dn{color:#e8555f}
+.jd.cal .grid>button.on{outline:2px solid #38a9e0;outline-offset:-2px}
+html[data-theme="light"] .jd.cal .grid>button{color:#131722}
+html[data-theme="light"] .jd.cal .grid>button.up{background:#dcf3e1}html[data-theme="light"] .jd.cal .grid>button.dn{background:#fbe1e3}
+html[data-theme="light"] .jd.cal .up strong,html[data-theme="light"] .jd.cal strong.up{color:#12833a}html[data-theme="light"] .jd.cal .dn strong,html[data-theme="light"] .jd.cal strong.dn{color:#c62835}
+@media(max-width:600px){
+.jd.cal{width:calc(100vw - 8px);max-width:calc(100vw - 8px);padding:6px}
+.jd.cal .grid{gap:0}
+.jd.cal .grid>button,.jd.cal .grid>.wk,.jd.cal .grid>i{min-width:0;min-height:62px;padding-left:0;padding-right:0}
+.jd.cal .grid strong{font-size:12.5px}
+.jd.cal .grid small,.jd.cal .grid .wk b{font-size:10px}
+}
+</style>
 </body>
 </html>
 
