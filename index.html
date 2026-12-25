@@ -1954,7 +1954,7 @@ function simReset(){const b=lotNum(lotState.balance);sim={bal:b>0?b:1000,pos:nul
 function simRisk(dir,entry,sl,lot){return isNaN(sl)?0:Math.max(0,(entry-sl)*dir*lot*simContract())}
 function simValidOpen(p,sl,tp){const cur=simPrice();if(!Number.isFinite(cur))return true;if(!isNaN(sl)&&(p.dir>0?sl>=cur:sl<=cur)){toast(p.dir>0?"SL phải thấp hơn giá hiện tại":"SL phải cao hơn giá hiện tại");return false}if(!isNaN(tp)&&(p.dir>0?tp<=cur:tp>=cur)){toast(p.dir>0?"TP phải cao hơn giá hiện tại":"TP phải thấp hơn giá hiện tại");return false}return true}
 function simValid(dir,entry,sl,tp){if(!isNaN(sl)&&(dir>0?sl>=entry:sl<=entry)){toast(dir>0?"SL phải thấp hơn giá vào lệnh":"SL phải cao hơn giá vào lệnh");return false}if(!isNaN(tp)&&(dir>0?tp<=entry:tp>=entry)){toast(dir>0?"TP phải cao hơn giá vào lệnh":"TP phải thấp hơn giá vào lệnh");return false}return true}
-function simOpen(dir){if(!replayOpen())return;if(sim.pos){simPartial(dir);return}simSize();if(simMaster==="risk"&&!(simNum(document.getElementById("simLot"))>=.01)){toast("Nhập SL và số tiền đủ cho ít nhất 0.01 lot");return}const entry=simPrice();if(!Number.isFinite(entry))return;const L=simNum(document.getElementById("simLot"));if(!(L>=0.01)){toast("Lot tối thiểu 0.01");return}const lot=Math.round(L*100)/100,sl=simNum(document.getElementById("simSL")),tp=simNum(document.getElementById("simTP"));if(!simValid(dir,entry,sl,tp))return;const c=candles[candles.length-1-replayCutoff];sim.pos={sym:current.id,pr:precision(current),dir,lot,lot0:lot,realized:0,parts:[],entry,sl,tp,sl0:sl,tp0:tp,sp:simSpread(),t:c.t,risk:simRisk(dir,entry,sl,lot)};simRender();scheduleDraw();toast((dir>0?"BUY ":"SELL ")+lot.toFixed(2)+" @ "+fmt(entry))}
+function simOpen(dir){if(!replayOpen())return;if(window.reviewing){toast("Đang xem lại lệnh cũ — bấm Thoát để đánh tiếp");return}if(sim.pos){simPartial(dir);return}simSize();if(simMaster==="risk"&&!(simNum(document.getElementById("simLot"))>=.01)){toast("Nhập SL và số tiền đủ cho ít nhất 0.01 lot");return}const entry=simPrice();if(!Number.isFinite(entry))return;const L=simNum(document.getElementById("simLot"));if(!(L>=0.01)){toast("Lot tối thiểu 0.01");return}const lot=Math.round(L*100)/100,sl=simNum(document.getElementById("simSL")),tp=simNum(document.getElementById("simTP"));if(!simValid(dir,entry,sl,tp))return;const c=candles[candles.length-1-replayCutoff];sim.pos={sym:current.id,pr:precision(current),dir,lot,lot0:lot,realized:0,parts:[],entry,sl,tp,sl0:sl,tp0:tp,sp:simSpread(),t:c.t,risk:simRisk(dir,entry,sl,lot)};simRender();scheduleDraw();toast((dir>0?"BUY ":"SELL ")+lot.toFixed(2)+" @ "+fmt(entry))}
 function simPartial(dir){const p=sim.pos;if(!p||!replayOpen()||(dir!==p.dir&&simBeforeEntry()))return;if(dir===p.dir){toast("Đang có lệnh "+(p.dir>0?"BUY":"SELL")+" — bấm "+(p.dir>0?"SELL":"BUY")+" để chốt một phần");return}const L=simNum(document.getElementById("simLot"));if(!(L>=0.01)){toast("Gõ số lot muốn chốt (tối thiểu 0.01)");return}const lot=Math.round(L*100)/100,price=simPrice(),c={t:simTime()};if(!Number.isFinite(price))return;if(lot>=p.lot-1e-6){simClosePos(price,"MANUAL",c?.t);return}
  const pnl=((price-p.entry)*p.dir-(p.sp||0))*lot*simContract();sim.bal+=pnl;p.realized=(p.realized||0)+pnl;(p.parts=p.parts||[]).push({lot,price,pnl,t:c?.t});p.lot0=p.lot0||p.lot;p.lot=Math.round((p.lot-lot)*100)/100;p.risk=simRisk(p.dir,p.entry,p.sl,p.lot);toast("Chốt "+lot.toFixed(2)+" lot @ "+fmt(price)+" · "+simFmt(pnl)+" · còn "+p.lot.toFixed(2)+" lot");simRender();scheduleDraw()}
 function simClosePos(price,why,t){const p=sim.pos;if(!p)return;const rest=((price-p.entry)*p.dir-(p.sp||0))*p.lot*simContract(),pnl=(p.realized||0)+rest;sim.bal+=rest;journalAdd(p,pnl,t,price,why);sim.trades.push({sym:p.sym,pr:p.pr,dir:p.dir,lot:p.lot0||p.lot,entry:p.entry,exit:price,pnl,parts:p.parts||[],why,t0:p.t,t1:t,risk0:(()=>{const sl=isNaN(p.sl0)?p.sl:p.sl0,d=(p.entry-sl)*p.dir;return d>0?(d+(p.sp||0))*(p.lot0||p.lot)*simContract():0})()});sim.pos=null;["simSL","simTP"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=""});toast((why==="SL"?"Chạm SL":why==="TP"?"Chạm TP":"Đóng lệnh")+" · tổng "+simFmt(pnl)+(p.parts&&p.parts.length?" (gồm "+p.parts.length+" lần chốt một phần)":""));simRender();scheduleDraw()}
@@ -1970,7 +1970,7 @@ let journal=(()=>{try{const a=JSON.parse(localStorage.getItem(JKEY));return Arra
 function journalSave(){try{localStorage.setItem(JKEY,JSON.stringify(journal))}catch{toast("Không lưu được nhật ký vào máy")}}
 function journalFirst(p){if(isNaN(p.sl0)||p.sl0==null)p.sl0=p.sl;if(isNaN(p.tp0)||p.tp0==null)p.tp0=p.tp}
 function journalAdd(p,pnl,t1,exit,why){const n=v=>Number.isFinite(v)?v:null,sl=n(p.sl0)!=null?n(p.sl0):n(p.sl),risk=sl!=null?((p.entry-sl)*p.dir+(p.sp||0))*(p.lot0||p.lot)*simContract():0;
- journal.push({sym:p.sym,dir:p.dir,t0:p.t,t1,entry:p.entry,sl,tp:why==="SL"?null:(n(exit)!=null?n(exit):n(p.tp0)),pnl:Math.round(pnl*100)/100,rr:risk>0?Math.round(pnl/risk*100)/100:null,bal:lotNum(lotState.balance)>0?lotNum(lotState.balance):1000});journalSave()}
+ journal.push({sym:p.sym,tf:frameName,tp0:n(p.tp0),dir:p.dir,t0:p.t,t1,entry:p.entry,sl,tp:why==="SL"?null:(n(exit)!=null?n(exit):n(p.tp0)),pnl:Math.round(pnl*100)/100,rr:risk>0?Math.round(pnl/risk*100)/100:null,bal:lotNum(lotState.balance)>0?lotNum(lotState.balance):1000});journalSave()}
 function loadExcelJS(){if(window.ExcelJS)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)})}
 async function journalExport(){if(!journal.length){toast("Chưa có lệnh đã đóng trong nhật ký");return}
  try{await loadExcelJS()}catch{toast("Không tải được thư viện Excel, kiểm tra mạng");return}
@@ -3341,7 +3341,7 @@ function render(){
   const syms=[...new Set(journal.map(j=>String(j.sym).replace(/[^\w.]/g,"")))],o=(v,l,c)=>`<option value="${v}"${v===c?" selected":""}>${l}</option>`,total=add(month);
   d.querySelector(".pane-cal").innerHTML=`<div class="nav"><button type="button" data-a="prev">◀</button><b>Tháng ${m+1}/${y}</b><button type="button" data-a="next">▶</button><button type="button" data-a="last">Gần nhất</button><button type="button" data-a="card">Thẻ tuần</button><select data-f="sym">${o("","Tất cả mã",sym)}${syms.map(v=>o(v,v,sym)).join("")}</select><select data-f="dir">${o("","Buy và Sell",dir)}${o("1","Buy",dir)}${o("-1","Sell",dir)}</select></div>
 <p>Cả tháng: <strong class="${cls(total,month.length)}">${money(total)}</strong> · ${month.length} lệnh</p><div class="grid">${h}</div><div class="list"></div>`;
-  const box=d.querySelector(".list");(by[day]||[]).forEach(j=>{const x=document.createElement("details"),t=document.createElement("summary");t.textContent=jView.head(j);x.append(t);x.addEventListener("toggle",()=>{if(x.open&&x.children.length===1)jView.body(x,j)});box.append(x)});
+  const box=d.querySelector(".list");(by[day]||[]).forEach(j=>{const x=document.createElement("details"),t=document.createElement("summary");t.textContent=jView.head(j);x.append(t);x.addEventListener("toggle",()=>{if(x.open&&x.children.length===1)jView.body(x,j)});box.append(x);if(document.getElementById("replayBtn")?.offsetParent){const rv=document.createElement("button");rv.type="button";rv.textContent="▶ Xem lại";rv.onclick=()=>{if(window.reviewTrade(j))d.close()};box.append(rv)}});
 }
 function tab(t){d.dataset.tab=t;d.querySelectorAll("[data-tab-btn]").forEach(b=>b.classList.toggle("on",b.dataset.tabBtn===t));if(t==="stats")document.getElementById("simStats").click()}
 function open(t="cal"){if(d?.open){tab(t);return}d=document.createElement("dialog");d.className="jd cal";d.innerHTML='<header><div class="tabs"><button type="button" data-tab-btn="cal">Lịch P&L</button><button type="button" data-tab-btn="stats">Thống kê</button></div><button type="button" data-a="x">Đóng</button></header><div class="pane-cal"></div><div class="pane-stats"></div>';d.addEventListener("close",e=>{if(e.target===d)d.remove()});d.addEventListener("keydown",e=>e.stopPropagation());
@@ -3515,6 +3515,44 @@ html[data-theme="light"] .jd.cal .grid .wk b{color:#131722}
 .jd.card img{width:100%;max-height:74vh;object-fit:contain}
 .jd.card .dl{color:#38a9e0;font-size:16px;cursor:pointer}
 html[data-theme="light"] .jd.cal #rStats .rs-bar select{background:#fff}
+</style>
+<script>/* xem lại lệnh cũ trên chart: chỉ xem, không đổi nhật ký */
+(()=>{
+let j=null,hide=false,timer,bar;
+const end=(exit=true)=>{clearInterval(timer);bar?.remove();j=null;window.reviewing=false;if(exit)replayExit();else scheduleDraw()};
+function paint(){if(!bar)return;bar.querySelector("span").textContent=(j.dir>0?"BUY ":"SELL ")+j.sym+(hide?"":" · "+(j.pnl>0?"+":j.pnl<0?"−":"")+"$"+Math.abs(j.pnl).toFixed(2));bar.querySelector("[data-r=hide]").textContent=hide?"Hiện kết quả":"Ẩn kết quả";scheduleDraw()}
+function load(){clearInterval(timer);const a=assets.find(x=>x.id===j.sym);if(!a)return;
+  if(current.id!==a.id)chooseAsset(a);if(j.tf&&frameName!==j.tf)document.querySelector('[data-frame="'+j.tf+'"]')?.click();
+  replayStop();let tries=0;timer=setInterval(()=>{if(++tries>40){end();toast("Không tải được dữ liệu cho lệnh này");return}if(!candles.length||current.id!==a.id)return;clearInterval(timer);
+    document.getElementById("replayBar").classList.add("open");replayPick=false;viewOffset=0;replayAnchorT=j.t0-30*frameSeconds;replayCutoff=1;replaySync();replayLabelUpdate();replayBtnState();scheduleDraw();
+    timer=setInterval(()=>{if(!replayOpen())end(false)},500)},300);paint()}
+window.reviewTrade=t=>{if(sim.pos||localStorage.getItem("thien.openpos")){toast("Đang có lệnh replay mở — đóng lệnh trước khi xem lại");return false}
+  if(!assets.some(a=>a.id===t.sym)||!t.t0){toast("Lệnh này không đủ dữ liệu để xem lại");return false}
+  j=t;window.reviewing=true;bar?.remove();bar=document.createElement("div");bar.id="reviewBar";
+  bar.innerHTML='<span></span><button type="button" data-r="again">Từ đầu</button><button type="button" data-r="prev">Lệnh trước</button><button type="button" data-r="next">Lệnh sau</button><button type="button" data-r="hide"></button><button type="button" data-r="note">Ghi chú</button><button type="button" data-r="exit">Thoát</button>';
+  bar.onclick=e=>{const k=e.target.dataset.r;if(!k)return;if(k==="exit")return end();if(k==="hide"){hide=!hide;return paint()}
+    if(k==="note"){const p=document.createElement("dialog");p.className="jd";p.innerHTML='<header><span></span><button type="button">Đóng</button></header><div></div>';p.querySelector("span").textContent=hide?"Ghi chú":jView.head(j);p.querySelector("button").onclick=()=>p.close();p.addEventListener("close",e=>{if(e.target===p)p.remove()});p.addEventListener("keydown",e=>e.stopPropagation());jView.body(p.querySelector("div"),j);document.body.append(p);p.showModal();return}
+    if(k!=="again"){const l=[...journal].sort((a,b)=>(a.t0||0)-(b.t0||0)),n=l[l.indexOf(j)+(k==="next"?1:-1)];if(!n){toast("Hết lệnh");return}j=n}load()};
+  document.body.append(bar);load();return true};
+const draw0=drawSimOverlay;
+drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){draw0.apply(this,arguments);if(!j||!replayOpen()||current.id!==j.sym)return;const c=candles[candles.length-1-replayCutoff];if(!c||c.t+frameSeconds<=j.t0)return;
+  const xAt=t=>left+(Math.round(barPositionAtTime(t))-start+offset+.5)*step,x0=xAt(j.t0),done=!hide&&c.t+frameSeconds>j.t1,exit=j.exit??j.tp??j.sl;
+  ctx.save();ctx.beginPath();ctx.rect(left,0,w-right-left,plotB);ctx.clip();ctx.font="600 11px sans-serif";ctx.textBaseline="bottom";ctx.textAlign="left";
+  const line=(v,col,label)=>{if(v==null||!Number.isFinite(y(v)))return;ctx.strokeStyle=ctx.fillStyle=col;ctx.lineWidth=1;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(x0,y(v));ctx.lineTo(w-right,y(v));ctx.stroke();ctx.setLineDash([]);ctx.fillText(label+" "+fmt(v),Math.max(left,x0)+10,y(v)-3)};
+  const mark=(x,v,up,col)=>{const yy=y(v);if(!Number.isFinite(yy))return;const s=up?1:-1;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x-7,yy+12*s);ctx.lineTo(x+7,yy+12*s);ctx.closePath();ctx.fill()};
+  line(j.entry,"#38a9e0",j.dir>0?"BUY":"SELL");line(j.sl,"#e54861","SL");line(j.tp0,"#18b694","TP");mark(x0,j.entry,j.dir>0,j.dir>0?"#18ae8b":"#e54861");
+  if(done&&exit!=null){const x1=xAt(j.t1);mark(x1,exit,j.dir<0,"#f5d000");ctx.strokeStyle="#f5d000";ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x0,y(j.entry));ctx.lineTo(x1,y(exit));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#f5d000";ctx.fillText("Thoát "+fmt(exit),x1+10,y(exit)-3)}
+  ctx.restore()};
+})();
+</script>
+<style>
+#reviewBar{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:400;display:flex;gap:6px;align-items:center;white-space:nowrap;padding:8px 10px;border:1px solid #45484d;border-radius:10px;background:#0a0e13;color:#e8eaee;font-size:14px}
+#reviewBar button{height:34px;padding:0 10px;border:1px solid #45484d;border-radius:6px;background:#26272b;color:inherit;cursor:pointer}
+.jd.cal .nav button,.jd.cal .nav select,.jd.cal #rStats .rs-bar select{box-sizing:border-box;height:40px!important;font-size:15px!important;border-radius:6px;padding-top:0;padding-bottom:0;margin:0}
+.jd.cal .nav select{min-width:140px}
+.jd.cal #rStats .rs-bar select{flex:1 1 0!important;max-width:none!important}
+.jd.cal .nav [data-a=card]{background:#f5d000;border-color:#f5d000;color:#111;font-weight:700}
+@media(max-width:600px){.jd.cal .nav select{min-width:0}.jd.cal .nav button,.jd.cal .nav select,.jd.cal #rStats .rs-bar select{font-size:13px!important}}
 </style>
 </body>
 </html>
