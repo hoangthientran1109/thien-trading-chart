@@ -1088,6 +1088,9 @@ html[data-theme="light"] #replayDate,html[data-theme="light"] #replayDatePick{co
     <button class="tool" id="magnetBtn" title="Magnet mode"><svg viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M10 4v8a2 2 0 0 0 4 0V4"/><path d="M6 4h4M14 4h4M6 8h4M14 8h4"/></svg></button>
     <button class="tool" id="lockBtn" title="Lock drawings"><svg viewBox="0 0 24 24" class="off-only"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.6-1.6"/></svg><svg viewBox="0 0 24 24" class="on-only"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></button>
     <button class="tool" id="hideDrawings" title="Ẩn bản vẽ"><svg viewBox="0 0 24 24" class="off-only"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><svg viewBox="0 0 24 24" class="on-only"><path d="M9.6 6.1A9.6 9.6 0 0 1 12 5.8c6 0 9.5 6.2 9.5 6.2a15.6 15.6 0 0 1-2.6 3.3M6.3 7.9A15.4 15.4 0 0 0 2.5 12S6 18.2 12 18.2c1.6 0 3-.4 4.2-1M9.9 9.9a2.8 2.8 0 0 0 4 4"/><path d="M4 4l16 16"/></svg></button>
+    <button class="tool" id="openStats" type="button" title="Bảng thống kê" aria-label="Bảng thống kê"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button>
+    <button class="tool" id="openCal" type="button" title="Lịch P&L" aria-label="Lịch P&L"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></button>
+    <button class="tool" id="openSync" type="button" title="Đồng bộ PC ↔ điện thoại" aria-label="Đồng bộ PC và điện thoại"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></svg></button>
     <div class="grow sb-slot"><button class="edge-toggle" id="toggleLeft" type="button" aria-label="Ẩn/hiện thanh công cụ trái"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <button class="tool" id="clearDrawings" title="Xóa tất cả bản vẽ" aria-label="Xóa tất cả bản vẽ"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg></button>
   </aside>
@@ -1293,7 +1296,7 @@ function fmt(value,a=current){return Number(value).toLocaleString("en-US",{minim
 function updateQuote(tick,echo={}){const symbol=tick.symbol||echo.ticks,a=assets.find(x=>x.providerSymbol===symbol),price=Number(tick.quote);if(!a||!Number.isFinite(price))return;const time=Number(tick.epoch)||Date.now()/1000;quotes.set(a.id,{price,time});if(current&&a.id===current.id)updateBrandQuote();if(!PANE2&&alerts.length){let changed=false,snd="bell";alerts.forEach(x=>{if(!x.done&&!(alertDrag&&alerts[alertDrag.index]===x)&&x.symbol===a.id&&((x.direction==="above"&&price>=x.price)||(x.direction==="below"&&price<=x.price))){x.done=true;changed=true;x.firedAt=Date.now();snd=x.sound||"bell";logAlert(x,"Giá "+(x.direction==="above"?"vượt lên ":"xuống dưới ")+fmt(x.price,a)+(x.note?" · "+x.note:""));toast("Cảnh báo "+a.title+": giá "+x.direction+" "+fmt(x.price,a));if("Notification"in window&&Notification.permission==="granted")new Notification("Thien Trading · "+a.title,{body:"Giá đã "+(x.direction==="above"?"vượt ":"xuống dưới ")+fmt(x.price,a)});}});if(changed){localStorage.setItem("northstar.alerts"+NS_SUF,JSON.stringify(alerts));playAlertSound(snd);if(showPanel&&panelMode==="alerts")renderPanel()}checkSmartAlerts("quote",a,price)}if(a===current){window.__feedSrc=a.src==="binance"?"bn":"";setStatus(a.marketOpen===false?"Market closed":"Live",a.marketOpen===false?"var(--gold)":"var(--green)",a.marketOpen===false?"Closed":"Live");window.__feedSrc="";if(!replayCutoff)document.getElementById("priceAxis").textContent=fmt(price,a);document.getElementById("footerTime").textContent="Updated "+new Date(time*1000).toLocaleTimeString("en-GB")+" local";scheduleDraw()}}
 setInterval(updateCandleCountdown,1000);
 setInterval(()=>{if(!marketsReady&&current.src!=="binance")return;window.__feedSrc=current.src==="binance"?"bn":"";try{if(current.marketOpen===false){setStatus("Market closed","var(--gold)","Closed");return}const q=quotes.get(current.id);if(!q){setStatus("Waiting for quote","var(--gold)","Waiting");return}if(Date.now()/1000-q.time>15)setStatus("Feed delayed","var(--red)","Stale");else setStatus("Live","var(--green)","Live")}finally{window.__feedSrc=""}},2000);
-function chooseAsset(a){current=a;document.getElementById("symbolSelect").value=a.id;document.getElementById("chartTitle").innerHTML=a.title;document.getElementById("chartTitle").dataset.symbol=a.id;document.getElementById("watermark").textContent=a.title;persist();renderPanel();window.__keepView=false;window.__tfSwitch=null;if(typeof nsSyncSymbol==="function")nsSyncSymbol();requestCandles()}
+function chooseAsset(a){if(sim.pos&&a.id!==(sim.pos.csym||current.id)){document.getElementById("symbolSelect").value=current.id;toast("Đang có lệnh replay — đóng lệnh trước khi đổi mã");return}current=a;document.getElementById("symbolSelect").value=a.id;document.getElementById("chartTitle").innerHTML=a.title;document.getElementById("chartTitle").dataset.symbol=a.id;document.getElementById("watermark").textContent=a.title;persist();renderPanel();window.__keepView=false;window.__tfSwitch=null;if(typeof nsSyncSymbol==="function")nsSyncSymbol();requestCandles()}
 function renderOHLC(c){if(!c||(window.__rpFeed&&!window.__rpDrawing))return;const delta=c.c-c.o,p=delta/c.o*100,cls=delta>=0?"up":"down";document.getElementById("ohlc").innerHTML='<span>O <b>'+fmt(c.o)+'</b></span><span>H <b class="up">'+fmt(c.h)+'</b></span><span>L <b class="down">'+fmt(c.l)+'</b></span><span>C <b class="'+cls+'">'+fmt(c.c)+'</b></span><span class="'+cls+'">'+(delta>=0?"+":"")+fmt(delta)+' ('+(p>=0?"+":"")+p.toFixed(2)+'%)</span>';const quote=quotes.get(current.id);if(quote&&!replayCutoff)document.getElementById("priceAxis").textContent=fmt(quote.price)}
 function renderPanel(){const content=document.getElementById("panelContent"),title=document.getElementById("panelTitle"),subtitle=document.getElementById("panelSubtitle");if(!content)return;title.textContent=panelMode==="alerts"?"Cảnh báo":panelMode==="lot"?"Tính lot size":"Trợ giúp";subtitle.textContent="MARKET DATA";if(panelMode==="lot"){renderLotPanel(content,subtitle);return}if(panelMode==="alerts"){content.innerHTML='<button class="panel-action" id="newAlert">＋ Tạo cảnh báo giá cho '+current.id+'</button><button class="panel-action" id="newSmartAlert">✦ Tạo alert nâng cao…</button>'+toggleAllBtnHTML()+alerts.map((a,i)=>alertItemHTML(a,i)).join("")+alertLogHTML();document.getElementById("newAlert").onclick=createAlert;document.getElementById("newSmartAlert").onclick=()=>openAlertDialog();{const ha=document.getElementById("toggleAllAlertLines");if(ha)ha.onclick=()=>setAllAlertsHidden(ha.dataset.hide==="1")}content.querySelectorAll("[data-toggle-alert]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.toggleAlert);setAlertHidden(i,!alerts[i].hidden)});const clr=document.getElementById("clearAlertLog");if(clr)clr.onclick=()=>{alertLog=[];try{localStorage.setItem("northstar.alertLog"+NS_SUF,"[]")}catch{}renderPanel()};content.querySelectorAll("[data-delete-alert]").forEach(b=>b.onclick=()=>{alerts.splice(Number(b.dataset.deleteAlert),1);localStorage.setItem("northstar.alerts"+NS_SUF,JSON.stringify(alerts));renderPanel();scheduleDraw()})}else content.innerHTML='<div class="market-sub" style="padding:8px;line-height:1.7">Feed giá · Khung: '+frameName+'<br>Mã: '+current.title+'<br>Trạng thái: '+((current.src==="binance"?(bnWs&&bnWs.readyState===1):marketsReady)?"Connected":"Connecting")+'</div>'}
 function createAlert(){const quote=quotes.get(current.id),raw=prompt("Nhập mức giá cảnh báo cho "+current.id+(quote?" (giá hiện tại "+fmt(quote.price)+")":""),quote?String(quote.price):"");if(raw===null)return;const price=Number(raw.replace(",","."));if(!Number.isFinite(price)){toast("Mức giá không hợp lệ");return}const direction=alertDirection(price);unlockAudio();alerts.push({symbol:current.id,price,direction,done:false});localStorage.setItem("northstar.alerts"+NS_SUF,JSON.stringify(alerts));renderPanel();scheduleDraw();toast("Đã tạo cảnh báo "+direction+" "+fmt(price))}
@@ -3263,7 +3266,7 @@ function zoom(src){const d=modal("Cuộn chuột để phóng to, kéo để di 
   v.onpointermove=e=>{if(!at)return;v.scrollLeft-=e.clientX-at[0];v.scrollTop-=e.clientY-at[1];at=[e.clientX,e.clientY]}}
 function body(box,j){const facts=document.createElement("div");facts.style.cssText="white-space:pre-line;line-height:1.6;margin-top:6px";facts.textContent=info(j).join("\n");box.appendChild(facts);const imgs=document.createElement("div");imgs.className="jimg";box.appendChild(imgs);
   Promise.all(["in","out"].map(s=>j.id?get(j.id+s):null)).then(a=>a.forEach(src=>{if(!src)return;const i=new Image();i.src=src;i.alt="Ảnh chart";i.onclick=()=>zoom(src);imgs.appendChild(i)}));
-  FIELDS.forEach(([key,label])=>{const l=document.createElement("label"),t=document.createElement("textarea");l.textContent=label;t.rows=2;t.value=j[key]||"";t.oninput=()=>{j[key]=t.value;journalSave()};l.appendChild(t);box.appendChild(l)});
+  FIELDS.forEach(([key,label])=>{const l=document.createElement("label"),t=document.createElement("textarea");l.textContent=label;t.rows=2;t.value=j[key]||"";t.oninput=()=>{j[key]=t.value;j.u=Date.now();journalSave()};l.appendChild(t);box.appendChild(l)});
   const b=document.createElement("button");b.type="button";b.textContent="Tải ảnh kèm ghi chú";b.style.marginTop="10px";b.onclick=()=>download(j).catch(()=>toast("Không tạo được ảnh để tải"));box.appendChild(b)}
 
 const open0=simOpen;
@@ -3280,6 +3283,7 @@ function show(){const d=modal("Nhật ký lệnh ("+journal.length+")");
   if(!journal.length)d.append("Chưa có lệnh nào. Đóng một lệnh replay để ghi nhật ký.");
   journal.slice().reverse().forEach(j=>{const x=document.createElement("details"),s=document.createElement("summary");s.textContent=head(j);x.appendChild(s);x.addEventListener("toggle",()=>{if(x.open&&x.children.length===1)body(x,j)});d.appendChild(x)})}
 
+window.jView={body,head};
 const xl=document.getElementById("simXlsx"),clr=document.getElementById("simClearJ");
 if(xl){const b=document.createElement("button");b.type="button";b.id="simJournal";b.textContent="Xem nhật ký";b.onclick=show;xl.before(b)}
 if(clr)clr.addEventListener("click",()=>{if(!journal.length)tx("readwrite",s=>s.clear()).catch(()=>{})});
@@ -3293,7 +3297,7 @@ const sig=j=>[j.sym,j.dir,j.t0,j.t1,j.pnl].join("|");
 async function backup(){const shots={};for(const j of journal)if(j.id)for(const k of[j.id+"in",j.id+"out"]){const v=await io("readonly",x=>x.get(k)).catch(()=>null);if(typeof v==="string")shots[k]=v}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({type:"thien-journal",journal,shots})],{type:"application/json"}));a.download="nhat-ky-"+new Date().toLocaleDateString("sv")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function restoreFile(){const i=document.createElement("input");i.type="file";i.accept=".json";i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(d.type!=="thien-journal"||!Array.isArray(d.journal))throw 0;
-  const have=new Set(journal.map(sig)),add=d.journal.filter(j=>j&&!have.has(sig(j)));journal.push(...add);journal.sort((a,b)=>(a.t1||0)-(b.t1||0));journalSave();
+  const have=new Set(journal.map(sig)),add=d.journal.filter(j=>j&&!have.has(sig(j)));add.forEach(j=>j.r=Date.now());journal.push(...add);journal.sort((a,b)=>(a.t1||0)-(b.t1||0));journalSave();
   for(const[k,v]of Object.entries(d.shots||{}))if(typeof v==="string"&&v.startsWith("data:image/"))await io("readwrite",x=>x.put(v,k));
   document.getElementById("rStats")?.remove();toast("Đã khôi phục thêm "+add.length+" lệnh")}catch{toast("File sao lưu không hợp lệ")}};i.click()}
 new MutationObserver(()=>{const box=document.querySelector("#rStats>div");if(!box||box.querySelector(".rs-bk"))return;const w=document.createElement("div");w.className="rs-bk";
@@ -3310,6 +3314,76 @@ addEventListener("pagehide",save);addEventListener("pointerup",()=>setTimeout(sa
 if(saved){let told=false;const timer=setInterval(()=>{if(!saved){clearInterval(timer);return}if(!candles.length||!document.getElementById("simInfo"))return;
   if(current.id!==saved.sym){if(!told){told=true;toast("Có lệnh replay đang dở ở mã "+saved.sym+" — chuyển sang mã đó để chạy tiếp")}return}
   clearInterval(timer);sim=saved.sim;replayAnchorT=saved.at;replayCutoff=1;saved=null;document.getElementById("replayBar").classList.add("open");replaySync();replayLabelUpdate();replayBtnState();simRender();scheduleDraw();toast("Đã mở lại lệnh replay đang dở")},500)}
+})();
+</script>
+<script>/* lịch P&L theo ngày (theo giờ đóng lệnh trên chart) */
+(()=>{
+let y,m,sym="",dir="",day=0,d;
+const when=j=>new Date((j.t1||j.t0)*1000);
+const money=v=>(v>0?"+":v<0?"−":"")+"$"+(Math.abs(v)>=1000?(Math.abs(v)/1000).toFixed(1)+"k":Math.round(Math.abs(v)*100)/100);
+const cls=(v,n)=>!n?"":v>0?"up":v<0?"dn":"";
+const add=a=>a.reduce((x,j)=>x+(+j.pnl||0),0);
+const latest=()=>{const t=journal.length?new Date(Math.max(...journal.map(j=>+when(j)))):new Date();y=t.getFullYear();m=t.getMonth();day=0};
+function render(){
+  const list=journal.filter(j=>(!sym||j.sym===sym)&&(!dir||String(j.dir)===dir)),month=list.filter(j=>when(j).getFullYear()===y&&when(j).getMonth()===m);
+  const by={};month.forEach(j=>(by[when(j).getDate()]??=[]).push(j));
+  const lead=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();let h=["T2","T3","T4","T5","T6","T7","CN","Tuần"].map(t=>`<b>${t}</b>`).join("");
+  for(let w=0;w*7<lead+days;w++){let week=[];for(let i=0;i<7;i++){const n=w*7+i-lead+1,a=by[n]||[];if(n<1||n>days){h+="<i></i>";continue}week.push(...a);const v=add(a);
+      h+=`<button type="button" data-day="${n}" class="${cls(v,a.length)}${n===day?" on":""}"><small>${n}</small>${a.length?`<strong>${money(v)}</strong><small>${a.length} lệnh</small>`:""}</button>`}
+    const v=add(week);h+=`<div class="wk ${cls(v,week.length)}">${week.length?`<strong>${money(v)}</strong><small>${week.length} lệnh</small>`:"—"}</div>`}
+  const syms=[...new Set(journal.map(j=>String(j.sym).replace(/[^\w.]/g,"")))],o=(v,l,c)=>`<option value="${v}"${v===c?" selected":""}>${l}</option>`,total=add(month);
+  d.innerHTML=`<header><span>Lịch P&L</span><button type="button" data-a="x">Đóng</button></header>
+<div class="nav"><button type="button" data-a="prev">◀</button><b>Tháng ${m+1}/${y}</b><button type="button" data-a="next">▶</button><button type="button" data-a="last">Tháng có lệnh gần nhất</button><select data-f="sym">${o("","Tất cả mã",sym)}${syms.map(v=>o(v,v,sym)).join("")}</select><select data-f="dir">${o("","Buy và Sell",dir)}${o("1","Buy",dir)}${o("-1","Sell",dir)}</select></div>
+<p>Cả tháng: <strong class="${cls(total,month.length)}">${money(total)}</strong> · ${month.length} lệnh</p><div class="grid">${h}</div><div class="list"></div>`;
+  const box=d.querySelector(".list");(by[day]||[]).forEach(j=>{const x=document.createElement("details"),t=document.createElement("summary");t.textContent=jView.head(j);x.append(t);x.addEventListener("toggle",()=>{if(x.open&&x.children.length===1)jView.body(x,j)});box.append(x)});
+}
+function open(){d=document.createElement("dialog");d.className="jd cal";d.addEventListener("close",e=>{if(e.target===d)d.remove()});d.addEventListener("keydown",e=>e.stopPropagation());
+  d.onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;if(b.dataset.day)day=+b.dataset.day;else if(a==="x")return d.close();else if(a==="last")latest();else if(a){const t=new Date(y,m+(a==="next"?1:-1),1);y=t.getFullYear();m=t.getMonth();day=0}else return;render()};
+  d.onchange=e=>{const k=e.target.dataset.f;if(!k)return;if(k==="sym")sym=e.target.value;else dir=e.target.value;render()};
+  latest();document.body.append(d);render();d.showModal()}
+document.getElementById("openCal").onclick=open;
+document.getElementById("openStats").onclick=()=>document.getElementById("simStats")?.click();
+const c=document.createElement("style");c.textContent=".jd.cal .nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.jd.cal select{padding:6px;border-radius:6px;background:#26272b;color:inherit;border:1px solid #3a3c40}.jd.cal .grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;text-align:center}.jd.cal .grid>button,.jd.cal .wk{min-height:58px;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #3a3c40;border-radius:6px;overflow:hidden}.jd.cal .grid small{opacity:.7;font-size:10px}.jd.cal .grid>button.up,.jd.cal .wk.up{background:#18ae8b33;border-color:#18ae8b}.jd.cal .grid>button.dn,.jd.cal .wk.dn{background:#e5486133;border-color:#e54861}.jd.cal .grid>button.on{outline:2px solid #f5d000}.jd.cal strong.up{color:#18ae8b}.jd.cal strong.dn{color:#e54861}@media(max-width:600px){.jd.cal{width:100vw;max-width:100vw;padding:8px}.jd.cal .grid{gap:2px;font-size:11px}#rStats .rs-bar{flex-wrap:wrap!important}#rStats .rs-bar select{flex:1 1 40%!important}}";document.head.append(c);
+})();
+</script>
+<script>/* đồng bộ nhật ký qua Supabase (chỉ số liệu và ghi chú, không gồm ảnh) */
+(()=>{
+if(/[?&]pane=2(&|$)/.test(location.search))return;
+const CK="thien.sync",DK="thien.cleared";
+const cfg=()=>{try{return JSON.parse(localStorage.getItem(CK))}catch{return null}};
+const sig=j=>[j.sym,j.dir,j.t0,j.t1,j.pnl].join("|");
+const born=j=>j.r||(j.id?parseInt(j.id.slice(0,-4),36):0);
+let timer,busy=false,again=false,applying=false,status="Chưa đồng bộ";
+const show=t=>{status=t;const e=document.getElementById("syState");if(e)e.textContent=t};
+async function rpc(c,fn,body){const r=await fetch(c.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
+async function sync(){const c=cfg();if(!c)return;if(busy){again=true;return}busy=true;show("Đang đồng bộ…");
+  try{const remote=await rpc(c,"journal_get",{p_code:c.code})||{journal:[]},cleared=Math.max(+localStorage.getItem(DK)||0,remote.cleared||0),before=JSON.stringify(journal);
+    const map=new Map(journal.map(j=>[sig(j),j]));
+    for(const j of remote.journal){const mine=map.get(sig(j));if(!mine)map.set(sig(j),j);else if((j.u||0)>(mine.u||0))Object.assign(mine,j,{id:mine.id||j.id})}
+    const all=[...map.values()].filter(j=>!cleared||born(j)>cleared).sort((a,b)=>(a.t1||0)-(b.t1||0));
+    localStorage.setItem(DK,cleared);journal.length=0;journal.push(...all);
+    const changed=JSON.stringify(journal)!==before;
+    if(changed){applying=true;journalSave();applying=false}
+    await rpc(c,"journal_put",{p_code:c.code,p_data:{journal,cleared}});
+    show("Đã đồng bộ "+journal.length+" lệnh lúc "+new Date().toLocaleTimeString("vi-VN"));
+    if(changed){if(document.getElementById("rStats"))document.getElementById("simStats").click();document.querySelector(".cal [data-f=sym]")?.dispatchEvent(new Event("change",{bubbles:true}))}
+  }catch(e){applying=false;show("Đồng bộ lỗi ("+e.message+") — kiểm tra mạng và thông tin thiết lập")}
+  busy=false;if(again){again=false;later()}}
+const later=()=>{clearTimeout(timer);timer=setTimeout(sync,1500)};
+const save0=journalSave;journalSave=function(){save0();if(!applying)later()};
+document.getElementById("simClearJ")?.addEventListener("click",()=>{if(!journal.length){localStorage.setItem(DK,Date.now());later()}});
+for(const id of["openStats","openCal","simStats"])document.getElementById(id)?.addEventListener("click",e=>{if(e.isTrusted)later()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)later()});addEventListener("online",later);
+function setup(){const c=cfg()||{},d=document.createElement("dialog");d.className="jd";
+  d.innerHTML='<header><span>Đồng bộ PC ↔ điện thoại</span><button type="button" data-a="x">Đóng</button></header><label>Dán mã thiết lập từ máy kia (nếu có)<textarea id="syPaste" rows="2"></textarea></label><label>Project URL<textarea id="syUrl" rows="1"></textarea></label><label>Anon / publishable key<textarea id="syKey" rows="2"></textarea></label><label>Mã đồng bộ (giữ bí mật)<textarea id="syCode" rows="1"></textarea></label><p id="syState"></p><button type="button" data-a="ok">Lưu và đồng bộ</button> <button type="button" data-a="copy">Sao chép mã thiết lập</button>';
+  const $=i=>d.querySelector("#"+i);$("syUrl").value=c.url||"";$("syKey").value=c.key||"";$("syCode").value=c.code||[...crypto.getRandomValues(new Uint8Array(18))].map(n=>n.toString(16).padStart(2,"0")).join("");$("syState").textContent=status;
+  const read=()=>({url:$("syUrl").value.trim().replace(/\/(rest\/v1)?\/?$/,""),key:$("syKey").value.trim(),code:$("syCode").value.trim()});
+  $("syPaste").oninput=()=>{try{const v=JSON.parse(atob($("syPaste").value.trim()));$("syUrl").value=v.url;$("syKey").value=v.key;$("syCode").value=v.code}catch{}};
+  d.onclick=e=>{const a=e.target.dataset.a;if(a==="x")d.close();if(a!=="ok"&&a!=="copy")return;const v=read();if(!v.url.startsWith("https://")||!v.key||v.code.length<20){toast("Điền đủ URL, key và mã đồng bộ (ít nhất 20 ký tự)");return}
+    localStorage.setItem(CK,JSON.stringify(v));if(a==="ok")sync();else navigator.clipboard.writeText(btoa(JSON.stringify(v))).then(()=>toast("Đã sao chép mã thiết lập"),()=>toast("Trình duyệt không cho sao chép"))};
+  d.addEventListener("keydown",e=>e.stopPropagation());d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal()}
+document.getElementById("openSync").onclick=setup;
+later();
 })();
 </script>
 </body>
