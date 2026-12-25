@@ -3373,7 +3373,7 @@ function card(){
   days.forEach((x,i)=>{const top=770+i*72;box(70,top,940,62,!x.a.length?"#10141a":x.v>0?"#0c230f":x.v<0?"#250c10":"#12161d");text(["T2","T3","T4","T5","T6","T7","CN"][i]+"  "+dm(x.t),100,top+42,32,"#e8eaee",500,"left");text(x.a.length?x.a.length+" lệnh":"",620,top+42,30,"#8b9097");text(x.a.length?money(x.v):"—",980,top+43,36,x.a.length?col(x.v):"#8b9097",700,"right")});
   const p=document.createElement("dialog");p.className="jd card";const url=cv.toDataURL("image/png");
   p.innerHTML='<header><a class="dl">Tải ảnh</a><button type="button">Đóng</button></header><img alt="Thẻ tổng kết tuần">';p.querySelector("img").src=url;const a=p.querySelector("a");a.href=url;a.download="tong-ket-tuan-"+dm(mon).replace("/","-")+".png";
-  p.querySelector("button").onclick=()=>p.close();p.addEventListener("close",()=>p.remove());p.addEventListener("keydown",e=>e.stopPropagation());document.body.append(p);p.showModal()}
+  p.querySelector("button").onclick=()=>p.close();p.addEventListener("close",()=>p.remove());p.addEventListener("keydown",e=>e.stopPropagation());document.body.append(p);p.tabIndex=-1;p.showModal();p.focus()}
 const c=document.createElement("style");c.textContent=".jd.cal .nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.jd.cal select{padding:6px;border-radius:6px;background:#26272b;color:inherit;border:1px solid #3a3c40}.jd.cal .grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;text-align:center}.jd.cal .grid>button,.jd.cal .wk{min-height:58px;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #3a3c40;border-radius:6px;overflow:hidden}.jd.cal .grid small{opacity:.7;font-size:10px}.jd.cal .grid>button.up,.jd.cal .wk.up{background:#18ae8b33;border-color:#18ae8b}.jd.cal .grid>button.dn,.jd.cal .wk.dn{background:#e5486133;border-color:#e54861}.jd.cal .grid>button.on{outline:2px solid #f5d000}.jd.cal strong.up{color:#18ae8b}.jd.cal strong.dn{color:#e54861}@media(max-width:600px){.jd.cal{width:100vw;max-width:100vw;padding:8px}.jd.cal .grid{gap:2px;font-size:11px}#rStats .rs-bar{flex-wrap:wrap!important}#rStats .rs-bar select{flex:1 1 40%!important}}";document.head.append(c);
 })();
 </script>
@@ -3564,6 +3564,7 @@ drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){draw0.appl
 @media(max-width:600px){.jd.cal .grid em.bd{font-size:9px;top:2px;right:1px}}
 </style>
 <style>.jd.cal:focus{outline:none}</style>
+<style>.jd.card:focus{outline:none}</style>
 </body>
 </html>
 
