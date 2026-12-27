@@ -3407,12 +3407,21 @@ const save0=journalSave;journalSave=function(){save0();if(!applying)later()};
 document.getElementById("simClearJ")?.addEventListener("click",()=>{if(!journal.length){localStorage.setItem(DK,Date.now());later()}});
 for(const id of["openStats","openCal","simStats"])document.getElementById(id)?.addEventListener("click",e=>{if(e.isTrusted)later()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)later()});addEventListener("online",later);
+const isSetting=k=>/^(northstar\.|ns\.|thien)/.test(k)&&!/^(thien\.(journal|openpos|sync|cleared|sidebars|toolbarPos)|northstar\.(sim|alertLog|split)|ns\.calendar\.pos)/.test(k);
+async function sendSettings(){const c=cfg();if(!c){toast("Bấm Lưu và đồng bộ trước");return}
+  try{if(typeof persist==="function")persist();const settings={};for(const k of Object.keys(localStorage))if(isSetting(k))settings[k]=localStorage.getItem(k);
+    await rpc(c,"journal_put",{p_code:c.code+"-set",p_data:{settings}});show("Đã gửi cài đặt. Sang máy kia bấm Nhận cài đặt")}catch(e){show("Gửi cài đặt lỗi ("+e.message+")")}}
+async function receiveSettings(){const c=cfg();if(!c){toast("Bấm Lưu và đồng bộ trước");return}
+  try{const got=(await rpc(c,"journal_get",{p_code:c.code+"-set"}))?.settings;if(!got){show("Chưa có cài đặt nào, bấm Gửi ở máy kia trước");return}
+    if(!confirm("Thay cài đặt chart trên máy này bằng cài đặt đã gửi?"))return;
+    document.querySelectorAll("iframe").forEach(x=>x.remove());for(const[k,v]of Object.entries(got))if(isSetting(k))localStorage.setItem(k,v);
+    Storage.prototype.setItem=()=>{};location.reload()}catch(e){show("Nhận cài đặt lỗi ("+e.message+")")}}
 function setup(){const c=cfg()||{},d=document.createElement("dialog");d.className="jd";
-  d.innerHTML='<header><span>Đồng bộ PC ↔ điện thoại</span><button type="button" data-a="x">Đóng</button></header><label>Dán mã thiết lập từ máy kia (nếu có)<textarea id="syPaste" rows="2"></textarea></label><label>Project URL<textarea id="syUrl" rows="1"></textarea></label><label>Anon / publishable key<textarea id="syKey" rows="2"></textarea></label><label>Mã đồng bộ (giữ bí mật)<textarea id="syCode" rows="1"></textarea></label><p id="syState"></p><button type="button" data-a="ok">Lưu và đồng bộ</button> <button type="button" data-a="copy">Sao chép mã thiết lập</button>';
+  d.innerHTML='<header><span>Đồng bộ PC ↔ điện thoại</span><button type="button" data-a="x">Đóng</button></header><label>Dán mã thiết lập từ máy kia (nếu có)<textarea id="syPaste" rows="2"></textarea></label><label>Project URL<textarea id="syUrl" rows="1"></textarea></label><label>Anon / publishable key<textarea id="syKey" rows="2"></textarea></label><label>Mã đồng bộ (giữ bí mật)<textarea id="syCode" rows="1"></textarea></label><p id="syState"></p><button type="button" data-a="ok">Lưu và đồng bộ</button> <button type="button" data-a="copy">Sao chép mã thiết lập</button><p>Cài đặt chart (indicator, màu, hình vẽ, khung thời gian)</p><button type="button" data-a="send">Gửi cài đặt từ máy này</button> <button type="button" data-a="recv">Nhận cài đặt về máy này</button>';
   const $=i=>d.querySelector("#"+i);$("syUrl").value=c.url||"";$("syKey").value=c.key||"";$("syCode").value=c.code||[...crypto.getRandomValues(new Uint8Array(18))].map(n=>n.toString(16).padStart(2,"0")).join("");$("syState").textContent=status;
   const read=()=>({url:$("syUrl").value.trim().replace(/\/(rest\/v1)?\/?$/,""),key:$("syKey").value.trim(),code:$("syCode").value.trim()});
   $("syPaste").oninput=()=>{try{const v=JSON.parse(atob($("syPaste").value.trim()));$("syUrl").value=v.url;$("syKey").value=v.key;$("syCode").value=v.code}catch{}};
-  d.onclick=e=>{const a=e.target.dataset.a;if(a==="x")d.close();if(a!=="ok"&&a!=="copy")return;const v=read();if(!v.url.startsWith("https://")||!v.key||v.code.length<20){toast("Điền đủ URL, key và mã đồng bộ (ít nhất 20 ký tự)");return}
+  d.onclick=e=>{const a=e.target.dataset.a;if(a==="x")d.close();if(a==="send"||a==="recv"){a==="send"?sendSettings():receiveSettings();return}if(a!=="ok"&&a!=="copy")return;const v=read();if(!v.url.startsWith("https://")||!v.key||v.code.length<20){toast("Điền đủ URL, key và mã đồng bộ (ít nhất 20 ký tự)");return}
     localStorage.setItem(CK,JSON.stringify(v));if(a==="ok")sync();else navigator.clipboard.writeText(btoa(JSON.stringify(v))).then(()=>toast("Đã sao chép mã thiết lập"),()=>toast("Trình duyệt không cho sao chép"))};
   d.addEventListener("keydown",e=>e.stopPropagation());d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal()}
 document.getElementById("openSync").onclick=setup;
