@@ -3344,7 +3344,7 @@ function render(){
     const v=add(week);h+=`<div class="wk ${cls(v,week.length)}"><b>Tuần ${w+1}</b><strong>${amt(v)}</strong><small>${week.length}<span class="f"> lệnh</span><span class="s">L</span></small></div>`}
   const syms=[...new Set(journal.map(j=>String(j.sym).replace(/[^\w.]/g,"")))],o=(v,l,c)=>`<option value="${v}"${v===c?" selected":""}>${l}</option>`,total=add(month);
   const sx=d.querySelector(".pane-cal .grid")?.scrollLeft||0;d.querySelector(".pane-cal").innerHTML=`<div class="nav"><button type="button" data-a="prev" aria-label="Tháng trước"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>Tháng ${m+1}/${y}</b><button type="button" data-a="next" aria-label="Tháng sau"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" data-a="last">Gần nhất</button><button type="button" data-a="card">Thẻ tuần</button><select data-f="sym">${o("","Tất cả mã",sym)}${syms.map(v=>o(v,v,sym)).join("")}</select><select data-f="dir">${o("","Buy và Sell",dir)}${o("1","Buy",dir)}${o("-1","Sell",dir)}</select></div>
-<p>Cả tháng: <strong class="${cls(total,month.length)}">${money(total)}</strong> · ${month.length} lệnh</p><div class="grid">${h}</div><div class="hint">← Vuốt ngang để xem T6, T7, CN →</div><div class="list"></div>`;d.querySelector(".pane-cal .grid").scrollLeft=sx;
+<p>Cả tháng: <strong class="${cls(total,month.length)}">${money(total)}</strong> · ${month.length} lệnh</p><div class="grid">${h}</div><div class="list"></div>`;d.querySelector(".pane-cal .grid").scrollLeft=sx;
   const box=d.querySelector(".list");(by[day]||[]).forEach(j=>{const x=document.createElement("details"),t=document.createElement("summary");t.textContent=jView.head(j);x.append(t);x.addEventListener("toggle",()=>{if(x.open&&x.children.length===1)jView.body(x,j)});box.append(x);if(document.getElementById("replayBtn")?.offsetParent){const rv=document.createElement("button");rv.type="button";rv.textContent="▶ Xem lại";rv.onclick=()=>{if(window.reviewTrade(j))d.close()};box.append(rv)}});
 }
 function tab(t){d.dataset.tab=t;d.querySelectorAll("[data-tab-btn]").forEach(b=>b.classList.toggle("on",b.dataset.tabBtn===t));if(t==="stats")document.getElementById("simStats").click()}
@@ -3588,6 +3588,23 @@ html[data-theme="light"] .jd.cal .grid>b:nth-child(8),html[data-theme="light"] .
 .jd.cal .grid strong{font-size:13px!important;letter-spacing:-.2px}
 .jd.cal .grid em.bd{font-size:11px}
 .jd.cal .hint{display:block;text-align:center;font-size:12px;color:#8b9097;padding:6px 0}
+}
+</style>
+<style>
+@media(max-width:600px){
+.jd.cal .nav{display:flex!important;flex-wrap:wrap;gap:6px;align-items:center}
+.jd.cal .nav>*{width:auto!important;flex:0 0 auto}
+.jd.cal .nav button,.jd.cal .nav select{height:34px!important;font-size:13px!important;padding:0 8px}
+.jd.cal .nav>[data-a=prev],.jd.cal .nav>[data-a=next]{width:34px!important;padding:0}
+.jd.cal .nav>b{font-size:14px}
+.jd.cal .nav>button[data-a=last],.jd.cal .nav>button[data-a=card]{width:auto!important;flex:0 0 auto;padding:0 10px}
+.jd.cal .nav>[data-a=last]{margin-left:auto}
+.jd.cal .nav::after{content:"";flex:0 0 100%;height:0;margin-top:-6px}.jd.cal .nav>select{order:1;flex:1 1 0!important}.jd.cal .nav>[data-a=card]{order:2}
+.jd.cal .nav>select{min-width:0;width:0!important}
+.jd.cal .nav .chev{width:15px;height:15px}
+.jd.cal header{margin-bottom:8px}
+.jd.cal p{margin:8px 0;font-size:15px}
+.jd.cal .grid>b:nth-child(8){opacity:1!important;color:#8b9097;z-index:3}
 }
 </style>
 </body>
