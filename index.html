@@ -3343,8 +3343,8 @@ function render(){
       h+=`<button type="button" data-day="${n}" class="${cls(v,a.length)}${n===day?" on":""}${new Date(y,m,n).toDateString()===today().toDateString()?" today":""}"><small class="d">${n}</small>${a.length&&v>0&&v===hi?'<em class="bd" title="Ngày lời nhất tháng">🏆</em>':a.length&&v<0&&v===lo?'<em class="bd" title="Ngày lỗ nặng nhất tháng">🚩</em>':""}${a.length?`<strong>${amt(v)}</strong><small>${a.length}<span class="f"> lệnh</span><span class="s">L</span></small>`:""}</button>`}
     const v=add(week);h+=`<div class="wk ${cls(v,week.length)}"><b>Tuần ${w+1}</b><strong>${amt(v)}</strong><small>${week.length}<span class="f"> lệnh</span><span class="s">L</span></small></div>`}
   const syms=[...new Set(journal.map(j=>String(j.sym).replace(/[^\w.]/g,"")))],o=(v,l,c)=>`<option value="${v}"${v===c?" selected":""}>${l}</option>`,total=add(month);
-  d.querySelector(".pane-cal").innerHTML=`<div class="nav"><button type="button" data-a="prev" aria-label="Tháng trước"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>Tháng ${m+1}/${y}</b><button type="button" data-a="next" aria-label="Tháng sau"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" data-a="last">Gần nhất</button><button type="button" data-a="card">Thẻ tuần</button><select data-f="sym">${o("","Tất cả mã",sym)}${syms.map(v=>o(v,v,sym)).join("")}</select><select data-f="dir">${o("","Buy và Sell",dir)}${o("1","Buy",dir)}${o("-1","Sell",dir)}</select></div>
-<p>Cả tháng: <strong class="${cls(total,month.length)}">${money(total)}</strong> · ${month.length} lệnh</p><div class="grid">${h}</div><div class="list"></div>`;
+  const sx=d.querySelector(".pane-cal .grid")?.scrollLeft||0;d.querySelector(".pane-cal").innerHTML=`<div class="nav"><button type="button" data-a="prev" aria-label="Tháng trước"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>Tháng ${m+1}/${y}</b><button type="button" data-a="next" aria-label="Tháng sau"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" data-a="last">Gần nhất</button><button type="button" data-a="card">Thẻ tuần</button><select data-f="sym">${o("","Tất cả mã",sym)}${syms.map(v=>o(v,v,sym)).join("")}</select><select data-f="dir">${o("","Buy và Sell",dir)}${o("1","Buy",dir)}${o("-1","Sell",dir)}</select></div>
+<p>Cả tháng: <strong class="${cls(total,month.length)}">${money(total)}</strong> · ${month.length} lệnh</p><div class="grid">${h}</div><div class="hint">← Vuốt ngang để xem T6, T7, CN →</div><div class="list"></div>`;d.querySelector(".pane-cal .grid").scrollLeft=sx;
   const box=d.querySelector(".list");(by[day]||[]).forEach(j=>{const x=document.createElement("details"),t=document.createElement("summary");t.textContent=jView.head(j);x.append(t);x.addEventListener("toggle",()=>{if(x.open&&x.children.length===1)jView.body(x,j)});box.append(x);if(document.getElementById("replayBtn")?.offsetParent){const rv=document.createElement("button");rv.type="button";rv.textContent="▶ Xem lại";rv.onclick=()=>{if(window.reviewTrade(j))d.close()};box.append(rv)}});
 }
 function tab(t){d.dataset.tab=t;d.querySelectorAll("[data-tab-btn]").forEach(b=>b.classList.toggle("on",b.dataset.tabBtn===t));if(t==="stats")document.getElementById("simStats").click()}
@@ -3578,6 +3578,18 @@ drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){draw0.appl
 <style>.jd.card:focus{outline:none}</style>
 <style>.jd.cal .nav .chev{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}</style>
 <style>@media(max-width:600px){.jd.cal .nav>[data-a=last],.jd.cal .nav>[data-a=card],.jd.cal .nav>select{grid-column:span 3;width:100%!important;max-width:none!important}}</style>
+<style>
+.jd.cal .hint{display:none}
+@media(max-width:600px){
+.jd.cal .grid{grid-template-columns:repeat(7,calc((100% - 68px)/4)) 68px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.jd.cal .grid>b:nth-child(8),.jd.cal .grid>.wk{position:sticky;right:0;z-index:2;background:#0a0e13!important;border-left:1px solid #45484d}
+html[data-theme="light"] .jd.cal .grid>b:nth-child(8),html[data-theme="light"] .jd.cal .grid>.wk{background:#fff!important}
+.jd.cal .grid .f{display:inline!important}.jd.cal .grid .s{display:none!important}
+.jd.cal .grid strong{font-size:13px!important;letter-spacing:-.2px}
+.jd.cal .grid em.bd{font-size:11px}
+.jd.cal .hint{display:block;text-align:center;font-size:12px;color:#8b9097;padding:6px 0}
+}
+</style>
 </body>
 </html>
 
