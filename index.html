@@ -1759,7 +1759,8 @@ function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)retur
   if(!drawingsHidden){const sd=drawings[selectedDrawing],g=sd&&sd.pane==="rsi"&&thien.enabled?rsiGeom():(sd&&sd.pane==="adx"?adxGeom():null);ctx.save();ctx.beginPath();if(g)ctx.rect(0,g.paneTop,w,h-24-(sd.pane==="adx"?0:adxHv)-g.paneTop);else ctx.rect(0,0,w,plotB);ctx.clip();drawSelectionHandles();ctx.restore()}updateMiniBar();
  if((thien.enabled||adxHv)&&!drawingsHidden){ctx.save();for(const d of resolvedDrawings()){if(d.type!=="verticalLine"||d.pane==="rsi"||d.pane==="adx"||d.x1<left||d.x1>w-right)continue;ctx.strokeStyle=d.color||"#8bacff";ctx.lineWidth=Number(d.width)||1.5;ctx.setLineDash(d.lineStyle==="dotted"?[2,3]:d.lineStyle==="dashed"?[6,4]:[]);ctx.beginPath();ctx.moveTo(d.x1,plotB);ctx.lineTo(d.x1,h-24);ctx.stroke()}ctx.restore()}
  drawVLineTags(w,h,left,right);updateCornerUI(plotB);
- if(hoverIndex>=0&&hoverIndex<visibleBars&&!replayPick&&!(window.__touchMode&&currentTool==="crosshair"&&!window.__chShow)){const dataIndex=Math.floor(start-offset+(hoverX-left)/step),c=dataIndex>=0&&dataIndex<candles.length?candles[dataIndex]:null,base=candles[candles.length-1].t,crossTime=dataIndex>=candles.length?nextFrameEpoch(base,dataIndex-candles.length+1):dataIndex<0?nextFrameEpoch(candles[0].t,dataIndex):c.t,x=Math.max(left,Math.min(w-right,left+(dataIndex-(start-offset)+.5)*step)),inRsi=thien.enabled&&hoverY>=plotB&&hoverY<plotB+activeRsiHeight,rTop=plotB+8,rBottom=h-32-adxHv,rsiMin=50-50/rsiScaleFactor+rsiScalePan,rsiMax=50+50/rsiScaleFactor+rsiScalePan,cy=inRsi?Math.max(rTop,Math.min(rBottom,hoverY)):Math.max(0,Math.min(plotB,hoverY)),yIn=inRsi?hoverY<=rBottom:(hoverY>=0&&hoverY<=plotB),crossPrice=y2p({top:plotT,height:plotH,min,max},Math.max(0,Math.min(plotB,hoverY))),timeTag=document.getElementById("crosshairTime"),priceTag=document.getElementById("crosshairPrice");ctx.strokeStyle=themeC.cross;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,plotB);if(thien.enabled||adxHv){ctx.moveTo(x,plotB);ctx.lineTo(x,h-24)}if(yIn){ctx.moveTo(left,cy);ctx.lineTo(w-right,cy)}ctx.stroke();ctx.setLineDash([]);const rsiCross=document.getElementById("rsiCrosshairValue");if(inRsi&&yIn){const rv=rsiMax-(cy-rTop)/(rBottom-rTop)*(rsiMax-rsiMin);rsiCross.textContent=rv.toFixed(2);rsiCross.style.top=Math.max(plotB+13,Math.min(h-37-adxHv,cy))+"px";rsiCross.style.display="block"}else rsiCross.style.display="none";timeTag.textContent=fmtCrossTime(crossTime);timeTag.style.left=x+"px";timeTag.style.bottom="auto";timeTag.style.top=(h-22)+"px";timeTag.style.display="block";{const half=timeTag.offsetWidth/2;timeTag.style.left=Math.max(half+6,Math.min(w-half-2,x))+"px"}priceTag.textContent=axisFmt(crossPrice);priceTag.style.top=Math.max(13,Math.min(plotB-13,cy))+"px";priceTag.style.display=inRsi||!yIn?"none":"block";if(c)renderOHLC(c)}
+ window.__peerRsi?.({on:thien.enabled,w,left,right,plotB,top:plotB+8,bot:h-32-adxHv,min:50-50/rsiScaleFactor+rsiScalePan,max:50+50/rsiScaleFactor+rsiScalePan});
+  if(hoverIndex>=0&&hoverIndex<visibleBars&&!replayPick&&!(window.__touchMode&&currentTool==="crosshair"&&!window.__chShow)){const dataIndex=Math.floor(start-offset+(hoverX-left)/step),c=dataIndex>=0&&dataIndex<candles.length?candles[dataIndex]:null,base=candles[candles.length-1].t,crossTime=dataIndex>=candles.length?nextFrameEpoch(base,dataIndex-candles.length+1):dataIndex<0?nextFrameEpoch(candles[0].t,dataIndex):c.t,x=Math.max(left,Math.min(w-right,left+(dataIndex-(start-offset)+.5)*step)),inRsi=thien.enabled&&hoverY>=plotB&&hoverY<plotB+activeRsiHeight,rTop=plotB+8,rBottom=h-32-adxHv,rsiMin=50-50/rsiScaleFactor+rsiScalePan,rsiMax=50+50/rsiScaleFactor+rsiScalePan,cy=inRsi?Math.max(rTop,Math.min(rBottom,hoverY)):Math.max(0,Math.min(plotB,hoverY)),yIn=inRsi?hoverY<=rBottom:(hoverY>=0&&hoverY<=plotB),crossPrice=y2p({top:plotT,height:plotH,min,max},Math.max(0,Math.min(plotB,hoverY))),timeTag=document.getElementById("crosshairTime"),priceTag=document.getElementById("crosshairPrice");ctx.strokeStyle=themeC.cross;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,plotB);if(thien.enabled||adxHv){ctx.moveTo(x,plotB);ctx.lineTo(x,h-24)}if(yIn){ctx.moveTo(left,cy);ctx.lineTo(w-right,cy)}ctx.stroke();ctx.setLineDash([]);const rsiCross=document.getElementById("rsiCrosshairValue");if(inRsi&&yIn){const rv=rsiMax-(cy-rTop)/(rBottom-rTop)*(rsiMax-rsiMin);rsiCross.textContent=rv.toFixed(2);rsiCross.style.top=Math.max(plotB+13,Math.min(h-37-adxHv,cy))+"px";rsiCross.style.display="block"}else rsiCross.style.display="none";timeTag.textContent=fmtCrossTime(crossTime);timeTag.style.left=x+"px";timeTag.style.bottom="auto";timeTag.style.top=(h-22)+"px";timeTag.style.display="block";{const half=timeTag.offsetWidth/2;timeTag.style.left=Math.max(half+6,Math.min(w-half-2,x))+"px"}priceTag.textContent=axisFmt(crossPrice);priceTag.style.top=Math.max(13,Math.min(plotB-13,cy))+"px";priceTag.style.display=inRsi||!yIn?"none":"block";if(c)renderOHLC(c)}
  else{document.getElementById("crosshairTime").style.display="none";document.getElementById("crosshairPrice").style.display="none";document.getElementById("rsiCrosshairValue").style.display="none";renderOHLC(last)}
 drawReplayPick(w,h);}
 document.getElementById("symbolSelect").onchange=e=>chooseAsset(assets.find(a=>a.id===e.target.value));
@@ -3612,6 +3613,34 @@ html[data-theme="light"] .jd.cal .grid>b:nth-child(8),html[data-theme="light"] .
 </style>
 <style>@media(max-width:600px){.jd.cal .nav>button[data-a=last],.jd.cal .nav>button[data-a=card]{order:0;margin-left:0;flex:0 0 auto!important;padding:0 7px!important;white-space:nowrap}.jd.cal .nav{column-gap:4px!important}.jd.cal .nav>b{margin:0}.jd.cal .nav>b{white-space:nowrap}}</style>
 <style>@media(max-width:600px){.jd.cal .nav>select[data-f]{width:auto!important;max-width:45%!important;flex:0 0 auto!important;padding:0 6px}}</style>
+<script>/* chia đôi màn hình: đường cross ngang hiện ở cả 2 chart, theo cùng mức giá */
+(()=>{
+let remote=null,sent=null;
+const peerWin=()=>/[?&]pane=2(&|$)/.test(location.search)?(window.parent!==window?window.parent:null):(document.getElementById("splitFrame")?.contentWindow||null),ORIGIN=location.origin&&location.origin!=="null"&&location.protocol!=="file:"?location.origin:"*";
+const send=p=>{if(p===sent)return;sent=p;const w=peerWin();if(w)try{w.postMessage({ns:3,type:"crossY",price:p},ORIGIN)}catch{}};
+addEventListener("message",e=>{const d=e.data;if(!d||d.ns!==3||d.type!=="crossY"||e.source!==peerWin())return;remote=Number.isFinite(d.price)?d.price:null;scheduleDraw()});
+/* khung RSI: cùng giá trị RSI ở cả 2 bên */
+let remoteR=null,sentR=null;
+const sendR=v=>{if(v===sentR)return;sentR=v;const p=peerWin();if(p)try{p.postMessage({ns:3,type:"crossR",value:v},ORIGIN)}catch{}};
+addEventListener("message",e=>{const d=e.data;if(!d||d.ns!==3||d.type!=="crossR"||e.source!==peerWin())return;remoteR=Number.isFinite(d.value)?d.value:null;scheduleDraw()});
+window.__peerRsi=g=>{const k=g.max-g.min,h=g.bot-g.top;
+  if(g.on&&hoverIndex>=0&&hoverY>g.plotB&&hoverY<=g.bot&&!replayPick&&!(window.__touchMode&&currentTool==="crosshair"&&!window.__chShow)){sendR(g.max-(Math.max(g.top,hoverY)-g.top)/h*k);return}
+  sendR(null);
+  if(!g.on||remoteR===null||!peerWin())return;const y=g.top+(g.max-remoteR)/k*h;if(!(y>=g.top&&y<=g.bot))return;
+  ctx.save();ctx.strokeStyle="#8b93a5";ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(g.left,Math.round(y)+.5);ctx.lineTo(g.w-g.right,Math.round(y)+.5);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#4c525e";ctx.fillRect(g.w-g.right,y-10,g.right,20);ctx.fillStyle="#fff";ctx.font="11px sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(remoteR.toFixed(2),g.w-g.right+8,y);ctx.restore()};
+const draw0=drawSimOverlay;
+drawSimOverlay=function(w,right,left,plotT,plotB,y){draw0.apply(this,arguments);
+  const over=hoverIndex>=0&&hoverY>=plotT&&hoverY<=plotB&&!replayPick&&!(window.__touchMode&&currentTool==="crosshair"&&!window.__chShow)&&candles.length;
+  if(over){const c=candles[candles.length-1].c;let d=Math.abs(c)*.01||1,lo=c-d,hi=c+d,i=0;
+    while(i++<60&&!(y(lo)>=hoverY&&y(hi)<=hoverY)){d*=2;lo=Math.max(c-d,c*1e-6);hi=c+d}
+    for(i=0;i<50;i++){const m=(lo+hi)/2;y(m)>hoverY?lo=m:hi=m}send((lo+hi)/2);return}
+  send(null);
+  if(remote===null||!peerWin())return;const yy=y(remote);if(!(yy>=plotT&&yy<=plotB))return;
+  ctx.save();ctx.strokeStyle="#8b93a5";ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(left,Math.round(yy)+.5);ctx.lineTo(w-right,Math.round(yy)+.5);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#4c525e";ctx.fillRect(w-right,yy-10,right,20);ctx.fillStyle="#fff";ctx.font="11px sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(fmt(remote),w-right+8,yy);ctx.restore()};
+})();
+</script>
 </body>
 </html>
 
