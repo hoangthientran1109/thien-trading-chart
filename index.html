@@ -1984,16 +1984,16 @@ function loadExcelJS(){if(window.ExcelJS)return Promise.resolve();return new Pro
 async function journalExport(){if(!journal.length){toast("Chưa có lệnh đã đóng trong nhật ký");return}
  try{await loadExcelJS()}catch{toast("Không tải được thư viện Excel, kiểm tra mạng");return}
  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Lệnh",{views:[{state:"frozen",ySplit:1,xSplit:2}]}),st=wb.addWorksheet("Thống kê");
- const head=["STT","Ngày giờ vào","Mã","Buy/Sell","Ngày giờ ra","Giá Entry","Giá SL","Giá TP","Mô hình","CTS","Tư duy","Kết quả","RR","Lãi/Lỗ","Lý do vào","Lý do chốt","Kinh nghiệm","Trước khi vào","Trong khi có lệnh","Sau khi chốt","Tuân thủ","Chấm điểm"],width=[6,18,10,10,18,12,12,12,16,12,16,10,8,12,28,28,28,24,24,24,12,12];
+ const head=["STT","Ngày giờ vào","Mã","Buy/Sell","Ngày giờ ra","Giá Entry","Giá SL","Giá TP","Mô hình","CTS","Tư duy","Kết quả","RR","Lãi/Lỗ","Lý do vào","Lý do chốt","Kinh nghiệm"],width=[6,18,10,10,18,12,12,12,18,18,24,10,8,12,28,28,28];
  ws.columns=head.map((h,i)=>({header:h,width:width[i]}));
  /* Excel has no time zone: shift so the cell shows local time */
  const day=t=>t?new Date((t-new Date(t*1000).getTimezoneOffset()*60)*1000):null;
- journal.forEach((j,i)=>{const r=i+2,row=ws.addRow([i+1,day(j.t0),j.sym,j.dir>0?"Buy":"Sell",day(j.t1),j.entry,j.sl,j.tp,null,null,null,null,j.rr,j.pnl,j.noteIn||"",j.noteOut||"",j.lesson||""]);
+ journal.forEach((j,i)=>{const r=i+2,row=ws.addRow([i+1,day(j.t0),j.sym,j.dir>0?"Buy":"Sell",day(j.t1),j.entry,j.sl,j.tp,j.moHinh||"",j.cts||"",j.tuDuy||"",null,j.rr,j.pnl,j.noteIn||"",j.noteOut||"",j.lesson||""]);
   row.getCell(12).value={formula:`IF(N${r}="","",IF(N${r}>0,"Win",IF(N${r}<0,"Loss","Hòa")))`,result:j.pnl>0?"Win":j.pnl<0?"Loss":"Hòa"};
   row.getCell(2).numFmt=row.getCell(5).numFmt="dd/mm/yyyy hh:mm";row.getCell(13).numFmt="0.00";row.getCell(14).numFmt="#,##0.00"});
  const hr=ws.getRow(1);hr.height=22;hr.eachCell(c=>{c.font={bold:true};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFF1D11B"}};c.alignment={vertical:"middle",horizontal:"center"}});
  ws.eachRow((row,n)=>{if(n>1)row.alignment={vertical:"top",wrapText:true}});
- ws.autoFilter="A1:V1";
+ ws.autoFilter="A1:Q1";
  /* stats: helper columns E:I hold the equity curve, so the trade sheet keeps only the requested columns */
  const N=Math.max(1000,journal.length+200),L=N+1,pl="'Lệnh'!$N$2:$N$"+L,res="'Lệnh'!$L$2:$L$"+L,rr="'Lệnh'!$M$2:$M$"+L,cur="INDEX('Lệnh'!$N:$N,ROW())";
  st.columns=[{width:26},{width:16},{width:4},{width:4},{width:14},{width:14},{width:12},{width:10},{width:12}];
@@ -3255,7 +3255,7 @@ function snap(title,marks=[],extra=[]){return new Promise(done=>setTimeout(()=>{
 
 const when=t=>t?new Date(t*1000).toLocaleString("vi-VN"):"";
 const head=j=>j.sym+" · "+(j.dir>0?"BUY":"SELL")+" @ "+j.entry+" · "+when(j.t0)+" · "+(j.pnl>=0?"+":"−")+"$"+Math.abs(j.pnl).toFixed(2)+(j.rr!=null?" ("+j.rr+"R)":"");
-const FIELDS=[["noteIn","Lý do vào lệnh"],["noteOut","Lý do chốt"],["lesson","Kinh nghiệm rút ra"]];
+const FIELDS=[["moHinh","Mô hình"],["cts","CTS"],["tuDuy","Tư duy"],["noteIn","Lý do vào lệnh"],["noteOut","Lý do chốt"],["lesson","Kinh nghiệm rút ra"]];
 
 const price2=v=>v!=null&&Number.isFinite(+v)?fmt(+v):"—";
 const info=j=>["Giá Entry: "+price2(j.entry),"Giá SL: "+price2(j.sl),"Giá TP: "+price2(j.tpSet),"Giá chốt: "+price2(j.exit??j.tp),"Thời gian vào: "+(when(j.t0)||"—"),"Thời gian ra: "+(when(j.t1)||"—"),"Tổng lãi/lỗ: "+(j.pnl>=0?"+":"−")+"$"+Math.abs(j.pnl).toFixed(2),"RR: "+(j.rr??"—")];
