@@ -1153,7 +1153,7 @@ function chartLogo(g,x,y,w){const k=w/64;g.save();g.translate(x-32*k,y-32*k);g.s
 </div>
 <footer class="footer"><span>◉ <strong id="footerStatus">Connecting</strong></span><span id="footerTime">Waiting for first update</span><span class="footer-right" id="timezoneLabel">Local time</span></footer>
 <div id="replayPickBar"><span>Chọn nến để cắt, hoặc nhập mốc:</span><input type="datetime-local" id="replayDatePick"><button id="replayGoPick" type="button">Tới</button><button id="replayCancelPick" type="button" title="Hủy (Esc)">×</button></div>
-<div class="replay-dock" id="replayBar"><div class="rd-row"><button id="replayPickBtn" title="Chọn lại điểm bắt đầu (cắt)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg></button><span class="rd-sep"></span><button id="replayBack" title="Lùi 1 nến (←)">◀</button><button id="replayPlay" title="Chạy / dừng">▶</button><button id="replayFwd" title="Tiến 1 nến (→)">▶❘</button><select id="replaySpeed" title="Tốc độ"><option value="1200">0.5×</option><option value="700" selected>1×</option><option value="350">2×</option><option value="150">5×</option><option value="60">10×</option></select><input type="datetime-local" id="replayDate" title="Chọn ngày giờ muốn tua tới"><button id="replayGo" title="Tua tới mốc này">Đi</button><span id="replayLabel">Replay</span><button id="replayClose" title="Thoát replay">×</button></div><div class="rd-trade" id="rdTrade"><button id="simSell" class="sim-sell" title="Bán (Short) Market">SELL</button><button id="simBuy" class="sim-buy" title="Mua (Long) Market">BUY</button><span class="rd-mode" title="Chỉ vào lệnh Market">Market</span><label class="rd-f">Lot<input id="simLot" inputmode="decimal" autocomplete="off" value="0.01"></label><label class="rd-f">Rủi ro $<input id="simRiskUsd" inputmode="decimal" autocomplete="off" placeholder="số tiền"></label><label class="rd-f">SL<input id="simSL" inputmode="decimal" autocomplete="off" placeholder="giá"></label><label class="rd-f">TP<input id="simTP" inputmode="decimal" autocomplete="off" placeholder="giá"></label><label class="rd-f">Spread<input id="simSpread" inputmode="decimal" autocomplete="off" placeholder="0"></label><button id="simXlsx" type="button">Xuất Excel</button><button id="simClearJ" type="button">Xóa nhật ký</button><button id="simExit" class="sim-close" style="display:none">Đóng lệnh</button><button id="simShare" type="button" title="Chia sẻ lệnh vừa đóng" style="display:none">Chia sẻ</button><span id="simInfo"></span></div></div>
+<div class="replay-dock" id="replayBar"><div class="rd-row"><button id="replayPickBtn" title="Chọn lại điểm bắt đầu (cắt)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg></button><span class="rd-sep"></span><button id="replayBack" title="Lùi 1 nến (←)">◀</button><button id="replayPlay" title="Chạy / dừng">▶</button><button id="replayFwd" title="Tiến 1 nến (→)">▶❘</button><select id="replaySpeed" title="Tốc độ"><option value="1200">0.5×</option><option value="700" selected>1×</option><option value="350">2×</option><option value="150">5×</option><option value="60">10×</option></select><input type="datetime-local" id="replayDate" title="Chọn ngày giờ muốn tua tới"><button id="replayGo" title="Tua tới mốc này">Đi</button><span id="replayLabel">Replay</span><button id="replayClose" title="Thoát replay">×</button></div><div class="rd-trade" id="rdTrade"><button id="simSell" class="sim-sell" title="Bán (Short) Market">SELL</button><button id="simBuy" class="sim-buy" title="Mua (Long) Market">BUY</button><span class="rd-mode" title="Bỏ trống Entry = Market, gõ giá = Limit">Market / Limit</span><label class="rd-f">Entry<input id="simEntry" inputmode="decimal" autocomplete="off" placeholder="market"></label><label class="rd-f">Lot<input id="simLot" inputmode="decimal" autocomplete="off" value="0.01"></label><label class="rd-f">Rủi ro $<input id="simRiskUsd" inputmode="decimal" autocomplete="off" placeholder="số tiền"></label><label class="rd-f">SL<input id="simSL" inputmode="decimal" autocomplete="off" placeholder="giá"></label><label class="rd-f">TP<input id="simTP" inputmode="decimal" autocomplete="off" placeholder="giá"></label><label class="rd-f">Spread<input id="simSpread" inputmode="decimal" autocomplete="off" placeholder="0"></label><button id="simXlsx" type="button">Xuất Excel</button><button id="simClearJ" type="button">Xóa nhật ký</button><button id="simExit" class="sim-close" style="display:none">Đóng lệnh</button><button id="simShare" type="button" title="Chia sẻ lệnh vừa đóng" style="display:none">Chia sẻ</button><span id="simInfo"></span></div></div>
 </div>
 <script>
 const PANE2=/[?&]pane=2(&|$)/.test(location.search),STATE_KEY="northstar.state"+NS_SUF+(PANE2?".p2":"");
@@ -1234,7 +1234,7 @@ function bnConnect(){clearTimeout(bnTimerR);let w;
   else if(d.e==="kline"&&d.k&&d.s===BN.sym&&!bnSkip(d.s,d.k.t/1000,bnIv()[1])){const k=d.k;bnFeed({msg_type:"ohlc",ohlc:{...bnRow([k.t,k.o,k.h,k.l,k.c],d.s),symbol:d.s}});bnReapply()}};
  w.onclose=()=>{if(bnWs!==w)return;bnWasDown=true;bnWsHost++;if(current&&current.src==="binance")bnStatus("Reconnecting…","var(--gold)","Reconnecting");bnTimerR=setTimeout(bnConnect,bnRetry);bnRetry=Math.min(bnRetry*2,30000)};
  w.onerror=()=>{try{w.close()}catch{}}}
-async function bnPoll(){if(!current||current.src!=="binance"||Date.now()-bnLastMsg<6000)return;
+async function bnPoll(){if(!current||current.src!=="binance"||Date.now()-bnLastMsg<6000||(current.providerSymbol==="QQQUSDT"&&window.__ex&&window.__ex.ok))return;
  try{const sym=BN.sym,t=await bnGet("/fapi/v1/ticker/price?symbol="+sym);if(t&&t.price)bnTick(Number(t.price),Number(t.time)||Date.now(),sym);
   if(candles.length&&sourceSeconds>=60){const arr=await bnGet("/fapi/v1/klines?symbol="+sym+"&interval="+bnIv()[0]+"&limit=2");if(current.src==="binance"&&BN.sym===sym){arr.filter(r=>!bnSkip(sym,r[0]/1000,bnIv()[1])).forEach(r=>bnFeed({msg_type:"ohlc",ohlc:{...bnRow(r,sym),symbol:sym}}));bnReapply()}}}catch{}}
 function bnInit(){bnConnect();setInterval(bnPoll,2500);
@@ -1960,7 +1960,7 @@ function simFmt(v){return (v>=0?"+":"−")+"$"+Math.abs(v).toLocaleString("en-US
 function simSpread(){const v=simNum(document.getElementById("simSpread"));return v>0?v:0}
 let simMaster="lot";
 function simSize(){const $=id=>document.getElementById(id),r=$("simRiskUsd");if(!r)return;const p=sim.pos;r.disabled=!!p;if(p){r.value=p.risk>0?(p.risk+(p.sp||0)*p.lot*simContract()).toFixed(2):"";return}
- const sl=simNum($("simSL")),e=simPrice(),per=Number.isFinite(sl)&&Number.isFinite(e)&&sl!==e?(Math.abs(e-sl)+simSpread())*simContract():NaN;
+ const sl=simNum($("simSL")),ie=$("simEntry")?simNum($("simEntry")):NaN,e=Number.isFinite(ie)?ie:simPrice(),per=Number.isFinite(sl)&&Number.isFinite(e)&&sl!==e?(Math.abs(e-sl)+simSpread())*simContract():NaN;
  if(simMaster==="risk"){const m=simNum(r),lot=m>0&&per>0?Math.floor(m/per*100+1e-7)/100:NaN;$("simLot").value=lot>=.01?lot.toFixed(2):""}
  else if(document.activeElement!==r){const L=simNum($("simLot"));r.value=L>0&&per>0?(L*per).toFixed(2):""}}
 function simFloat(){const p=sim.pos;return p?((simPrice()-p.entry)*p.dir-(p.sp||0))*p.lot*simContract():0}
@@ -1984,7 +1984,7 @@ let journal=(()=>{try{const a=JSON.parse(localStorage.getItem(JKEY));return Arra
 function journalSave(){try{localStorage.setItem(JKEY,JSON.stringify(journal))}catch{toast("Không lưu được nhật ký vào máy")}}
 function journalFirst(p){if(isNaN(p.sl0)||p.sl0==null)p.sl0=p.sl;if(isNaN(p.tp0)||p.tp0==null)p.tp0=p.tp}
 function journalAdd(p,pnl,t1,exit,why){const n=v=>Number.isFinite(v)?v:null,sl=n(p.sl0)!=null?n(p.sl0):n(p.sl),risk=sl!=null?((p.entry-sl)*p.dir+(p.sp||0))*(p.lot0||p.lot)*simContract():0;
- journal.push({sym:p.sym,tf:frameName,tp0:n(p.tp0),dir:p.dir,t0:p.t,t1,entry:p.entry,sl,tp:why==="SL"?null:(n(exit)!=null?n(exit):n(p.tp0)),pnl:Math.round(pnl*100)/100,rr:risk>0?Math.round(pnl/risk*100)/100:null,bal:lotNum(lotState.balance)>0?lotNum(lotState.balance):1000});journalSave()}
+ journal.push({sym:p.sym,tf:frameName,lot:p.lot0||p.lot,riskUsd:risk>0?Math.round(risk*100)/100:null,parts:(p.parts||[]).map(x=>({...x})),tp0:n(p.tp0),dir:p.dir,t0:p.t,t1,entry:p.entry,sl,tp:why==="SL"?null:(n(exit)!=null?n(exit):n(p.tp0)),pnl:Math.round(pnl*100)/100,rr:risk>0?Math.round(pnl/risk*100)/100:null,bal:lotNum(lotState.balance)>0?lotNum(lotState.balance):1000});journalSave()}
 function loadExcelJS(){if(window.ExcelJS)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)})}
 async function journalExport(){if(!journal.length){toast("Chưa có lệnh đã đóng trong nhật ký");return}
  try{await loadExcelJS()}catch{toast("Không tải được thư viện Excel, kiểm tra mạng");return}
@@ -3238,6 +3238,7 @@ let geo;const ov0=drawSimOverlay;
 drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){geo={w,right,left,plotT,plotB,y,step,offset,start};ov0.apply(this,arguments)};
 function mark(g,m){if(!geo||m.t==null)return;const x=geo.left+(Math.round(barPositionAtTime(m.t))-geo.start+geo.offset+.5)*geo.step,yy=geo.y(m.price)+28;
   if(!(x>=geo.left&&x<=geo.w-geo.right&&yy>=geo.plotT+28&&yy<=geo.plotB+28))return;
+  if(m.label){partMark(g,x,yy,m.label);return}
   const d=m.up?1:-1;
   g.save();g.fillStyle="#00c853";g.font="22px sans-serif";g.textAlign="center";g.textBaseline=d>0?"top":"bottom";g.fillText(d>0?"▲":"▼",x,yy+d*3);g.restore()}
 const hiRes=S=>{const old=Object.getOwnPropertyDescriptor(window,"devicePixelRatio");Object.defineProperty(window,"devicePixelRatio",{value:S,configurable:true});resize();
@@ -3258,12 +3259,13 @@ function snap(title,marks=[],extra=[]){return new Promise(done=>setTimeout(()=>{
   done(c.toDataURL("image/png"))
 }catch(e){console.warn(e);done(null)}finally{if(back)back()}},60))}
 
+window.jSnap=snap;
 const when=t=>t?new Date(t*1000).toLocaleString("vi-VN"):"";
 const head=j=>j.sym+" · "+(j.dir>0?"BUY":"SELL")+" @ "+j.entry+" · "+when(j.t0)+" · "+(j.pnl>=0?"+":"−")+"$"+Math.abs(j.pnl).toFixed(2)+(j.rr!=null?" ("+j.rr+"R)":"");
 const FIELDS=[["moHinh","Mô hình"],["cts","CTS"],["tuDuy","Tư duy"],["noteIn","Lý do vào lệnh"],["noteOut","Lý do chốt"],["lesson","Kinh nghiệm rút ra"]];
 
 const price2=v=>v!=null&&Number.isFinite(+v)?fmt(+v):"—";
-const info=j=>["Giá Entry: "+price2(j.entry),"Giá SL: "+price2(j.sl),"Giá TP: "+price2(j.tpSet),"Giá chốt: "+price2(j.exit??j.tp),"Thời gian vào: "+(when(j.t0)||"—"),"Thời gian ra: "+(when(j.t1)||"—"),"Tổng lãi/lỗ: "+(j.pnl>=0?"+":"−")+"$"+Math.abs(j.pnl).toFixed(2),"RR: "+(j.rr??"—")];
+const info=j=>["Giá Entry: "+price2(j.entry),"Lot: "+jLot(j),"Tiền SL: "+jRisk(j),"Giá SL: "+price2(j.sl),"Giá TP: "+price2(j.tpSet),"Giá chốt: "+price2(j.exit??j.tp),"Thời gian vào: "+(when(j.t0)||"—"),"Thời gian ra: "+(when(j.t1)||"—"),"Tổng lãi/lỗ: "+(j.pnl>=0?"+":"−")+"$"+Math.abs(j.pnl).toFixed(2),"RR: "+(j.rr??"—")];
 function modal(title){const d=document.createElement("dialog");d.className="jd";d.innerHTML="<header><span></span><button type=button>Đóng</button></header>";d.querySelector("span").textContent=title;d.querySelector("button").onclick=()=>d.close();d.addEventListener("keydown",e=>e.stopPropagation());d.addEventListener("close",()=>d.remove());document.body.appendChild(d);d.showModal();return d}
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 async function download(j){const pics=await Promise.all((await Promise.all(["in","out"].map(s=>j.id?get(j.id+s):null))).filter(Boolean).map(load));
@@ -3297,7 +3299,7 @@ const close0=simClosePos;
 simClosePos=function(price,why,t){const p=sim.pos;if(!p)return;const n=journal.length;close0(price,why,t);if(journal.length<=n)return;
   replayStop();
   const j=journal[journal.length-1];j.exit=price;const tp=p.tp0??p.tp;j.tpSet=Number.isFinite(tp)?tp:null;j.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);journalSave();
-  const out=snap("Đóng lệnh ("+why+") @ "+fmt(price)+" · "+when(t),[{t,price,up:p.dir<0}],(()=>{const a=info(j);return[a.slice(0,4).join("   |   "),a.slice(4).join("   |   ")]})());
+  const out=snap("Đóng lệnh ("+why+") @ "+fmt(price)+" · "+when(t),[...(p.parts||[]).map(x=>({t:x.t,price:x.price,label:"✂ "+x.lot.toFixed(2)+" lot"})),{t,price,up:p.dir<0}],(()=>{const a=info(j);return[a.slice(0,6).join("   |   "),a.slice(6).join("   |   ")]})());
   Promise.all([p.shot,out]).then(async([a,b])=>{await put(j.id+"in",a);await put(j.id+"out",b);body(modal(head(j)),j)})};
 
 function show(){const d=modal("Nhật ký lệnh ("+journal.length+")");
@@ -3548,7 +3550,7 @@ html[data-theme="light"] .jd.cal #rStats .rs-bar select{background:#fff}
 (()=>{
 let j=null,hide=false,timer,bar;
 const end=(exit=true)=>{clearInterval(timer);bar?.remove();j=null;window.reviewing=false;if(exit)replayExit();else scheduleDraw()};
-function paint(){if(!bar)return;bar.querySelector("span").textContent=(j.dir>0?"BUY ":"SELL ")+j.sym+(hide?"":" · "+(j.pnl<0?"-":"")+"$"+Math.abs(j.pnl).toFixed(2));bar.querySelector("[data-r=hide]").textContent=hide?"Hiện kết quả":"Ẩn kết quả";scheduleDraw()}
+function paint(){if(!bar)return;bar.querySelector("span").textContent=(j.dir>0?"BUY ":"SELL ")+j.sym+" · "+jLot(j)+" lot · SL "+jRisk(j)+(hide?"":" · "+(j.pnl<0?"-":"")+"$"+Math.abs(j.pnl).toFixed(2));bar.querySelector("[data-r=hide]").textContent=hide?"Hiện kết quả":"Ẩn kết quả";scheduleDraw()}
 function load(){clearInterval(timer);const a=assets.find(x=>x.id===j.sym);if(!a)return;
   if(current.id!==a.id)chooseAsset(a);if(j.tf&&frameName!==j.tf)document.querySelector('[data-frame="'+j.tf+'"]')?.click();
   replayStop();let tries=0;timer=setInterval(()=>{if(++tries>40){end();toast("Không tải được dữ liệu cho lệnh này");return}if(!candles.length||current.id!==a.id)return;clearInterval(timer);
@@ -3568,8 +3570,9 @@ drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){draw0.appl
   ctx.save();ctx.beginPath();ctx.rect(left,0,w-right-left,plotB);ctx.clip();ctx.font="600 11px sans-serif";ctx.textBaseline="bottom";ctx.textAlign="left";
   const line=(v,col,label)=>{if(v==null||!Number.isFinite(y(v)))return;ctx.strokeStyle=ctx.fillStyle=col;ctx.lineWidth=1;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(x0,y(v));ctx.lineTo(w-right,y(v));ctx.stroke();ctx.setLineDash([]);ctx.fillText(label+" "+fmt(v),Math.max(left,x0)+10,y(v)-3)};
   const mark=(x,v,up,col)=>{const yy=y(v);if(!Number.isFinite(yy))return;const s=up?1:-1;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x-7,yy+12*s);ctx.lineTo(x+7,yy+12*s);ctx.closePath();ctx.fill()};
-  line(j.entry,"#38a9e0",j.dir>0?"BUY":"SELL");line(j.sl,"#e54861","SL");line(j.tp0,"#18b694","TP");mark(x0,j.entry,j.dir>0,j.dir>0?"#18ae8b":"#e54861");
+  line(j.entry,"#38a9e0",(j.dir>0?"BUY ":"SELL ")+jLot(j)+" lot @");line(j.sl,"#e54861","SL "+jRisk(j)+" @");line(j.tp0,"#18b694","TP");mark(x0,j.entry,j.dir>0,j.dir>0?"#18ae8b":"#e54861");
   if(done&&exit!=null){const x1=xAt(j.t1);mark(x1,exit,j.dir<0,"#f5d000");ctx.strokeStyle="#f5d000";ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x0,y(j.entry));ctx.lineTo(x1,y(exit));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#f5d000";ctx.fillText("Thoát "+fmt(exit),x1+10,y(exit)-3)}
+  if(!hide)(j.parts||[]).forEach(q=>{if(c.t>=q.t)partMark(ctx,xAt(q.t),y(q.price),"✂ "+q.lot.toFixed(2)+" lot")});
   ctx.restore()};
 })();
 </script>
@@ -3693,6 +3696,7 @@ const orig=feedMsg;feedMsg=function(m){const done=m&&pend.get(m.req_id);if(!done
 /* mốc replay (giây) = lúc nến replay cuối cùng đóng; 0 = đang xem trực tiếp */
 function mark(){if(!replayCutoff)return 0;const c=candles[candles.length-1-replayCutoff];return c?nextFrameEpoch(c.t,1):0}
 async function get(a,tf,sec,n,T){const sym=a.providerSymbol;
+ if(sym==="QQQUSDT"&&window.__ex&&window.__ex.ok){try{return(await window.__ex.bars(sec,T)).map(x=>({t:x.epoch,h:x.high,l:x.low,c:x.close}))}catch{return null}}
  if(a.src==="binance"){try{const arr=await bnGet("/fapi/v1/klines?symbol="+sym+"&interval="+tf+"&limit="+n+(T?"&endTime="+(T*1000-1):""));return arr.filter(r=>!bnSkip(sym,r[0]/1000,sec)).map(r=>{const x=bnRow(r,sym);return{t:x.epoch,h:x.high,l:x.low,c:x.close}})}catch{return null}}
  return new Promise(res=>{const rid=++seq;pend.set(rid,res);setTimeout(()=>{if(pend.delete(rid))res(null)},8000);send({ticks_history:sym,count:n,end:T?String(T-1):"latest",style:"candles",granularity:sec,req_id:rid})})}
 let running=false,loadedAt=0,key="";
@@ -3707,6 +3711,93 @@ async function load(){paint();if(!on||running||document.hidden||!current.provide
  }finally{running=false}}
 addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#trendBtn"))return;e.stopPropagation();e.preventDefault();on=!on;try{localStorage.setItem("northstar.trend",on?"1":"0")}catch{}load()},true);
 let shown="";setInterval(()=>{const T=mark(),[id,old]=key.split("|");if(id!==current.id||(!T)!==(!+old)||(T&&T<+old)){if(shown!==current.id+"|"+T){shown=current.id+"|"+T;data={}}load()}else if((T&&T!==+old&&Date.now()-loadedAt>700)||(!T&&Date.now()-loadedAt>5000))load();else paint()},300);load();
+})();
+</script>
+<script>
+/* ===== US100 lấy giá USTEC Exness qua bottradeforex; lỗi thì quay về nguồn cũ ===== */
+(function(){
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),API=LOCAL?"/ex/":"https://bottradeforex.com/api/",Q="broker=exness&symbol=USTEC",SYM="QQQUSDT";
+const TF={60:"M1",300:"M5",900:"M15",1800:"M30",3600:"H1",14400:"H4",86400:"D1"};
+const EX={ok:null,last:0,ticks:[],price:null};window.__ex=EX;
+const base=len=>Object.keys(TF).map(Number).filter(s=>len%s===0).pop()||60;
+const group=(rows,len)=>{const m=new Map();for(const r of rows){const t=Math.floor(r.epoch/len)*len,c=m.get(t);if(!c)m.set(t,{...r,epoch:t});else{c.high=Math.max(c.high,r.high);c.low=Math.min(c.low,r.low);c.close=r.close}}return[...m.values()]};
+EX.bars=async function(len,endSec){const tf=base(len),ac=new AbortController(),timer=setTimeout(()=>ac.abort(),8000);
+ try{const res=await fetch(API+(LOCAL?"bars?tf=":"bars?"+Q+"&tf=")+TF[tf],{signal:ac.signal});if(!res.ok)throw new Error(res.status);const d=await res.json();
+  let rows=d.bars.map(b=>({epoch:b[0],open:b[1],high:b[2],low:b[3],close:b[4]}));if(!rows.length)throw new Error("trống");
+  if(endSec)rows=rows.filter(r=>r.epoch<endSec);return len>tf?group(rows,len):rows}finally{clearTimeout(timer)}};
+const badge=document.createElement("div");badge.style.cssText="position:absolute;left:8px;bottom:34px;z-index:20;font:600 11px sans-serif;padding:2px 6px;border-radius:4px;pointer-events:none;color:#131722";
+const host=document.getElementById("watermark");if(host)host.parentElement.appendChild(badge);
+function paint(){const show=current&&current.providerSymbol===SYM&&EX.ok!==null;badge.style.display=show?"":"none";if(!show)return;
+ const stale=Date.now()-EX.last>15000;badge.textContent=!EX.ok?"⚠ QQQ quy đổi, KHÔNG phải giá Exness":stale?"⚠ Exness USTEC: chưa có giá mới":"Exness USTEC";badge.style.background=!EX.ok||stale?"#ff9800":"#00e676"}
+function use(ok){const changed=EX.ok!==ok;EX.ok=ok;if(changed){bnLastTrade=null;bnKlineSet()}paint()}
+const oHist=bnHistory;bnHistory=async function(count,endSec){if(BN.sym!==SYM)return oHist(count,endSec);const len=sourceSeconds;
+ try{if(len<60){await EX.bars(60);use(true);if(endSec!=null)return[];
+   const rows=group(EX.ticks.map(x=>({epoch:x.t,open:x.p,high:x.p,low:x.p,close:x.p})),len);return rows}
+  const rows=await EX.bars(len,endSec);use(true);return rows}
+ catch(e){if(endSec!=null&&EX.ok)return[];use(false);return oHist(count,endSec)}};
+const mine=()=>current&&current.providerSymbol===SYM&&EX.ok;
+const oTick=bnTick;bnTick=function(p,t,sym){if(sym===SYM&&EX.ok)return;oTick(p,t,sym)};
+const oKline=bnKlineSet;bnKlineSet=function(){if(!mine())return oKline();if(bnKline&&bnWs&&bnWs.readyState===1)bnWs.send(JSON.stringify({method:"UNSUBSCRIBE",params:[bnKline],id:++bnId}));bnKline=""};
+const oPatch=bnPatch;bnPatch=async function(){if(!mine())return oPatch();window.__keepView=true;requestCandles()};
+const es=new EventSource(API+(LOCAL?"stream":"stream?"+Q));
+es.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}const p=+d.bid,t=+d.time;if(!Number.isFinite(p)||!t)return;
+ const gap=EX.last&&Date.now()-EX.last>30000;EX.last=Date.now();EX.ticks.push({t,p});if(EX.ticks.length>20000)EX.ticks.splice(0,5000);
+ if(!EX.ok)return;const a=bnAsset(SYM);if(!a)return;quotes.set(a.id,{price:p,time:t});
+ if(current!==a){paint();return}
+ if(gap){bnPatch();return}
+ bnLastTrade={p,t:t*1000,sym:SYM};
+ if(candles.length&&!replayCutoff&&!window.__rpFeed){const len=sourceSeconds;let row;
+  if(len<60)row={epoch:t,open:p,high:p,low:p,close:p};else{const b=d.bars&&d.bars[TF[base(len)]];if(b)row={epoch:b[0],open:b[1],high:b[2],low:b[3],close:b[4]}}
+  const s=row&&normalizeCandle(row),c=s&&aggregateCandles([s])[0];if(c&&c.t>=candles[candles.length-1].t)upsertCandle(c)}
+ bnHeavy(p,t*1000,SYM);scheduleDraw();paint()};
+setInterval(paint,1000);
+EX.bars(60).then(()=>use(true)).catch(()=>use(false));
+})();
+</script>
+<script>
+/* ===== lệnh limit trong replay + dấu chốt một phần ===== */
+function partMark(g,x,yy,text){if(!Number.isFinite(x)||!Number.isFinite(yy))return;g.save();g.setLineDash([]);g.fillStyle="#f5d000";g.beginPath();g.arc(x,yy,6,0,7);g.fill();g.font="700 11px sans-serif";g.textAlign="center";g.textBaseline="bottom";const w=g.measureText(text).width+8;g.fillRect(x-w/2,yy-25,w,15);g.fillStyle="#111";g.fillText(text,x,yy-12);g.restore()}
+/* lệnh cũ chưa lưu lot: suy ngược từ lãi/lỗ và R, ghi dấu ≈ */
+function jCalc(j){const c=(lotSpecs[j.sym]||{contract:1}).contract,risk=j.riskUsd>0?j.riskUsd:(j.rr?Math.abs(j.pnl/j.rr):NaN),d=Math.abs(j.entry-j.sl),lot=j.lot>0?j.lot:(j.sl!=null&&d>0?risk/(d*c):NaN);return{risk,lot}}
+function jLot(j){const v=jCalc(j).lot;return Number.isFinite(v)?(j.lot>0?"":"≈")+v.toFixed(2):"—"}
+function jRisk(j){const v=jCalc(j).risk;return Number.isFinite(v)?(j.riskUsd>0?"":"≈")+"$"+v.toFixed(2):"—"}
+(function(){
+const $=id=>document.getElementById(id);let pend=null,geo=null,drag=false,from=NaN;
+const clear=()=>{pend=null;$("simEntry").value="";$("simExit").textContent="Đóng lệnh";simRender();scheduleDraw()};
+const open1=simOpen;simOpen=function(dir){const e=simNum($("simEntry")),cur=simPrice();
+ if(sim.pos||window.reviewing||!replayOpen()||!Number.isFinite(e)||e===cur){if(!sim.pos)pend=null;return open1(dir)}
+ if((cur-e)*dir<0){toast(dir>0?"BUY LIMIT phải thấp hơn giá hiện tại":"SELL LIMIT phải cao hơn giá hiện tại");return}
+ simSize();const lot=Math.round(simNum($("simLot"))*100)/100,sl=simNum($("simSL")),tp=simNum($("simTP"));if(!(lot>=.01)){toast("Lot tối thiểu 0.01");return}if(!simValid(dir,e,sl,tp))return;
+ pend={sym:current.id,dir,lot,entry:e,sl,tp,t:simTime()};simRender();scheduleDraw();toast("Đặt "+(dir>0?"BUY":"SELL")+" LIMIT "+lot.toFixed(2)+" @ "+fmt(e))};
+const check1=simCheck;simCheck=function(c){const q=pend;if(!q||sim.pos||q.sym!==current.id||c.t<=q.t)return check1(c);
+ if(q.dir>0?c.l>q.entry:c.h<q.entry)return;pend=null;const entry=q.dir>0?Math.min(q.entry,c.o):Math.max(q.entry,c.o);
+ const p=sim.pos={sym:q.sym,pr:precision(current),dir:q.dir,lot:q.lot,lot0:q.lot,realized:0,parts:[],entry,sl:q.sl,tp:q.tp,sl0:q.sl,tp0:q.tp,sp:simSpread(),t:c.t,risk:simRisk(q.dir,entry,q.sl,q.lot)};
+ $("simEntry").value="";$("simExit").textContent="Đóng lệnh";toast("Khớp LIMIT @ "+fmt(entry));
+ if(window.jSnap)p.shot=window.jSnap("Khớp limit "+(p.dir>0?"BUY":"SELL")+" "+p.sym+" @ "+fmt(entry));
+ /* cùng nến khớp mà chạm SL thì tính SL */
+ if(!isNaN(p.sl)&&(p.dir>0?c.l<=p.sl:c.h>=p.sl))simClosePos(p.dir>0?Math.min(p.sl,entry):Math.max(p.sl,entry),"SL",c.t);else simRender()};
+const render1=simRender;simRender=function(){render1();if(pend&&!sim.pos&&$("simInfo")){const b=$("simExit");b.style.display="";b.textContent="Hủy limit";$("simInfo").innerHTML="Chờ "+(pend.dir>0?"BUY":"SELL")+" LIMIT "+pend.lot.toFixed(2)+" @ "+fmt(pend.entry)}};
+addEventListener("click",e=>{if(pend&&!sim.pos&&e.target.closest&&e.target.closest("#simExit")){e.stopPropagation();clear()}},true);
+$("simEntry").addEventListener("input",()=>{simSize();scheduleDraw()});
+$("simEntry").addEventListener("change",()=>{if(!pend)return;const v=simNum($("simEntry"));if(Number.isFinite(v)&&(simPrice()-v)*pend.dir>=0&&simValid(pend.dir,v,pend.sl,pend.tp))pend.entry=v;else $("simEntry").value=pend.entry.toFixed(2);simSize();simRender();scheduleDraw()});
+/* kéo đường entry (chưa đặt hoặc limit đang chờ) */
+const level=()=>sim.pos?NaN:pend?pend.entry:simNum($("simEntry"));
+const at=e=>e.clientY-canvas.getBoundingClientRect().top;
+const priceAt=py=>{let a=level()*.5,b=level()*1.5;for(let i=0;i<50;i++){const m=(a+b)/2;if(geo.y(m)>py)a=m;else b=m}return Math.round(a*100)/100};
+const hit=e=>{if(!geo||!replayOpen()||!Number.isFinite(level())||e.target.tagName!=="CANVAS")return false;const x=e.clientX-canvas.getBoundingClientRect().left;return x>=geo.left&&x<=geo.w-geo.right&&Math.abs(at(e)-geo.y(level()))<=(e.pointerType==="mouse"?7:18)};
+const stop=e=>{e.preventDefault();e.stopImmediatePropagation()};
+addEventListener("pointerdown",e=>{if(e.button||!hit(e))return;drag=true;from=level();stop(e)},true);
+addEventListener("pointermove",e=>{if(!drag){if(hit(e))e.target.style.cursor="ns-resize";return}stop(e);const v=priceAt(at(e));$("simEntry").value=v.toFixed(2);if(pend)pend.entry=v;simSize();scheduleDraw()},true);
+const up=e=>{if(!drag)return;drag=false;stop(e);
+ if(pend){const bad=(simPrice()-pend.entry)*pend.dir<0;if(bad||!simValid(pend.dir,pend.entry,pend.sl,pend.tp)){pend.entry=from;$("simEntry").value=from.toFixed(2);if(bad)toast("Giá này không còn là lệnh limit, đã trả về giá cũ")}simRender()}scheduleDraw()};
+addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true);
+for(const n of["mousedown","mousemove","touchstart","touchmove"])addEventListener(n,e=>{if(drag)stop(e)},{capture:true,passive:false});$("simEntry").addEventListener("keydown",e=>e.stopPropagation());
+const draw1=drawSimOverlay;drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){draw1.apply(this,arguments);
+ geo=null;if(pend&&(!replayOpen()||window.reviewing))pend=null;if(!replayOpen()||window.reviewing)return;const now=simTime();ctx.save();ctx.beginPath();ctx.rect(left,0,w-right-left,plotB);ctx.clip();
+ geo={y,left,right,w,plotT,plotB};
+ const typed=simNum($("simEntry"));if(!pend&&!sim.pos&&Number.isFinite(typed)){ctx.strokeStyle=ctx.fillStyle="#f5a623";ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(left,y(typed));ctx.lineTo(w-right,y(typed));ctx.stroke();ctx.setLineDash([]);ctx.font="600 11px sans-serif";ctx.fillText("↕ Entry "+fmt(typed),left+10,y(typed)-4)}
+ if(pend&&pend.sym===current.id){ctx.strokeStyle=ctx.fillStyle="#f5a623";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(left,y(pend.entry));ctx.lineTo(w-right,y(pend.entry));ctx.stroke();ctx.font="600 11px sans-serif";ctx.fillText((pend.dir>0?"BUY":"SELL")+" LIMIT "+pend.lot.toFixed(2)+" @ "+fmt(pend.entry),left+10,y(pend.entry)-4)}
+ const p=sim.pos;if(p&&p.sym===current.id)(p.parts||[]).forEach(q=>{if(now>=q.t)partMark(ctx,left+(Math.round(barPositionAtTime(q.t))-start+offset+.5)*step,y(q.price),"✂ "+q.lot.toFixed(2)+" lot")});ctx.restore()};
 })();
 </script>
 </body>
