@@ -4029,6 +4029,128 @@ html body dialog.jd.cal .pane-journal details{padding:7px 0}
 html body dialog.jd.cal .pane-journal summary{align-items:center;gap:8px}
 }
 </style>
+<style>/* Thi quỹ 2-Step (mô phỏng) */
+#fundHud{position:fixed;left:50%;transform:translateX(-50%);z-index:60;width:min(520px,calc(100vw - 16px));box-sizing:border-box;padding:6px 10px;border-radius:8px;background:#11151c;border:1px solid #3a3c40;color:#e6e6e6;font-size:12px;cursor:pointer;text-align:center;display:none}
+#fundHud.warn{border-color:#f23645;background:#2a1013}
+html body dialog.jd.fund{position:fixed;inset:0;margin:auto;height:fit-content;width:min(560px,calc(100vw - 20px));max-height:85vh;overflow-y:auto;box-sizing:border-box}
+.jd.fund label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.jd.fund label>:is(input,select){width:55%;height:34px}
+.jd.fund canvas{width:100%;border-radius:10px;display:block;margin-bottom:8px}
+.jd.fund .act{display:flex;gap:8px;flex-wrap:wrap}
+.fund-confetti{position:fixed;top:-12px;width:7px;height:12px;pointer-events:none;z-index:2}</style>
+<script>
+(()=>{
+const KEY="thien.fund",TITLE={1:"CHALLENGE",2:"VERIFICATION",3:"FUNDED"};
+let F=null,dlg=null;try{F=JSON.parse(localStorage.getItem(KEY))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(F))}catch{}};
+const usd=v=>(v<0?"−$":"$")+Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:2});
+const dayFmt=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Prague"}),dayKey=t=>dayFmt.format(t*1000);
+const running=()=>F&&F.status==="run";
+const floors=()=>[F.dayStart-F.size*F.daily/100,F.size*(1-F.max/100)];
+const roll=t=>{const k=dayKey(t);if(k!==F.day){F.day=k;F.dayStart=F.bal}};
+const newStage=stage=>Object.assign(F,{stage,bal:F.size,dayStart:F.size,day:"",days:[],trades:[],curve:[F.size],peak:F.size,dd:0,status:"run",since:null,why:""});
+const dd=eq=>{F.dd=Math.max(F.dd,(F.peak-eq)/F.size*100)};
+function sync(){ /* đếm ngày giao dịch, gồm cả lệnh chờ tự khớp */
+ if(running()&&sim.pos){const t=sim.pos.t,k=dayKey(t);roll(t);if(!F.days.includes(k))F.days.push(k);if(F.since==null)F.since=t;F.lastT=Math.max(F.lastT||0,t)}}
+/* chờ đóng ghi chú lệnh rồi mới hiện thẻ */
+function later(kind){setTimeout(function wait(){if(document.querySelector("dialog.jd[open]:not(.fund):not(.gn)"))return setTimeout(wait,300);card(kind)},400)}
+function fail(why){F.status="fail";F.why=why;save();later("fail")}
+function after(before,closed){ /* cộng lãi lỗ vừa chốt vào tài khoản thi */
+ const d=sim.bal-before;F.bal+=d;F.lastT=Math.max(F.lastT||0,simTime()||0);
+ if(closed){const x=sim.trades[sim.trades.length-1];F.trades.push({pnl:x.pnl,r:x.risk0>0?x.pnl/x.risk0:0})}
+ F.curve.push(F.bal);F.peak=Math.max(F.peak,F.bal);dd(F.bal);
+ const [df,mf]=floors();
+ if(F.bal<=mf+1e-6)return fail("Chạm mức lỗ tối đa");
+ if(F.bal<=df+1e-6)return fail("Chạm mức lỗ trong ngày");
+ const goal=F.stage===1?F.t1:F.t2;
+ if(F.stage<3&&!sim.pos&&F.days.length>=4&&F.bal>=F.size*(1+goal/100)-1e-6){F.status="pass";save();later("pass")}
+ save()}
+const close0=simClosePos;simClosePos=function(price,why,t){const on=running()&&sim.pos,b=sim.bal;if(on){sync();roll(t??simTime())}close0.apply(this,arguments);if(on)after(b,true)};
+const part0=simPartial;simPartial=function(dir){const on=running()&&sim.pos,b=sim.bal,p=sim.pos;if(on)roll(simTime());part0.apply(this,arguments);if(on&&sim.pos===p&&sim.bal!==b)after(b,false)};
+const open0=simOpen;simOpen=function(dir){
+ if(F&&replayOpen()&&!sim.pos){
+  if(F.status==="fail"){toast("Bài thi đã rớt — bấm Thi quỹ để làm lại");return}
+  if(running()){if(simTime()<(F.lastT||0)){toast("Đang thi: không được vào lệnh ở đoạn đã trade");return}
+   if(Math.abs(sim.bal-F.bal)>.005)sim.bal=F.bal;roll(simTime())}}
+ open0.apply(this,arguments);sync();if(running())save()};
+const check0=simCheck;simCheck=function(c){
+ const p=sim.pos;
+ if(running()&&p&&c.t>p.t){sync();roll(c.t);
+  const unit=p.lot*simContract(),eq=px=>F.bal+((px-p.entry)*p.dir-(p.sp||0))*unit;
+  let worst=p.dir>0?c.l:c.h;if(!isNaN(p.sl))worst=p.dir>0?Math.max(worst,Math.min(p.sl,c.o)):Math.min(worst,Math.max(p.sl,c.o));
+  const [df,mf]=floors(),floor=Math.max(df,mf);
+  if(eq(worst)<=floor){let px=p.entry+p.dir*((floor-F.bal)/unit+(p.sp||0));px=p.dir>0?Math.min(px,c.o):Math.max(px,c.o);
+   simClosePos(px,"MANUAL",c.t);if(running())fail(floor===mf?"Chạm mức lỗ tối đa":"Chạm mức lỗ trong ngày");return}
+  dd(eq(worst))}
+ check0.apply(this,arguments);sync()};
+const reset0=simReset;simReset=function(){if(running()&&sim.pos)simClosePos(simPrice(),"MANUAL",simTime());reset0();if(running()){sim.bal=F.bal;simRender()}};
+
+/* thanh theo dõi */
+const hud=document.createElement("div");hud.id="fundHud";document.body.append(hud);
+const btn=document.createElement("button");btn.type="button";btn.id="fundBtn";btn.className="top-button";btn.textContent="🏆 Thi quỹ";btn.style.cssText="width:auto;padding:0 8px;white-space:nowrap";
+document.getElementById("replayBar").append(btn);
+function paint(){
+ const bar=document.getElementById("replayBar");
+ if(!F||!replayOpen()){hud.style.display="none";return}
+ sync();const f=running()&&sim.pos?simFloat():0,eq=F.bal+f,[df,mf]=floors(),goal=F.size*(1+(F.stage===1?F.t1:F.t2)/100);
+ const used=Math.max((F.dayStart-eq)/(F.dayStart-df),(F.size-eq)/(F.size-mf));
+ hud.textContent=TITLE[F.stage]+(F.status==="fail"?" · RỚT":F.status==="pass"?" · ĐẬU":(F.stage<3?" · còn "+usd(Math.max(0,goal-eq))+" · ngày "+F.days.length+"/4":" · lời "+usd(F.bal-F.size))+" · hôm nay còn "+usd(eq-df)+" · cháy còn "+usd(eq-mf));
+ hud.classList.toggle("warn",F.status==="fail"||used>=.8);
+ hud.style.display="block";hud.style.bottom=(innerHeight-bar.getBoundingClientRect().top+6)+"px"}
+const render0=simRender;simRender=function(){render0.apply(this,arguments);paint()};
+setInterval(paint,500);
+
+/* hộp thoại */
+function box(title,html){dlg?.remove();dlg=document.createElement("dialog");dlg.className="jd fund";dlg.innerHTML=`<header><span>${title}</span><button type="button" data-a="x">Đóng</button></header>`+html;
+ dlg.addEventListener("keydown",e=>e.stopPropagation());dlg.addEventListener("close",()=>dlg?.remove());document.body.append(dlg);dlg.showModal();return dlg}
+function setup(){
+ const v=F||{name:"Hoang Thien",size:100000,t1:10,t2:5,daily:5,max:10,split:80};
+ const num=(k,l)=>`<label>${l}<input type="number" data-k="${k}" value="${v[k]}" min="0.5" step="0.5"></label>`;
+ const d=box("Thi quỹ 2-Step · Mô phỏng",`<label>Tên trên thẻ<input data-k="name" maxlength="30"></label><label>Vốn<select data-k="size">${[10000,25000,50000,100000,200000].map(s=>`<option value="${s}"${s==v.size?" selected":""}>${usd(s)}</option>`).join("")}</select></label>`+num("t1","Mục tiêu Challenge %")+num("t2","Mục tiêu Verification %")+num("daily","Lỗ tối đa/ngày %")+num("max","Lỗ tối đa %")+num("split","Chia lợi nhuận %")+'<div class="act"><button type="button" data-a="go">Bắt đầu thi</button></div>');
+ d.querySelector('[data-k="name"]').value=v.name;
+ d.onclick=e=>{const a=e.target.dataset.a;if(a==="x")d.close();if(a!=="go")return;
+  if(!replayOpen()){toast("Mở Replay và chọn nến bắt đầu trước");return}
+  if(sim.pos){toast("Đóng lệnh đang mở trước khi thi");return}
+  const o={};d.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=i.dataset.k==="name"?i.value.trim()||"Trader":+i.value);
+  if(![o.t1,o.t2,o.daily,o.max,o.split].every(x=>x>0&&x<=100)){toast("Các mức % phải từ 0 đến 100");return}
+  F={...o,payouts:[],lastT:0};newStage(1);save();reset0();sim.bal=F.size;d.close();simRender()}}
+function status(){
+ if(!F)return setup();
+ const can=F.stage===3&&running()&&!sim.pos&&F.bal>F.size&&F.since!=null&&simTime()-F.since>=14*86400;
+ const d=box("Thi quỹ · "+TITLE[F.stage],`<p>Số dư ${usd(F.bal)} · ${F.trades.length} lệnh · ${F.days.length} ngày${F.why?" · "+F.why:""}</p>${F.stage===3&&running()?"<p>Rút được khi đủ 14 ngày (giờ replay), đang có lời và không còn lệnh mở.</p>":""}<div class="act">${can?'<button type="button" data-a="pay">Rút tiền</button>':""}${F.status==="pass"?'<button type="button" data-a="pass">Xem thẻ Pass</button>':""}${F.payouts.length?'<button type="button" data-a="last">Thẻ payout gần nhất</button>':""}<button type="button" data-a="new">Thi lại từ đầu</button></div>`);
+ d.onclick=e=>{const a=e.target.dataset.a;if(a==="x")d.close();else if(a==="new"){if(sim.pos){toast("Đóng lệnh đang mở trước");return}setup()}else if(a==="pass")card("pass");else if(a==="last")card("pay");
+  else if(a==="pay"){const profit=F.bal-F.size;F.payouts.push({amt:profit*F.split/100,profit,date:dayKey(simTime())});F.bal=F.dayStart=F.peak=sim.bal=F.size;F.curve.push(F.size);F.since=simTime();save();simRender();card("pay")}}}
+btn.onclick=status;hud.onclick=status;
+
+/* thẻ Pass / Payout / Rớt — thiết kế riêng, luôn ghi MÔ PHỎNG */
+function draw(kind){
+ const c=document.createElement("canvas");c.width=1600;c.height=1000;const g=c.getContext("2d"),main={pass:"#e8c36a",pay:"#3fe0c5",fail:"#f26b76"}[kind],pay=F.payouts[F.payouts.length-1];
+ const bg=g.createRadialGradient(800,300,50,800,500,1100);bg.addColorStop(0,"#182030");bg.addColorStop(1,"#05070b");g.fillStyle=bg;g.fillRect(0,0,1600,1000);
+ g.strokeStyle=main;g.lineWidth=5;g.strokeRect(36,36,1528,928);g.lineWidth=1.5;g.strokeRect(54,54,1492,892);
+ const lo=Math.min(...F.curve),hi=Math.max(...F.curve),n=F.curve.length-1||1;g.globalAlpha=.22;g.lineWidth=6;g.beginPath();F.curve.forEach((v,i)=>g.lineTo(90+1420*i/n,800-430*(v-lo)/(hi-lo||1)));g.stroke();g.globalAlpha=1;
+ const text=(s,y,size,color="#eef1f6",weight=600,x=800)=>{g.fillStyle=color;g.font=`${weight} ${size}px system-ui,sans-serif`;g.textAlign="center";g.fillText(s,x,y,1400)};
+ text("BACKTEST · THI QUỸ MÔ PHỎNG",130,30,main);
+ text(kind==="pay"?"PAYOUT":kind==="fail"?"CHƯA ĐẬU":"CHÚC MỪNG · PASS",250,88,main,800);
+ text(F.name,390,100,"#fff",700);
+ text(kind==="pay"?usd(pay.amt):TITLE[F.stage]+" · "+usd(F.size),560,kind==="pay"?150:64,kind==="pay"?main:"#eef1f6",800);
+ text(kind==="pay"?`Lợi nhuận ${usd(pay.profit)} · chia ${F.split}% · ${pay.date}`:kind==="fail"?F.why:"Đã hoàn thành đầy đủ điều kiện",640,34,"#aeb6c4",400);
+ const T=F.trades,R=T.reduce((a,x)=>a+x.r,0),st=[["Lợi nhuận",kind==="pay"?usd(pay.profit):usd(F.bal-F.size)],["Winrate",T.length?Math.round(T.filter(x=>x.pnl>0).length/T.length*100)+"%":"—"],["Tổng R",R.toFixed(2)+"R"],["Sụt giảm",F.dd.toFixed(1)+"%"],["Số ngày",String(F.days.length)]];
+ st.forEach(([k,v],i)=>{const x=200+300*i;text(k,810,26,"#8b94a5",400,x);text(v,862,44,"#fff",700,x)});
+ text("Kết quả backtest mô phỏng · không phải chứng nhận hay khoản chi trả thật",925,22,"#6f7888",400);
+ return c}
+function card(kind){
+ const c=draw(kind),d=box("Kết quả · Mô phỏng",'<div class="act"><button type="button" data-a="save">Lưu ảnh</button>'+(kind==="pass"&&F.status==="pass"?`<button type="button" data-a="next">Vào ${F.stage===1?"Verification":"Funded"}</button>`:"")+(kind==="fail"?'<button type="button" data-a="new">Thi lại</button>':"")+"</div>");
+ d.querySelector(".act").before(c);
+ d.onclick=e=>{const a=e.target.dataset.a;if(a==="x")d.close();else if(a==="new")setup();
+  else if(a==="next"){newStage(F.stage+1);save();sim.bal=F.size;sim.trades=[];d.close();simRender()}
+  else if(a==="save")c.toBlob(async b=>{const f=new File([b],"thi-quy-"+kind+".png",{type:"image/png"});
+   if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch{}return}
+   const l=document.createElement("a");l.href=URL.createObjectURL(b);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000)})};
+ if(kind!=="fail"&&!matchMedia("(prefers-reduced-motion:reduce)").matches)for(let i=0;i<60;i++){const s=document.createElement("i");s.className="fund-confetti";s.style.left=Math.random()*100+"%";s.style.background=["#e8c36a","#3fe0c5","#fff"][i%3];d.append(s);
+  s.animate([{transform:"translateY(0) rotate(0)"},{transform:`translateY(${innerHeight+40}px) rotate(${Math.random()*720}deg)`}],{duration:1800+Math.random()*1600,delay:Math.random()*500,fill:"forwards"}).onfinish=()=>s.remove()}}
+window.fundState=()=>F;
+})();
+</script>
 </body>
 </html>
 
