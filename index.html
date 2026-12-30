@@ -3376,8 +3376,8 @@ function render(){
 function fitFilters(){const n=d?.querySelector(".pane-cal .nav"),c=n?.querySelector("[data-a=card]");if(!c||!c.offsetWidth)return;const phone=matchMedia("(max-width:600px)").matches,w=(c.getBoundingClientRect().right-n.getBoundingClientRect().left-4)/2;
   n.querySelectorAll("select").forEach(x=>{if(phone){x.style.setProperty("width",w+"px","important");x.style.setProperty("max-width",w+"px","important")}else{x.style.removeProperty("width");x.style.removeProperty("max-width")}})}
 addEventListener("resize",fitFilters);document.fonts?.ready.then(fitFilters);document.fonts?.addEventListener("loadingdone",fitFilters);
-function tab(t){d.dataset.tab=t;requestAnimationFrame(fitFilters);d.querySelectorAll("[data-tab-btn]").forEach(b=>b.classList.toggle("on",b.dataset.tabBtn===t));if(t==="stats")document.getElementById("simStats").click();if(t==="journal")window.jView.list(d.querySelector(".pane-journal"))}
-function open(t="cal"){if(d?.open){tab(t);return}d=document.createElement("dialog");d.className="jd cal";d.innerHTML='<header><div class="tabs"><button type="button" data-tab-btn="cal">Lịch P&L</button><button type="button" data-tab-btn="stats">Thống kê</button><button type="button" data-tab-btn="journal">Nhật ký</button></div><button type="button" data-a="x">Đóng</button></header><div class="pane-cal"></div><div class="pane-stats"></div><div class="pane-journal"></div>';d.addEventListener("close",e=>{if(e.target===d)d.remove()});d.addEventListener("keydown",e=>e.stopPropagation());
+function tab(t){d.dataset.tab=t;requestAnimationFrame(fitFilters);d.querySelectorAll("[data-tab-btn]").forEach(b=>b.classList.toggle("on",b.dataset.tabBtn===t));if(t==="stats")document.getElementById("simStats").click();if(t==="journal")window.jView.list(d.querySelector(".pane-journal"));if(t==="friends")window.friendsView?.(d.querySelector(".pane-friends"))}
+function open(t="cal"){if(d?.open){tab(t);return}d=document.createElement("dialog");d.className="jd cal";d.innerHTML='<header><div class="tabs"><button type="button" data-tab-btn="cal">Lịch P&L</button><button type="button" data-tab-btn="stats">Thống kê</button><button type="button" data-tab-btn="journal">Nhật ký</button><button type="button" data-tab-btn="friends">Bạn bè</button></div><button type="button" data-a="x">Đóng</button></header><div class="pane-cal"></div><div class="pane-stats"></div><div class="pane-journal"></div><div class="pane-friends"></div>';d.addEventListener("close",e=>{if(e.target===d)d.remove()});d.addEventListener("keydown",e=>e.stopPropagation());
   d.onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;if(b.dataset.tabBtn)return tab(b.dataset.tabBtn);if(a==="card")return card();if(b.dataset.day)day=+b.dataset.day;else if(a==="x")return d.close();else if(a==="last")latest();else if(a){const t=new Date(y,m+(a==="next"?1:-1),1);y=t.getFullYear();m=t.getMonth();day=0}else return;render()};
   d.onchange=e=>{const k=e.target.dataset.f;if(!k)return;if(k==="sym")sym=e.target.value;else dir=e.target.value;render()};
   latest();document.body.append(d);render();d.tabIndex=-1;d.showModal();d.focus();tab(t)}
@@ -3842,6 +3842,61 @@ html[data-theme="light"] .jd.cal .grid>b:nth-child(8){color:#8a6d00!important}
 </style>
 <style>.drawing-toolbar .draw-orient{color:#e8eaee}html[data-theme="light"] .drawing-toolbar .draw-orient{color:#131722}.drawing-toolbar .draw-orient:hover{background:rgba(127,127,127,.22)}</style>
 <style>@media(max-width:600px){html body .jd.cal .tabs button{white-space:nowrap;padding-left:6px;padding-right:6px;font-size:14px}}</style>
+<style>.jd.cal:not([data-tab="friends"]) .pane-friends,.jd.cal[data-tab="friends"] :is(.pane-cal,.pane-stats,.pane-journal){display:none}
+.fr button{height:34px;padding:0 12px;border:1px solid #45484d;border-radius:6px;background:#26272b;color:#fff;cursor:pointer;margin:0 8px 8px 0}
+.fr input{width:100%;box-sizing:border-box;margin:4px 0 8px;padding:7px;border-radius:6px;border:1px solid #45484d;background:transparent;color:inherit}
+.fr summary{display:flex;gap:8px;align-items:center;cursor:pointer;padding:8px 0}.fr details details{margin-left:14px}.fr img{display:block;max-width:100%;margin:6px 0;cursor:zoom-in}</style>
+<script>
+/* ===== tab Ban be: chia se nhat ky chi xem ===== */
+(function(){
+if(/[?&]pane=2(&|$)/.test(location.search))return;
+const MY="thien.friends.me",LIST="thien.friends.list",UP="thien.friends.up";
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const rand=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,"0")).join("");
+const encode=m=>"BB1."+btoa(JSON.stringify([m.url,m.key,m.view]));
+const decode=t=>{try{const [url,key,view]=JSON.parse(atob(t.trim().replace(/^BB1\./,"")));return /^https:\/\//.test(url)&&key&&/^\w{20,}$/.test(view)?{url,key,view}:null}catch{return null}};
+const head=c=>({apikey:c.key,...(c.key.startsWith("eyJ")?{Authorization:"Bearer "+c.key}:{})});
+async function call(c,fn,body){const r=await fetch(c.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{...head(c),"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
+const shot=k=>new Promise(ok=>{const q=indexedDB.open("thien.shots",1);q.onupgradeneeded=()=>q.result.createObjectStore("s");q.onerror=()=>ok(null);q.onsuccess=()=>{const g=q.result.transaction("s").objectStore("s").get(k);g.onsuccess=()=>{q.result.close();ok(g.result)};g.onerror=()=>ok(null)}});
+const webp=src=>new Promise(ok=>{const i=new Image();i.onerror=()=>ok(null);i.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,1600/i.width);c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);c.toBlob(ok,"image/webp",.8)};i.src=src});
+let busy=null,again=false,timer;
+async function publish(){const m=read(MY,null);if(!m)return true;if(busy){again=true;return busy}
+ busy=(async()=>{const done=read(UP,{}),out=[];let good=true;
+  for(const j of journal){const pics=[];for(const s of["in","out"]){if(!j.id)break;const path=m.view+"/"+j.id+s+".webp";
+     if(!done[path]){try{const src=await shot(j.id+s),blob=src&&await webp(src);if(blob&&blob.type==="image/webp"){const r=await fetch(m.url+"/storage/v1/object/shots/"+path,{method:"POST",headers:{...head(m),"Content-Type":"image/webp"},body:blob});
+          if(r.ok||/exists|Duplicate/i.test(await r.text())){done[path]=1;write(UP,done)}else good=false}}catch{good=false}}
+     if(done[path])pics.push(s)}
+   out.push({...j,pics})}
+  try{if(await call(m,"share_put",{p_view:m.view,p_owner:m.owner,p_name:m.name,p_data:out})!==true)good=false}catch{good=false}
+  return good})();
+ const res=await busy;busy=null;if(again){again=false;return publish()}return res}
+const later=()=>{clearTimeout(timer);timer=setTimeout(publish,4000)};
+const save0=journalSave;journalSave=function(){save0();later()};later();
+const el=(t,text,p)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;p&&p.append(e);return e};
+const btn=(text,p,fn)=>{const b=el("button",text,p);b.type="button";b.onclick=e=>{e.preventDefault();e.stopPropagation();fn(b)};return b};
+const FIELDS=[["moHinh","Mô hình"],["cts","CTS"],["tuDuy","Tư duy"],["noteIn","Lý do vào lệnh"],["noteOut","Lý do chốt"],["lesson","Kinh nghiệm rút ra"]];
+function zoom(src){const d=el("dialog",null,document.body);d.style.cssText="width:96vw;max-width:96vw;padding:0;border:0";const i=el("img",null,d);i.src=src;i.style.width="100%";d.onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()}
+function trade(c,j,p){const x=el("details",null,p);let t;try{t=jView.head(j)}catch{t=String(j.sym)}el("summary",t,x);
+ x.ontoggle=()=>{if(!x.open||x.children.length>1)return;const num=v=>v!=null&&Number.isFinite(+v)?String(+v):"—";
+  const f=el("div",["Giá Entry: "+num(j.entry),"Lot: "+jLot(j),"Tiền SL: "+jRisk(j),"Giá SL: "+num(j.sl),"Giá TP: "+num(j.tpSet),"Giá chốt: "+num(j.exit??j.tp),"RR: "+num(j.rr)].join("\n"),x);f.style.whiteSpace="pre-line";
+  for(const s of j.pics||[]){const i=el("img",null,x);i.src=c.url+"/storage/v1/object/public/shots/"+c.view+"/"+encodeURIComponent(j.id)+encodeURIComponent(s)+".webp";i.loading="lazy";i.onclick=()=>zoom(i.src)}
+  for(const[k,l]of FIELDS)if(j[k]){el("b",l,x);el("div",String(j[k]),x).style.whiteSpace="pre-wrap"}}}
+window.friendsView=function(host){host.replaceChildren();const w=el("div",null,host);w.className="fr";const bar=el("div",null,w),area=el("div",null,w),list=el("div",null,w);bar.style.marginTop="10px";
+ btn("Tạo mã",bar,async()=>{area.replaceChildren();let m=read(MY,null);const box=el("div",null,area);
+  const showCode=()=>{box.replaceChildren();el("div","Gửi mã này cho bạn (họ chỉ xem được):",box);const i=el("input",null,box);i.readOnly=true;i.value=encode(m);i.onfocus=()=>i.select();btn("Chép mã",box,b=>{i.select();navigator.clipboard?.writeText(i.value);b.textContent="Đã chép"});const s=el("div","Đang đưa nhật ký lên…",box);publish().then(ok=>s.textContent=ok?"Đã đưa nhật ký lên.":"⚠ Chưa đưa lên được. Kiểm tra mạng và đã chạy file SQL chưa.")};
+  if(m)return showCode();
+  let c=read("thien.sync",null);if(!c?.url)c=read(LIST,[]).map(f=>decode(f.code)).find(Boolean);
+  if(!c?.url){el("div","Cần cài đồng bộ Supabase trước, hoặc nhập mã của bạn bè trước.",box);return}
+  el("div","Tên hiển thị của bạn:",box);const n=el("input",null,box);n.maxLength=40;btn("Xong",box,()=>{if(!n.value.trim())return n.focus();m={url:c.url,key:c.key,view:rand(),owner:rand(),name:n.value.trim()};write(MY,m);showCode()})});
+ btn("Nhập mã",bar,()=>{area.replaceChildren();const i=el("input",null,area);i.placeholder="Dán mã bạn bè gửi (BB1.…)";const msg=el("div",null,area);
+  btn("Thêm",area,async()=>{const c=decode(i.value),all=read(LIST,[]);if(!c){msg.textContent="Mã không đúng.";return}if(all.some(f=>decode(f.code)?.view===c.view)){msg.textContent="Mã này đã thêm rồi.";return}
+   try{const r=await call(c,"share_get",{p_view:c.view});if(!r){msg.textContent="Không thấy nhật ký của mã này.";return}all.push({code:i.value.trim(),name:r.name});write(LIST,all);area.replaceChildren();draw()}catch{msg.textContent="Không kết nối được. Thử lại sau."}})});
+ function draw(){list.replaceChildren();read(LIST,[]).forEach(f=>{const c=decode(f.code);if(!c)return;const x=el("details",null,list),s=el("summary",null,x),nm=el("b",f.name,s);nm.style.flex="1";const act=el("span",null,s);
+   const trash=()=>{act.replaceChildren();btn("🗑",act,()=>{act.replaceChildren("Xóa? ");btn("Xóa",act,()=>{write(LIST,read(LIST,[]).filter(o=>o.code!==f.code));draw()});btn("Không",act,trash)}).title="Xóa bạn này"};trash();
+   const body=el("div",null,x);x.ontoggle=async()=>{if(!x.open)return;body.textContent="Đang tải…";try{const r=await call(c,"share_get",{p_view:c.view});body.replaceChildren();if(!r||!r.data?.length){body.textContent="Chưa có lệnh nào.";return}nm.textContent=r.name+" ("+r.data.length+")";r.data.slice().reverse().forEach(j=>trade(c,j,body))}catch{body.textContent="Không tải được."}}})}
+ draw()};
+})();
+</script>
 </body>
 </html>
 
