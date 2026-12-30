@@ -4053,7 +4053,7 @@ const dd=eq=>{F.dd=Math.max(F.dd,(F.peak-eq)/F.size*100)};
 function sync(){ /* đếm ngày giao dịch, gồm cả lệnh chờ tự khớp */
  if(running()&&sim.pos){const t=sim.pos.t,k=dayKey(t);roll(t);if(!F.days.includes(k))F.days.push(k);if(F.since==null)F.since=t;F.lastT=Math.max(F.lastT||0,t)}}
 /* chờ đóng ghi chú lệnh rồi mới hiện thẻ */
-function later(kind){setTimeout(function wait(){if(document.querySelector("dialog.jd[open]:not(.fund):not(.gn)"))return setTimeout(wait,300);card(kind)},400)}
+function later(kind){setTimeout(function wait(){if(document.querySelector("dialog.jd[open]:not(.fund):not(.gn)"))return setTimeout(wait,300);if(F)card(kind)},400)}
 function fail(why){F.status="fail";F.why=why;save();later("fail")}
 function after(before,closed){ /* cộng lãi lỗ vừa chốt vào tài khoản thi */
  const d=sim.bal-before;F.bal+=d;F.lastT=Math.max(F.lastT||0,simTime()||0);
@@ -4117,8 +4117,12 @@ function setup(){
 function status(){
  if(!F)return setup();
  const can=F.stage===3&&running()&&!sim.pos&&F.bal>F.size&&F.since!=null&&simTime()-F.since>=14*86400;
- const d=box("Thi quỹ · "+TITLE[F.stage],`<p>Số dư ${usd(F.bal)} · ${F.trades.length} lệnh · ${F.days.length} ngày${F.why?" · "+F.why:""}</p>${F.stage===3&&running()?"<p>Rút được khi đủ 14 ngày (giờ replay), đang có lời và không còn lệnh mở.</p>":""}<div class="act">${can?'<button type="button" data-a="pay">Rút tiền</button>':""}${F.status==="pass"?'<button type="button" data-a="pass">Xem thẻ Pass</button>':""}${F.payouts.length?'<button type="button" data-a="last">Thẻ payout gần nhất</button>':""}<button type="button" data-a="new">Thi lại từ đầu</button></div>`);
- d.onclick=e=>{const a=e.target.dataset.a;if(a==="x")d.close();else if(a==="new"){if(sim.pos){toast("Đóng lệnh đang mở trước");return}setup()}else if(a==="pass")card("pass");else if(a==="last")card("pay");
+ const d=box("Thi quỹ · "+TITLE[F.stage],`<p>Số dư ${usd(F.bal)} · ${F.trades.length} lệnh · ${F.days.length} ngày${F.why?" · "+F.why:""}</p>${F.stage===3&&running()?"<p>Rút được khi đủ 14 ngày (giờ replay), đang có lời và không còn lệnh mở.</p>":""}<div class="act">${can?'<button type="button" data-a="pay">Rút tiền</button>':""}${F.status==="pass"?'<button type="button" data-a="pass">Xem thẻ Pass</button>':""}${F.payouts.length?'<button type="button" data-a="last">Thẻ payout gần nhất</button>':""}<button type="button" data-a="new">Thi lại từ đầu</button><button type="button" data-a="quit">Hủy thi</button></div>`);
+ d.onclick=e=>{const a=e.target.dataset.a;if(a==="x")d.close();
+  else if(a==="quit"){if(sim.pos){toast("Đóng lệnh đang mở trước");return}
+   if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Bấm lần nữa để hủy (xóa bài thi)";return}
+   F=null;try{localStorage.removeItem(KEY)}catch{}reset0();d.close();paint();toast("Đã hủy thi — backtest tự do")}
+  else if(a==="new"){if(sim.pos){toast("Đóng lệnh đang mở trước");return}setup()}else if(a==="pass")card("pass");else if(a==="last")card("pay");
   else if(a==="pay"){const profit=F.bal-F.size;F.payouts.push({amt:profit*F.split/100,profit,date:dayKey(simTime())});F.bal=F.dayStart=F.peak=sim.bal=F.size;F.curve.push(F.size);F.since=simTime();save();simRender();card("pay")}}}
 btn.onclick=status;hud.onclick=status;
 
