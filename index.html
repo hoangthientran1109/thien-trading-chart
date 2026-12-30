@@ -3262,7 +3262,7 @@ function snap(title,marks=[],extra=[]){return new Promise(done=>setTimeout(()=>{
 
 window.jSnap=snap;
 const when=t=>t?new Date(t*1000).toLocaleString("vi-VN"):"";
-const brief=j=>String(j.sym).replace("/","")+" - "+(j.dir>0?"BUY":"SELL")+" - "+(j.pnl>=0?"+":"−")+"$"+Math.abs(j.pnl).toLocaleString("en-US",{maximumFractionDigits:2})+(j.rr!=null?" ("+j.rr+"R)":"");
+const brief=j=>String(j.sym).replace("/","")+" - "+(j.dir>0?"BUY":"SELL")+" - "+(j.pnl>=0?"+":"−")+"$"+Math.abs(j.pnl).toLocaleString("en-US",{minimumFractionDigits:Number.isInteger(j.pnl)?0:2,maximumFractionDigits:2})+(j.rr!=null?" ("+j.rr+"R)":"");
 const head=j=>j.sym+" · "+(j.dir>0?"BUY":"SELL")+" @ "+j.entry+" · "+when(j.t0)+" · "+(j.pnl>=0?"+":"−")+"$"+Math.abs(j.pnl).toFixed(2)+(j.rr!=null?" ("+j.rr+"R)":"");
 const FIELDS=[["moHinh","Mô hình"],["cts","CTS"],["tuDuy","Tư duy"],["noteIn","Lý do vào lệnh"],["noteOut","Lý do chốt"],["lesson","Kinh nghiệm rút ra"]];
 
@@ -4023,7 +4023,8 @@ html body dialog.jd.cal>header>button[data-a=x]{font-size:13px;height:30px;min-h
 html body dialog.jd.cal :is(.pane-stats,.pane-journal,.pane-friends){box-sizing:border-box;padding:0 6px;font-size:14px}
 html body dialog.jd.cal .pane-journal :is(b,span,summary,div){font-size:14px}
 html body dialog.jd.cal .pane-journal>select{margin-left:10px!important;width:180px;max-width:calc(100% - 150px);height:32px;padding:0 6px;font-size:13px}
-html body dialog.jd.cal .pane-journal summary button{font-size:13px;line-height:1;min-width:0;min-height:0;width:28px;height:26px;padding:0;margin:0;flex:none}
+html body dialog.jd.cal .pane-journal summary button{font-size:13px;line-height:1;height:26px;padding:0 8px;margin:0 2px}
+html body dialog.jd.cal .pane-journal summary button[title="Xóa lệnh"]{min-width:0;min-height:0;width:28px;height:26px;padding:0;margin:0;flex:none}
 html body dialog.jd.cal .pane-journal details{padding:7px 0}
 html body dialog.jd.cal .pane-journal summary{align-items:center;gap:8px}
 }
