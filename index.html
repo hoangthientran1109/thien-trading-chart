@@ -4000,6 +4000,15 @@ scheduleDraw()})();
 .jd.gn input[type=color]{width:36px;height:32px;padding:2px;flex:none}
 .jd.gn select{height:32px;border-radius:6px;border:1px solid #3a3c40;background:#26272b;color:inherit}
 html[data-theme="light"] .jd.gn select{background:#fff;border-color:#d7d7d7}</style>
+<style>/* điện thoại: bảng nhật ký hình vuông, đặt cứng giữa màn hình, luôn nằm dưới tai thỏ */
+@media(max-width:600px),(max-height:500px){
+html body dialog.jd.cal[open]{--side:min(calc(100vw - 20px),calc(100vh - 100px));
+ position:fixed!important;margin:0!important;transform:none!important;right:auto!important;bottom:auto!important;
+ width:var(--side)!important;max-width:var(--side)!important;height:var(--side)!important;min-height:0!important;max-height:var(--side)!important;
+ left:calc((100vw - var(--side)) / 2)!important;top:max(70px,calc((100vh - var(--side)) / 2))!important;
+ overflow-y:auto!important;overflow-x:hidden!important}
+}
+</style>
 </body>
 </html>
 
