@@ -3832,14 +3832,16 @@ b.onclick=e=>{e.stopPropagation();v=!v;try{localStorage.setItem(KEY,v?"1":"0")}c
  requestAnimationFrame(()=>{const p=bar.offsetParent;if(!p||!bar.style.left)return;const max=(x,y)=>Math.max(0,x-y-6);bar.style.top=Math.min(bar.offsetTop,max(p.clientHeight,bar.offsetHeight))+"px";if(bar.style.transform==="none")bar.style.left=Math.min(bar.offsetLeft,max(p.clientWidth,bar.offsetWidth))+"px"})}})();
 </script>
 <style>
-.jd.cal .grid>b:nth-child(8){color:#d9c36a!important}
-.jd.cal .grid>.wk{border-left:0!important;border-right:0!important;box-shadow:none}
-@media(min-width:601px){.jd.cal .grid>b:nth-child(8),.jd.cal .grid>.wk{position:relative}}
-.jd.cal .grid>b:nth-child(8)::after,.jd.cal .grid>.wk::after{content:"";position:absolute;inset:-5px -4px;background:rgba(245,208,0,.04);border:solid rgba(245,208,0,.35);border-width:0 1px;pointer-events:none}
-.jd.cal .grid>b:nth-child(8)::after{border-top-width:1px;border-radius:8px 8px 0 0;top:0}
-.jd.cal .grid>.wk:last-child::after{border-bottom-width:1px;border-radius:0 0 8px 8px;bottom:0}
-@media(max-width:600px){.jd.cal .grid>b:nth-child(8)::after,.jd.cal .grid>.wk::after{left:-1px;right:0}}
+.jd.cal .grid{--wkl:rgba(245,208,0,.45)}
+.jd.cal .grid>b:nth-child(8){color:#d9c36a!important;align-self:stretch;display:flex;align-items:center;justify-content:center;box-shadow:inset 1px 0 0 var(--wkl),inset -1px 0 0 var(--wkl),inset 0 1px 0 var(--wkl)!important}
+html body .jd.cal .grid>.wk.wk{border-left:1px solid var(--wkl)!important;border-right:1px solid var(--wkl)!important;border-radius:0!important;box-shadow:none!important}
+html body .jd.cal .grid>.wk.wk:last-child{border-bottom:1px solid var(--wkl)!important}
+html body .jd.cal .grid>:nth-child(8n+7){border-right-width:0!important}
+html[data-theme="light"] .jd.cal .grid{--wkl:rgba(176,137,0,.6)}
+html[data-theme="light"] .jd.cal .grid>b:nth-child(8){color:#8a6d00!important}
 </style>
+<style>.drawing-toolbar .draw-orient{color:#e8eaee}html[data-theme="light"] .drawing-toolbar .draw-orient{color:#131722}.drawing-toolbar .draw-orient:hover{background:rgba(127,127,127,.22)}</style>
+<style>@media(max-width:600px){html body .jd.cal .tabs button{white-space:nowrap;padding-left:6px;padding-right:6px;font-size:14px}}</style>
 </body>
 </html>
 
