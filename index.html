@@ -1075,7 +1075,7 @@ function chartLogo(g,x,y,w){const k=w/64;g.save();g.translate(x-32*k,y-32*k);g.s
     <option value="XAUUSD">XAUUSD</option><option value="BTCUSD">BTCUSD</option><option value="US100">US100</option>
   </select>
   <button class="icon-button active" id="candleType" title="Biểu đồ nến"><svg viewBox="0 0 24 24"><path d="M8 3.5V7M8 15v5M16 5.5V8M16 17v3.5"/><rect x="5.8" y="7" width="4.4" height="8" rx=".8"/><rect x="13.8" y="8" width="4.4" height="9" rx=".8"/></svg></button>
-  <button class="top-button" id="indMenuBtn" type="button" title="Indicators" aria-haspopup="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5l5.2-6.3 4.1 3.6 6.2-8.3"/><path d="M21.5 15v7M18 18.5h7"/></svg> <span class="top-actions-hide">Indicators</span></button><div class="ind-menu" id="indMenu"><button class="top-button ind-item" id="indicatorsBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 12c2 0 2-6.5 4.5-6.5S10 18.5 12.5 18.5 15 5.5 17.5 5.5 19 12 21 12"/></svg><span class="ind-name">RSI</span><span class="ind-tog" role="switch" title="Bật / tắt"></span></button><button class="top-button ind-item active" id="ctsBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 18l4.2-8.5 3.6 5L16 5.5l2.4 5.2L21 8"/></svg><span class="ind-name">CTS</span><span class="ind-tog" role="switch" title="Bật / tắt"></span></button><button class="top-button ind-item active" id="emaBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 15c3-7 6-7 9-2s6 3 9-5"/></svg><span class="ind-name">EMA</span><span class="ind-tog" role="switch" title="Bật / tắt"></span></button><button class="top-button ind-item" id="adxBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 19V9M9 19V5M14 19v-7M19 19V8"/></svg><span class="ind-name">ADX</span><span class="ind-tog" role="switch" title="Bật / tắt"></span></button></div>
+  <button class="top-button" id="indMenuBtn" type="button" title="Indicators" aria-haspopup="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5l5.2-6.3 4.1 3.6 6.2-8.3"/><path d="M21.5 15v7M18 18.5h7"/></svg> <span class="top-actions-hide">Indicators</span></button><div class="ind-menu" id="indMenu"><button class="top-button ind-item" id="indicatorsBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 12c2 0 2-6.5 4.5-6.5S10 18.5 12.5 18.5 15 5.5 17.5 5.5 19 12 21 12"/></svg><span class="ind-name">RSI</span><span class="ind-tog" role="switch" title="Bật / tắt"></span></button><button class="top-button ind-item active" id="ctsBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 18l4.2-8.5 3.6 5L16 5.5l2.4 5.2L21 8"/></svg><span class="ind-name">CTS</span><span class="ind-tog" role="switch" title="Bật / tắt"></span></button><button class="top-button ind-item active" id="emaBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 15c3-7 6-7 9-2s6 3 9-5"/></svg><span class="ind-name">EMA</span><span class="ind-tog" role="switch" title="Bật / tắt"></span></button><button class="top-button ind-item" id="adxBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 19V9M9 19V5M14 19v-7M19 19V8"/></svg><span class="ind-name">ADX</span><span class="ind-tog" role="switch" title="Bật / tắt"></span></button><button class="top-button ind-item" id="gannBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 20l4-9 3 4 5-11 3 8 3-4"/></svg><span class="ind-name">Gann</span><span class="ind-tog" role="switch" title="Bật / tắt"></span></button></div>
   <button class="icon-button" id="replayBtn" title="Bar Replay"><svg viewBox="0 0 24 24"><path d="M6 6v12"/><path d="M18 6.5v11L9.5 12z"/></svg></button>
   <button class="icon-button" id="splitBtn" title="Chia đôi màn hình (2 chart, đồng bộ nét vẽ)"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M12 5v14"/></svg></button>
 <button class="icon-button" id="alertBtn" title="Cảnh báo"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
@@ -3914,6 +3914,69 @@ html body .jd.cal .grid>b:nth-child(8)::after,html body .jd.cal .grid>.wk.wk::af
 html body .jd.cal .grid>b:nth-child(8)::after{border-top:1px solid var(--wkl)}
 }
 </style>
+<script>/* chỉ báo Gann (chuyển từ Pine "Gann Swing [F1]" © meomeo105, MPL 2.0 https://mozilla.org/MPL/2.0/) */
+function gannCalc(C){
+ const n=C.length;if(n<2)return[];
+ const five=v=>Array(5).fill(v),F0={x:five(C[0].t),y:five(C[0].c)},F1={x:five(C[0].t),y:five(C[0].c)},S={x:five(C[0].t),y:five(C[0].c)};
+ const gann=[],sgann=[],out=[],choch=[0,0];let mark=0,now=0;
+ const add=(a,x,y)=>{a.x.unshift(x);a.y.unshift(y);if(a.x.length>8){a.x.pop();a.y.pop()}},set=(a,x,y)=>{a.x[0]=x;a.y[0]=y};
+ const calcF1=(x,p)=>{const f=F1.y,y=F0.y,up=f[0]>=f[1],dn=f[0]<=f[1];
+  if((up&&y[0]<f[1])||(dn&&y[0]>f[1])||(up&&y[0]<y[1]&&y[0]<y[2]&&y[1]<y[3]&&y[2]<y[3])||(dn&&y[0]>y[1]&&y[0]>y[2]&&y[1]>y[3]&&y[2]>y[3])){add(F1,x,p);return 1}
+  if((up&&p>=f[0])||(dn&&p<=f[0])){set(F1,x,p);return 2}
+  return 0};
+ const calcS=(x,p)=>{const s=S.y,up=s[0]>=s[1],dn=s[0]<=s[1];
+  if(mark===0){
+   if((up&&p>=s[0])||(dn&&p<=s[0])){set(S,x,p);return 2}
+   if((up&&p<s[1])||(dn&&p>s[1])){add(S,x,p);return 1}
+   if((up&&p<s[0]&&p>s[1])||(dn&&p>s[0]&&p<s[1])){add(S,x,p);mark=p;return 1}
+  }else if(mark>0){
+   if((up&&p<s[1])||(dn&&p>s[1])){add(S,x,p);mark=0;return 1}
+   if((up&&p>s[2])||(dn&&p<s[2])){set(S,x,p);mark=0;return 2}
+   if((up&&p<=s[2]&&p>=s[0])||(dn&&p>=s[2]&&p<=s[0])){set(S,x,p);mark=p;return 2}
+  }
+  return 0};
+ const draw=(r,list,a,i,dash)=>{
+  if(r===1)list.unshift({x1:a.x[1],y1:a.y[1],x2:a.x[0],y2:a.y[0],dash:dash?[1,3]:[]});
+  else if(r===2&&list.length){list[0].x2=a.x[0];list[0].y2=a.y[0]}};
+ const choCh=(a,i,show,dash)=>{const y=a.y;
+  if((y[3]>y[2]&&y[3]<y[1]&&y[0]<y[2])||(y[3]<y[2]&&y[3]>y[1]&&y[0]>y[2])){
+   if(show&&y[2]>0&&choch[i]!==y[2]){choch[i]=y[2];out.push({x1:a.x[2],y1:y[2],x2:now,y2:y[2],dash})}}};
+ const point=(x,p)=>{
+  add(F0,x,p);const r=calcF1(x,p);if(!r)return;
+  draw(r,gann,F1,0,true);choCh(F1,0,false,[1,3]); /* ChoCh Gann: tắt như bản gốc */
+  const q=calcS(x,p);if(!q)return;
+  draw(q,sgann,S,1,false);
+  /* bỏ đường Gann trùng với đường SGann */
+  const a=sgann[1],b=gann[1];if(a&&b&&a.x1===b.x1&&a.y1===b.y1&&a.x2===b.x2&&a.y2===b.y2)gann.splice(1,1);
+  choCh(S,1,true,[6,4])};
+ const both=(t,a,b)=>{now=t;const v=F0.y[0];if((v>a&&v>b)||(v<a&&v<b))point(t,F0.y[1]);point(t,a);point(t,b)};
+ let ph=C[0].h,pl=C[0].l;
+ for(let i=1;i<n;i++){const{t,o,h,l,c}=C[i];
+  if(h>ph&&l>pl)both(t,l,h);
+  else if(h<ph&&l<pl)both(t,h,l);
+  else if((h>=ph&&l<pl)||(h>ph&&l<=pl))c>o?both(t,l,h):both(t,h,l);
+  else if(h<=ph&&l>=pl)continue;
+  ph=h;pl=l}
+ return gann.concat(sgann,out)}
+(()=>{
+const KEY="thien.gann",btn=document.getElementById("gannBtn");let on=false,key="",lines=[];
+try{on=localStorage.getItem(KEY)==="1"}catch{}
+btn.classList.toggle("active",on);
+const flip=()=>{on=!on;btn.classList.toggle("active",on);try{localStorage.setItem(KEY,on?"1":"0")}catch{}scheduleDraw()};
+btn.onclick=flip;
+const t0=toggleInd;toggleInd=function(id){if(id==="gannBtn")flip();else t0(id)};
+const ov=drawSimOverlay;
+drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){
+ if(on&&candles.length>2){
+  const n=candles.length-1,z=candles[n-1],k=[current.id,frameName,n,candles[0].t,z.t,z.h,z.l,z.c].join("|"); /* bỏ nến đang chạy */
+  if(k!==key){key=k;lines=gannCalc(candles.slice(0,n))}
+  const X=t=>left+(barPositionAtTime(t)-start+offset+.5)*step;
+  ctx.save();ctx.beginPath();ctx.rect(left,plotT,w-left-right,plotB-plotT);ctx.clip();ctx.strokeStyle="#00bcd4";ctx.lineWidth=1;
+  for(const s of lines){const a=X(s.x1),b=X(s.x2);if(Math.max(a,b)<left||Math.min(a,b)>w-right)continue;ctx.setLineDash(s.dash);ctx.beginPath();ctx.moveTo(a,y(s.y1));ctx.lineTo(b,y(s.y2));ctx.stroke()}
+  ctx.restore()}
+ ov.apply(this,arguments)};
+scheduleDraw()})();
+</script>
 </body>
 </html>
 
