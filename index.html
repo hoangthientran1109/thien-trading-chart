@@ -1981,6 +1981,7 @@ function simRender(){const $=id=>document.getElementById(id);if(!$("simInfo"))re
 /* ---------- backtest journal + Excel export ---------- */
 const JKEY="thien.journal";
 let journal=(()=>{try{const a=JSON.parse(localStorage.getItem(JKEY));return Array.isArray(a)?a:[]}catch{return[]}})();
+function delKey(j){return j.sym+"|"+j.t0+"|"+j.t1}
 function journalSave(){try{localStorage.setItem(JKEY,JSON.stringify(journal))}catch{toast("Không lưu được nhật ký vào máy")}}
 function journalFirst(p){if(isNaN(p.sl0)||p.sl0==null)p.sl0=p.sl;if(isNaN(p.tp0)||p.tp0==null)p.tp0=p.tp}
 function journalAdd(p,pnl,t1,exit,why){const n=v=>Number.isFinite(v)?v:null,sl=n(p.sl0)!=null?n(p.sl0):n(p.sl),risk=sl!=null?((p.entry-sl)*p.dir+(p.sp||0))*(p.lot0||p.lot)*simContract():0;
@@ -2084,8 +2085,8 @@ function drawMeasure(w,right,left,plotT,plotB){if(!measure)return;const pa=ancho
 function simLineMoney(l){const c=simContract(),p=sim.pos;if(p)return((l.price-p.entry)*p.dir-(p.sp||0))*p.lot*c;const e=simPrice(),L=simNum(document.getElementById("simLot"));if(!Number.isFinite(e)||!(L>0))return null;const dist=Math.abs(l.price-e),sp=simSpread();return l.key==="sl"?-(dist+sp)*L*c:(dist-sp)*L*c}
 function simLineDefs(){const p=sim.pos,a=[];if(p){if(!isNaN(p.sl))a.push({key:"sl",price:p.sl});if(!isNaN(p.tp))a.push({key:"tp",price:p.tp});return a}const sl=simNum(document.getElementById("simSL")),tp=simNum(document.getElementById("simTP"));if(!isNaN(sl))a.push({key:"sl",price:sl});if(!isNaN(tp))a.push({key:"tp",price:tp});return a}
 function drawSimOverlay(w,right,left,plotT,plotB,y,step,offset,start){if(!replayOpen())return;const p=sim.pos;ctx.save();ctx.beginPath();ctx.rect(0,0,w,plotB);ctx.clip();const rows=[];let ex=left;
- if(p){const f=simFloat();rows.push([p.entry,p.dir>0?"#18ae8b":"#e54861",(p.dir>0?"BUY ":"SELL ")+p.lot.toFixed(2)+"  "+simFmt(f),f>=0?"#18ae8b":"#e54861",""]);ex=left+(Math.round(barPositionAtTime(p.t))-start+offset+.5)*step}
- simLineDefs().forEach(l=>{const m=simLineMoney(l),money=m==null?"":"  "+simFmt(m);rows.push(l.key==="sl"?[l.price,"#e54861","SL "+fmt(l.price)+money,"#e54861","sl"]:[l.price,"#18b694","TP "+fmt(l.price)+money,"#18ae8b","tp"])});
+ if(p){const f=simFloat();rows.push([p.entry,p.dir>0?"#18ae8b":"#e54861",(p.dir>0?"BUY ":"SELL ")+p.lot.toFixed(2)+"  "+simFmt(f),f>=0?"#0b7a60":"#b0142f",""]);ex=left+(Math.round(barPositionAtTime(p.t))-start+offset+.5)*step}
+ simLineDefs().forEach(l=>{const m=simLineMoney(l),money=m==null?"":"  "+simFmt(m);rows.push(l.key==="sl"?[l.price,"#e54861","SL "+fmt(l.price)+money,"#b0142f","sl"]:[l.price,"#18b694","TP "+fmt(l.price)+money,"#0b7a60","tp"])});
  rows.forEach(([v,c,label,bg,key],i)=>{const yy=y(v);if(!Number.isFinite(yy)||yy<plotT-14||yy>plotB+14)return;const dragging=simDrag&&simDrag.key===key;ctx.strokeStyle=c;ctx.lineWidth=dragging?2:1;ctx.setLineDash(i||!p?[6,4]:[]);ctx.beginPath();ctx.moveTo(p?Math.max(left,ex):left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.setLineDash([]);ctx.font="500 11px -apple-system,BlinkMacSystemFont,Trebuchet MS,Roboto,Ubuntu,sans-serif";const tw=ctx.measureText(label).width+14,bx=Math.round(w-right-tw-8),by=Math.round(yy)-10;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,tw,20,5):ctx.rect(bx,by,tw,20);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(label,bx+7,by+10)});
  /* BUY / SELL marker: sits clear of the entry candle (BUY below the low, SELL above the high) */
  if(p&&ex>=left&&ex<=w-right){const ec=candles[Math.round(barPositionAtTime(p.t))],GAP=9,col=p.dir>0?"#18ae8b":"#e54861",txt=p.dir>0?"BUY":"SELL";ctx.font="600 10px -apple-system,BlinkMacSystemFont,Trebuchet MS,Roboto,Ubuntu,sans-serif";const lw=ctx.measureText(txt).width+12,lh=16;
@@ -3302,9 +3303,19 @@ simClosePos=function(price,why,t){const p=sim.pos;if(!p)return;const n=journal.l
   const out=snap("Đóng lệnh ("+why+") @ "+fmt(price)+" · "+when(t),[...(p.parts||[]).map(x=>({t:x.t,price:x.price,label:"✂ "+x.lot.toFixed(2)+" lot"})),{t,price,up:p.dir<0}],(()=>{const a=info(j);return[a.slice(0,6).join("   |   "),a.slice(6).join("   |   ")]})());
   Promise.all([p.shot,out]).then(async([a,b])=>{await put(j.id+"in",a);await put(j.id+"out",b);body(modal(head(j)),j)})};
 
-function show(){const d=modal("Nhật ký lệnh ("+journal.length+")");
-  if(!journal.length)d.append("Chưa có lệnh nào. Đóng một lệnh replay để ghi nhật ký.");
-  journal.slice().reverse().forEach(j=>{const x=document.createElement("details"),s=document.createElement("summary");s.textContent=head(j);x.appendChild(s);x.addEventListener("toggle",()=>{if(x.open&&x.children.length===1)body(x,j)});d.appendChild(x)})}
+function show(){const d=modal("Nhật ký lệnh"),title=d.querySelector("span"),sel=document.createElement("select"),list=document.createElement("div");
+  sel.style.cssText="height:34px;margin:8px 0;padding:0 8px;border-radius:6px;background:#26272b;color:#fff";d.append(sel,list);
+  const btn=(text,bg,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=text;b.style.cssText="margin-left:6px;cursor:pointer;color:#fff;border:0;border-radius:6px;padding:3px 10px;background:"+bg;b.onclick=e=>{e.preventDefault();e.stopPropagation();fn()};return b};
+  function draw(){const syms=[...new Set(journal.map(j=>j.sym))].sort(),cur=syms.includes(sel.value)?sel.value:"";sel.replaceChildren(new Option("Mọi mã tài sản",""),...syms.map(v=>new Option(v,v)));sel.value=cur;
+    const rows=journal.filter(j=>!cur||j.sym===cur).reverse();title.textContent="Nhật ký lệnh ("+rows.length+")";list.replaceChildren();
+    if(!rows.length)list.append("Chưa có lệnh nào. Đóng một lệnh replay để ghi nhật ký.");
+    rows.forEach(j=>{const x=document.createElement("details"),s=document.createElement("summary"),t=document.createElement("span"),act=document.createElement("span");t.textContent=head(j);t.style.flex="1";s.style.cssText="display:flex;align-items:center;gap:8px;cursor:pointer";s.append(t,act);
+      const trash=()=>{const b=btn("🗑","transparent",()=>act.replaceChildren("Xóa lệnh này?",btn("Xóa","#b0142f",()=>{removeTrade(j);draw()}),btn("Không","#555",()=>act.replaceChildren(trash()))));b.title="Xóa lệnh";return b};act.append(trash());
+      x.appendChild(s);x.addEventListener("toggle",()=>{if(x.open&&x.children.length===1)body(x,j)});list.appendChild(x)})}
+  sel.onchange=draw;draw()}
+function removeTrade(j){const i=journal.indexOf(j);if(i<0)return;journal.splice(i,1);
+  try{const gone=JSON.parse(localStorage.getItem("thien.journal.removed")||"[]");gone.push(delKey(j));localStorage.setItem("thien.journal.removed",JSON.stringify(gone))}catch{}
+  journalSave();if(j.id)tx("readwrite",s=>{s.delete(j.id+"in");return s.delete(j.id+"out")}).catch(()=>{})}
 
 window.jView={body,head};
 const xl=document.getElementById("simXlsx"),clr=document.getElementById("simClearJ");
@@ -3411,10 +3422,10 @@ async function sync(){const c=cfg();if(!c)return;if(busy){again=true;return}busy
     const map=new Map(journal.map(j=>[sig(j),j]));
     for(const j of remote.journal){const mine=map.get(sig(j));if(!mine)map.set(sig(j),j);else if((j.u||0)>(mine.u||0))Object.assign(mine,j,{id:mine.id||j.id})}
     const all=[...map.values()].filter(j=>!cleared||born(j)>cleared).sort((a,b)=>(a.t1||0)-(b.t1||0));
-    localStorage.setItem(DK,cleared);journal.length=0;journal.push(...all);
+    localStorage.setItem(DK,cleared);const gone=new Set([...JSON.parse(localStorage.getItem("thien.journal.removed")||"[]"),...(remote.removed||[])]);localStorage.setItem("thien.journal.removed",JSON.stringify([...gone]));journal.length=0;journal.push(...all.filter(j=>!gone.has(delKey(j))));
     const changed=JSON.stringify(journal)!==before;
     if(changed){applying=true;journalSave();applying=false}
-    await rpc(c,"journal_put",{p_code:c.code,p_data:{journal,cleared}});
+    await rpc(c,"journal_put",{p_code:c.code,p_data:{journal,cleared,removed:[...gone]}});
     show("Đã đồng bộ "+journal.length+" lệnh lúc "+new Date().toLocaleTimeString("vi-VN"));
     if(changed){if(document.getElementById("rStats"))document.getElementById("simStats").click();document.querySelector(".cal [data-f=sym]")?.dispatchEvent(new Event("change",{bubbles:true}))}
   }catch(e){applying=false;show("Đồng bộ lỗi ("+e.message+") — kiểm tra mạng và thông tin thiết lập")}
@@ -3791,15 +3802,19 @@ addEventListener("pointermove",e=>{if(!drag){if(hit(e))e.target.style.cursor="ns
 const up=e=>{if(!drag)return;drag=false;stop(e);
  if(pend){const bad=(simPrice()-pend.entry)*pend.dir<0;if(bad||!simValid(pend.dir,pend.entry,pend.sl,pend.tp)){pend.entry=from;$("simEntry").value=from.toFixed(2);if(bad)toast("Giá này không còn là lệnh limit, đã trả về giá cũ")}simRender()}scheduleDraw()};
 addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true);
+/* đặt con trỏ sau cùng để chart không ghi đè */
+addEventListener("pointermove",e=>{if(e.pointerType!=="touch"&&(drag||hit(e)))canvas.style.cursor="ns-resize"});
 for(const n of["mousedown","mousemove","touchstart","touchmove"])addEventListener(n,e=>{if(drag)stop(e)},{capture:true,passive:false});$("simEntry").addEventListener("keydown",e=>e.stopPropagation());
 const draw1=drawSimOverlay;drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){draw1.apply(this,arguments);
  geo=null;if(pend&&(!replayOpen()||window.reviewing))pend=null;if(!replayOpen()||window.reviewing)return;const now=simTime();ctx.save();ctx.beginPath();ctx.rect(left,0,w-right-left,plotB);ctx.clip();
  geo={y,left,right,w,plotT,plotB};
- const typed=simNum($("simEntry"));if(!pend&&!sim.pos&&Number.isFinite(typed)){ctx.strokeStyle=ctx.fillStyle="#f5a623";ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(left,y(typed));ctx.lineTo(w-right,y(typed));ctx.stroke();ctx.setLineDash([]);ctx.font="600 11px sans-serif";ctx.fillText("↕ Entry "+fmt(typed),left+10,y(typed)-4)}
- if(pend&&pend.sym===current.id){ctx.strokeStyle=ctx.fillStyle="#f5a623";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(left,y(pend.entry));ctx.lineTo(w-right,y(pend.entry));ctx.stroke();ctx.font="600 11px sans-serif";ctx.fillText((pend.dir>0?"BUY":"SELL")+" LIMIT "+pend.lot.toFixed(2)+" @ "+fmt(pend.entry),left+10,y(pend.entry)-4)}
+ const tag=(text,yy)=>{ctx.save();ctx.setLineDash([]);ctx.font="600 11px sans-serif";const tw=ctx.measureText(text).width+14,bx=w-right-tw-8;ctx.fillStyle="#a85a00";ctx.fillRect(bx,yy-10,tw,20);ctx.fillStyle="#fff";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(text,bx+7,yy);ctx.restore()};
+ const typed=simNum($("simEntry"));if(!pend&&!sim.pos&&Number.isFinite(typed)){ctx.strokeStyle=ctx.fillStyle="#f5a623";ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(left,y(typed));ctx.lineTo(w-right,y(typed));ctx.stroke();ctx.setLineDash([]);ctx.font="600 11px sans-serif";tag("Entry "+fmt(typed),y(typed))}
+ if(pend&&pend.sym===current.id){ctx.strokeStyle=ctx.fillStyle="#f5a623";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(left,y(pend.entry));ctx.lineTo(w-right,y(pend.entry));ctx.stroke();tag((pend.dir>0?"BUY":"SELL")+" LIMIT "+pend.lot.toFixed(2)+" @ "+fmt(pend.entry),y(pend.entry))}
  const p=sim.pos;if(p&&p.sym===current.id)(p.parts||[]).forEach(q=>{if(now>=q.t)partMark(ctx,left+(Math.round(barPositionAtTime(q.t))-start+offset+.5)*step,y(q.price),"✂ "+q.lot.toFixed(2)+" lot")});ctx.restore()};
 })();
 </script>
+<style>.replay-dock .sim-buy,html[data-theme] .replay-dock .sim-buy{background:#0b7a60;color:#fff}.replay-dock .sim-sell,html[data-theme] .replay-dock .sim-sell{background:#b0142f;color:#fff}</style>
 </body>
 </html>
 
