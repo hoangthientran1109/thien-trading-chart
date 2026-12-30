@@ -2930,7 +2930,7 @@ function layout(){if(isPhone()){if(frameEl()){frameEl().remove();ws.classList.re
 function openSplit(){
   if(frameEl()||isPhone())return;
   const f=document.createElement("iframe");f.id="splitFrame";f.className="split-frame";f.title="Chart 2";
-  f.src=location.pathname+"?pane=2&tf="+(frameName==="1h"?"15m":"1h")+(NS_TAB?"&tab="+NS_TAB:"");
+  f.src=location.pathname+"?pane=2&tf="+(frameName==="1h"?"15m":"1h")+(NS_TAB?"&tab="+NS_TAB:"")+"&v="+encodeURIComponent(document.lastModified);
   ws.insertBefore(f,ws.querySelector(".right-tools"));
   layout();btn.classList.add("active");try{localStorage.setItem(SPLIT_KEY,"1")}catch{}
 }
@@ -3029,7 +3029,7 @@ setInterval(()=>{const now=Date.now();Object.keys(frames).forEach(id=>{
 function ensureFrame(id){
   if(frames[id])return frames[id];
   const f=document.createElement("iframe");f.className="tab-frame";f.title="Tab "+id;f.setAttribute("allow","fullscreen");
-  f.src=location.pathname+"?tab="+id;f.addEventListener("load",()=>{try{window.__barsPush&&window.__barsPush()}catch{}});document.body.appendChild(f);frames[id]=f;return f}
+  f.src=location.pathname+"?tab="+id+"&v="+encodeURIComponent(document.lastModified);f.addEventListener("load",()=>{try{window.__barsPush&&window.__barsPush()}catch{}});document.body.appendChild(f);frames[id]=f;return f}
 function activate(id,light){
   if(!st.list.some(t=>t.id===id))id="0";st.active=id;save();
   if(id==="0"){window.__tabTitle=false;if(window.__bq)document.title=window.__bq}else{window.__tabTitle=true;document.title=tabTitle(id)}
@@ -3613,12 +3613,12 @@ drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){draw0.appl
 @media(max-width:600px){
 .jd.cal .grid{grid-template-columns:repeat(7,calc((100% - 68px)/4)) 68px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .jd.cal .grid>b:nth-child(8),.jd.cal .grid>.wk{position:sticky;right:0;z-index:2;background:#0a0e13!important;border-left:1px solid #45484d}
-html[data-theme="light"] .jd.cal .grid>b:nth-child(8),html[data-theme="light"] .jd.cal .grid>.wk{background:#fff!important}
-.jd.cal .grid .f{display:inline!important}.jd.cal .grid .s{display:none!important}
-.jd.cal .grid strong{font-size:13px!important;letter-spacing:-.2px}
-.jd.cal .grid em.bd{font-size:11px}
-.jd.cal .hint{display:block;text-align:center;font-size:12px;color:#8b9097;padding:6px 0}
-}
+html[data-theme="light"] .jd.cal .grid>b:nth-child(8),html[data-theme="light"] .jd.cal .grid>b:nth-child(8){color:#d9c36a!important}
+@media(min-width:601px){.jd.cal .grid>b:nth-child(8),.jd.cal .grid>.wk{position:relative}}
+.jd.cal .grid>b:nth-child(8)::after,.jd.cal .grid>.wk::after{content:"";position:absolute;inset:-5px -4px;background:rgba(245,208,0,.04);border:solid rgba(245,208,0,.35);border-width:0 1px;pointer-events:none}
+.jd.cal .grid>b:nth-child(8)::after{border-top-width:1px;border-radius:8px 8px 0 0}
+.jd.cal .grid>.wk:last-child::after{border-bottom-width:1px;border-radius:0 0 8px 8px}
+@media(max-width:600px){.jd.cal .grid>b:nth-child(8)::after,.jd.cal .grid>.wk::after{left:-1px;right:0}.jd.cal .grid>b:nth-child(8)::after{top:0}.jd.cal .grid>.wk:last-child::after{bottom:0}}
 </style>
 <style>
 @media(max-width:600px){
@@ -3819,6 +3819,20 @@ const draw1=drawSimOverlay;drawSimOverlay=function(w,right,left,plotT,plotB,y,st
 <style>.jd.cal .pane-journal>select{margin-left:48px!important}
 .jd.cal .grid>.wk{border:2px solid #f5d000!important;border-radius:8px;font-weight:700;box-shadow:0 0 8px rgba(245,208,0,.25)}
 .jd.cal .grid>b:nth-child(8){color:#f5d000!important}</style>
+<style>.drawing-toolbar .draw-orient{flex:none;width:32px;height:32px;background:none;border:0;border-radius:6px;color:inherit;cursor:pointer;font-size:18px;line-height:1}
+.drawing-toolbar.vertical{flex-direction:column!important;width:46px!important;height:auto!important;max-height:calc(100% - 12px);padding:6px 4px!important;overflow-x:hidden;overflow-y:auto;left:8px;transform:none}
+.drawing-toolbar.vertical>*{flex-shrink:0}.drawing-toolbar.vertical>.draw-grip{transform:rotate(90deg)}
+.drawing-toolbar.vertical>[class*="sep"],.drawing-toolbar.vertical>[class*="divider"]{width:24px!important;height:1px!important;min-height:1px;margin:4px 0!important}</style>
+<script>
+/* ===== thanh cong cu ve: ngang / doc ===== */
+(function(){const bar=document.querySelector(".drawing-toolbar");if(!bar)return;const KEY="thien.toolbarVertical",b=document.createElement("button");
+b.type="button";b.className="draw-orient";b.textContent="⇅";b.title="Xoay thanh công cụ ngang / dọc";b.setAttribute("aria-label",b.title);bar.appendChild(b);
+let v=false;try{v=localStorage.getItem(KEY)==="1"}catch{}
+const apply=()=>{bar.classList.toggle("vertical",v);b.textContent=v?"⇆":"⇅"};apply();
+b.onclick=e=>{e.stopPropagation();v=!v;try{localStorage.setItem(KEY,v?"1":"0")}catch{}apply();
+ /* giu thanh cong cu nam trong khung chart */
+ requestAnimationFrame(()=>{const p=bar.offsetParent;if(!p||!bar.style.left)return;const max=(x,y)=>Math.max(0,x-y-6);bar.style.top=Math.min(bar.offsetTop,max(p.clientHeight,bar.offsetHeight))+"px";if(bar.style.transform==="none")bar.style.left=Math.min(bar.offsetLeft,max(p.clientWidth,bar.offsetWidth))+"px"})}})();
+</script>
 </body>
 </html>
 
