@@ -3936,19 +3936,19 @@ function gannCalc(C){
   }
   return 0};
  const draw=(r,list,a,i,dash)=>{
-  if(r===1)list.unshift({x1:a.x[1],y1:a.y[1],x2:a.x[0],y2:a.y[0],dash:dash?[1,3]:[]});
+  if(r===1)list.unshift({x1:a.x[1],y1:a.y[1],x2:a.x[0],y2:a.y[0],k:dash?"g":"s"});
   else if(r===2&&list.length){list[0].x2=a.x[0];list[0].y2=a.y[0]}};
- const choCh=(a,i,show,dash)=>{const y=a.y;
+ const choCh=(a,i,type)=>{const y=a.y;
   if((y[3]>y[2]&&y[3]<y[1]&&y[0]<y[2])||(y[3]<y[2]&&y[3]>y[1]&&y[0]>y[2])){
-   if(show&&y[2]>0&&choch[i]!==y[2]){choch[i]=y[2];out.push({x1:a.x[2],y1:y[2],x2:now,y2:y[2],dash})}}};
+   if(y[2]>0&&choch[i]!==y[2]){choch[i]=y[2];out.push({x1:a.x[2],y1:y[2],x2:now,y2:y[2],k:type})}}};
  const point=(x,p)=>{
   add(F0,x,p);const r=calcF1(x,p);if(!r)return;
-  draw(r,gann,F1,0,true);choCh(F1,0,false,[1,3]); /* ChoCh Gann: tắt như bản gốc */
+  draw(r,gann,F1,0,true);choCh(F1,0,"cg");
   const q=calcS(x,p);if(!q)return;
   draw(q,sgann,S,1,false);
   /* bỏ đường Gann trùng với đường SGann */
-  const a=sgann[1],b=gann[1];if(a&&b&&a.x1===b.x1&&a.y1===b.y1&&a.x2===b.x2&&a.y2===b.y2)gann.splice(1,1);
-  choCh(S,1,true,[6,4])};
+  const a=sgann[1],b=gann[1];if(a&&b&&a.x1===b.x1&&a.y1===b.y1&&a.x2===b.x2&&a.y2===b.y2)b.dup=true;
+  choCh(S,1,"cs")};
  const both=(t,a,b)=>{now=t;const v=F0.y[0];if((v>a&&v>b)||(v<a&&v<b))point(t,F0.y[1]);point(t,a);point(t,b)};
  let ph=C[0].h,pl=C[0].l;
  for(let i=1;i<n;i++){const{t,o,h,l,c}=C[i];
@@ -3963,7 +3963,22 @@ const KEY="thien.gann",btn=document.getElementById("gannBtn");let on=false,key="
 try{on=localStorage.getItem(KEY)==="1"}catch{}
 btn.classList.toggle("active",on);
 const flip=()=>{on=!on;btn.classList.toggle("active",on);try{localStorage.setItem(KEY,on?"1":"0")}catch{}scheduleDraw()};
-btn.onclick=flip;
+const CK="thien.ganncfg",DEF={g:{on:true,c:"#00bcd4",w:1,st:"dot"},s:{on:true,c:"#00bcd4",w:1,st:"solid"},cg:{on:false,c:"#00bcd4",w:1,st:"dot"},cs:{on:true,c:"#00bcd4",w:1,st:"dash"}},DASH={solid:[],dash:[6,4],dot:[1,3]},NAME={g:"Sóng Gann",s:"Sóng SGann",cg:"ChoCh Gann",cs:"ChoCh SGann"};
+const fresh=()=>JSON.parse(JSON.stringify(DEF));let cfg=fresh(),dlg=null;
+try{const v=JSON.parse(localStorage.getItem(CK));for(const k in cfg)Object.assign(cfg[k],v?.[k])}catch{}
+const keep=()=>{try{localStorage.setItem(CK,JSON.stringify(cfg))}catch{}scheduleDraw()};
+function settings(){
+ dlg?.remove();dlg=document.createElement("dialog");dlg.className="jd gn";
+ dlg.innerHTML='<header><span>Gann · Cài đặt</span><button type="button" data-a="x">Đóng</button></header>'+Object.keys(DEF).map(k=>`<div class="gn-row" data-k="${k}"><label><input type="checkbox" data-f="on"${cfg[k].on?" checked":""}>${NAME[k]}</label><input type="color" data-f="c" value="${cfg[k].c}" aria-label="Màu"><select data-f="w" aria-label="Độ dày">${[1,2,3,4].map(v=>`<option value="${v}"${v==cfg[k].w?" selected":""}>${v}px</option>`).join("")}</select><select data-f="st" aria-label="Kiểu nét">${[["solid","Liền"],["dash","Đứt"],["dot","Chấm"]].map(([v,t])=>`<option value="${v}"${v===cfg[k].st?" selected":""}>${t}</option>`).join("")}</select></div>`).join("")+'<button type="button" data-a="def">Mặc định</button>';
+ dlg.oninput=e=>{const f=e.target.dataset.f;if(!f)return;const c=cfg[e.target.closest(".gn-row").dataset.k];c[f]=f==="on"?e.target.checked:f==="w"?+e.target.value:e.target.value;keep()};
+ dlg.onclick=e=>{const a=e.target.dataset?.a;if(a==="x")dlg.remove();else if(a==="def"){cfg=fresh();keep();settings()}};
+ dlg.addEventListener("keydown",e=>e.stopPropagation());
+ const h=dlg.querySelector("header");let at=null;
+ h.onpointerdown=e=>{if(e.target.closest("button"))return;const r=dlg.getBoundingClientRect();at=[e.clientX-r.left,e.clientY-r.top];h.setPointerCapture(e.pointerId)};
+ h.onpointermove=e=>{if(!at)return;const lim=(v,m)=>Math.max(0,Math.min(v,m))+"px";Object.assign(dlg.style,{margin:"0",right:"auto",bottom:"auto",left:lim(e.clientX-at[0],innerWidth-dlg.offsetWidth),top:lim(e.clientY-at[1],innerHeight-dlg.offsetHeight)})};
+ h.onpointerup=h.onpointercancel=()=>at=null;
+ document.body.append(dlg);dlg.show()}
+btn.onclick=()=>{if(!on)flip();settings()};
 const t0=toggleInd;toggleInd=function(id){if(id==="gannBtn")flip();else t0(id)};
 const ov=drawSimOverlay;
 drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){
@@ -3971,12 +3986,20 @@ drawSimOverlay=function(w,right,left,plotT,plotB,y,step,offset,start){
   const n=candles.length-1,z=candles[n-1],k=[current.id,frameName,n,candles[0].t,z.t,z.h,z.l,z.c].join("|"); /* bỏ nến đang chạy */
   if(k!==key){key=k;lines=gannCalc(candles.slice(0,n))}
   const X=t=>left+(barPositionAtTime(t)-start+offset+.5)*step;
-  ctx.save();ctx.beginPath();ctx.rect(left,plotT,w-left-right,plotB-plotT);ctx.clip();ctx.strokeStyle="#00bcd4";ctx.lineWidth=1;
-  for(const s of lines){const a=X(s.x1),b=X(s.x2);if(Math.max(a,b)<left||Math.min(a,b)>w-right)continue;ctx.setLineDash(s.dash);ctx.beginPath();ctx.moveTo(a,y(s.y1));ctx.lineTo(b,y(s.y2));ctx.stroke()}
+  ctx.save();ctx.beginPath();ctx.rect(left,plotT,w-left-right,plotB-plotT);ctx.clip();
+  for(const s of lines){const c=cfg[s.k];if(!c.on||(s.dup&&cfg.s.on))continue;const a=X(s.x1),b=X(s.x2);if(Math.max(a,b)<left||Math.min(a,b)>w-right)continue;ctx.strokeStyle=c.c;ctx.lineWidth=c.w;ctx.setLineDash(DASH[c.st]);ctx.beginPath();ctx.moveTo(a,y(s.y1));ctx.lineTo(b,y(s.y2));ctx.stroke()}
   ctx.restore()}
  ov.apply(this,arguments)};
 scheduleDraw()})();
 </script>
+<style>html body dialog.jd.gn{position:fixed;inset:0;margin:auto;height:fit-content;width:min(360px,calc(100vw - 20px));box-sizing:border-box;z-index:700;font-weight:400}
+.jd.gn header{cursor:move;touch-action:none;user-select:none;font-weight:600}
+.jd.gn .gn-row{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.jd.gn .gn-row label{flex:1;display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap}
+.jd.gn input[type=checkbox]{width:16px;height:16px}
+.jd.gn input[type=color]{width:36px;height:32px;padding:2px;flex:none}
+.jd.gn select{height:32px;border-radius:6px;border:1px solid #3a3c40;background:#26272b;color:inherit}
+html[data-theme="light"] .jd.gn select{background:#fff;border-color:#d7d7d7}</style>
 </body>
 </html>
 
