@@ -4009,13 +4009,25 @@ html body dialog.jd.cal[data-tab="journal"][open]{position:fixed!important;margi
 <script>
 (()=>{const fit=()=>{const d=document.querySelector('dialog.jd.cal[open][data-tab="journal"]');if(!d)return;
  const box=id=>{const e=document.getElementById(id);if(!e)return null;const r=(e.getBoundingClientRect().height?e:e.parentElement).getBoundingClientRect();return r.height?r:null};
- const sym=box("symbolSelect"),rsi=document.getElementById("rsiResizeHandle")?.getBoundingClientRect();
- const top=Math.max(60,sym&&sym.bottom<innerHeight/3?sym.bottom+4:110);
- let end=rsi&&rsi.height?rsi.top+rsi.height/2:innerHeight-40;if(end-top<240)end=innerHeight-40;
- d.style.setProperty("--jt",Math.round(top)+"px");d.style.setProperty("--jh",Math.round(end-top)+"px")};
+ const sym=box("symbolSelect");
+ const top=Math.round(Math.max(60,sym&&sym.bottom<innerHeight/3?sym.bottom+4:110));
+ d.style.setProperty("--jt",top+"px");d.style.setProperty("--jh",`calc(${innerHeight-top}px - max(env(safe-area-inset-bottom,0px), 8px))`)};
 new MutationObserver(fit).observe(document.body,{subtree:true,attributes:true,attributeFilter:["data-tab","open"]});
 addEventListener("resize",fit)})();
 </script>
+<style>/* điện thoại: đồng bộ cỡ chữ, nút, lề của 4 tab */
+@media(max-width:600px),(max-height:500px){
+html body dialog.jd.cal>header{align-items:center}
+html body dialog.jd.cal .tabs button{font-size:14px;padding:4px 6px}
+html body dialog.jd.cal>header>button[data-a=x]{font-size:13px;height:30px;min-height:0;padding:0 10px;margin:0}
+html body dialog.jd.cal :is(.pane-stats,.pane-journal,.pane-friends){box-sizing:border-box;padding:0 6px;font-size:14px}
+html body dialog.jd.cal .pane-journal :is(b,span,summary,div){font-size:14px}
+html body dialog.jd.cal .pane-journal>select{margin-left:10px!important;width:180px;max-width:calc(100% - 150px);height:32px;padding:0 6px;font-size:13px}
+html body dialog.jd.cal .pane-journal summary button{font-size:13px;line-height:1;min-width:0;min-height:0;width:28px;height:26px;padding:0;margin:0;flex:none}
+html body dialog.jd.cal .pane-journal details{padding:7px 0}
+html body dialog.jd.cal .pane-journal summary{align-items:center;gap:8px}
+}
+</style>
 </body>
 </html>
 
