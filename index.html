@@ -4128,19 +4128,31 @@ btn.onclick=status;hud.onclick=status;
 
 /* thẻ Pass / Payout / Rớt — thiết kế riêng, luôn ghi MÔ PHỎNG */
 function draw(kind){
- const c=document.createElement("canvas");c.width=1600;c.height=1000;const g=c.getContext("2d"),main={pass:"#e8c36a",pay:"#3fe0c5",fail:"#f26b76"}[kind],pay=F.payouts[F.payouts.length-1];
- const bg=g.createRadialGradient(800,300,50,800,500,1100);bg.addColorStop(0,"#182030");bg.addColorStop(1,"#05070b");g.fillStyle=bg;g.fillRect(0,0,1600,1000);
- g.strokeStyle=main;g.lineWidth=5;g.strokeRect(36,36,1528,928);g.lineWidth=1.5;g.strokeRect(54,54,1492,892);
- const lo=Math.min(...F.curve),hi=Math.max(...F.curve),n=F.curve.length-1||1;g.globalAlpha=.22;g.lineWidth=6;g.beginPath();F.curve.forEach((v,i)=>g.lineTo(90+1420*i/n,800-430*(v-lo)/(hi-lo||1)));g.stroke();g.globalAlpha=1;
- const text=(s,y,size,color="#eef1f6",weight=600,x=800)=>{g.fillStyle=color;g.font=`${weight} ${size}px system-ui,sans-serif`;g.textAlign="center";g.fillText(s,x,y,1400)};
- text("BACKTEST · THI QUỸ MÔ PHỎNG",130,30,main);
- text(kind==="pay"?"PAYOUT":kind==="fail"?"CHƯA ĐẬU":"CHÚC MỪNG · PASS",250,88,main,800);
- text(F.name,390,100,"#fff",700);
- text(kind==="pay"?usd(pay.amt):TITLE[F.stage]+" · "+usd(F.size),560,kind==="pay"?150:64,kind==="pay"?main:"#eef1f6",800);
- text(kind==="pay"?`Lợi nhuận ${usd(pay.profit)} · chia ${F.split}% · ${pay.date}`:kind==="fail"?F.why:"Đã hoàn thành đầy đủ điều kiện",640,34,"#aeb6c4",400);
- const T=F.trades,R=T.reduce((a,x)=>a+x.r,0),st=[["Lợi nhuận",kind==="pay"?usd(pay.profit):usd(F.bal-F.size)],["Winrate",T.length?Math.round(T.filter(x=>x.pnl>0).length/T.length*100)+"%":"—"],["Tổng R",R.toFixed(2)+"R"],["Sụt giảm",F.dd.toFixed(1)+"%"],["Số ngày",String(F.days.length)]];
- st.forEach(([k,v],i)=>{const x=200+300*i;text(k,810,26,"#8b94a5",400,x);text(v,862,44,"#fff",700,x)});
- text("Kết quả backtest mô phỏng · không phải chứng nhận hay khoản chi trả thật",925,22,"#6f7888",400);
+ const c=document.createElement("canvas");c.width=1200;c.height=1500;const g=c.getContext("2d"),pay=F.payouts[F.payouts.length-1],gold="#e3bc62",teal="#14c8b0";
+ const text=(t,x,y,s,col="#fff",w=400,al="center",mw=1040,f='Poppins,"Avenir Next","Helvetica Neue",Arial,sans-serif')=>{g.font=`${w} ${s}px ${f}`;g.fillStyle=col;g.textAlign=al;g.fillText(t,x,y,mw)};
+ const tall=(t,y,s,col="#fff")=>{g.save();g.translate(600,y);g.scale(.84,.95);text(t,0,0,s,col,800,"center",1240,'"Bebas Neue",Oswald,"Avenir Next Condensed","Arial Narrow",Impact,sans-serif');g.restore()};
+ g.fillStyle="#1c1d20";g.fillRect(0,0,1200,1500);
+ /* họa tiết riêng: cụm nến mờ ở góc trên */
+ g.globalAlpha=.2;g.fillStyle=g.strokeStyle=kind==="fail"?"#ff5a67":teal;g.lineWidth=5;
+ [[890,150,60],[960,115,75],[1030,130,45],[1100,65,85]].forEach(([x,y,h])=>{g.beginPath();g.moveTo(x+24,y-45);g.lineTo(x+24,y+h+45);g.stroke();g.fillRect(x,y,48,h)});g.globalAlpha=1;
+ g.strokeStyle=gold;g.lineWidth=2;g.strokeRect(40,40,1120,1420);
+ text("BACKTEST CHALLENGE",90,125,28,"#fff",700,"left");text("SIMULATED",90,168,24,gold,600,"left");
+ const stage={1:"CHALLENGE",2:"VERIFICATION",3:"FUNDED"}[F.stage];
+ const T=F.trades,R=T.reduce((a,x)=>a+x.r,0),win=T.length?Math.round(T.filter(x=>x.pnl>0).length/T.length*100)+"%":"—";
+ if(kind==="pay"){tall("PAYOUT",520,180)}else{tall(kind==="fail"?"FAILED":"PASSED",430,150);tall(stage,575,stage.length>10?132:150)}
+ text("Proudly presented to:",600,690,34,"#d5d7db");
+ text(F.name,600,775,68,gold,600);
+ if(kind==="pay"){text("Your simulated profit share:",600,890,32,"#d5d7db");text(usd(pay.amt),600,1020,120,teal,700);text(`${F.split}% of ${usd(pay.profit)} simulated profit`,600,1090,28,"#9aa0a8")}
+ else{const why={"Chạm mức lỗ tối đa":"the maximum loss limit","Chạm mức lỗ trong ngày":"the daily loss limit"}[F.why]||"a loss limit";
+  const lines=kind==="fail"?[`This simulated ${stage.toLowerCase()} ended at ${why}.`,"Review the journal and try again."]:[`This trader completed the ${stage.toLowerCase()} stage of a`,"backtest simulation, reaching the profit target","while staying within every loss limit."];
+  lines.forEach((l,i)=>text(l,600,870+i*48,30,"#e6e7ea"));
+  text(`Account ${usd(F.size)}  ·  Win rate ${win}  ·  Profit ${usd(F.bal-F.size)}  ·  ${F.days.length} days`,600,1080,28,teal,600)}
+ const date=kind==="pay"?new Date(pay.date+"T12:00:00"):new Date((F.lastT||Date.now()/1000)*1000);
+ g.strokeStyle=gold;g.beginPath();g.moveTo(130,1290);g.lineTo(510,1290);g.moveTo(690,1290);g.lineTo(1070,1290);g.stroke();
+ text(date.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),320,1265,38,"#fff",600);
+ text(F.name,880,1265,50,"#fff",400,"center",370,'"Snell Roundhand","Dancing Script","Segoe Script",cursive');
+ text("Replay date",320,1335,24,"#9aa0a8");text("Trader signature",880,1335,24,"#9aa0a8");
+ text("Simulated backtest result. Not issued by any prop firm. No real payment.",600,1430,21,"#80858d");
  return c}
 function card(kind){
  const c=draw(kind),d=box("Kết quả · Mô phỏng",'<div class="act"><button type="button" data-a="save">Lưu ảnh</button>'+(kind==="pass"&&F.status==="pass"?`<button type="button" data-a="next">Vào ${F.stage===1?"Verification":"Funded"}</button>`:"")+(kind==="fail"?'<button type="button" data-a="new">Thi lại</button>':"")+"</div>");
